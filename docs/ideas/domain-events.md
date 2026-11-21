@@ -21,7 +21,4 @@ Every domain service and model that raises events, and every presenter.
 
 ## Open questions
 
-- Plain C# events, an event bus, or presenters polling domain state each
-  frame?
-- May a listener act on the domain during an event, or only record it?
-- Who unsubscribes, and when?
+Settled by the [domain events](../adr/domain-events.md) decision.
