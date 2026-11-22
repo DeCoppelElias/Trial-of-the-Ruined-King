@@ -45,7 +45,7 @@ code in line. The [roadmap](../roadmap/README.md) holds the order.
 - [Testing](testing.md): what is tested where, and what done requires.
 - [Game clock](game-clock.md): who owns time, scaling and pausing.
 - [Randomness](randomness.md): one seedable source of random rolls.
-- [Domain events](domain-events.md): how the domain reports what happened.
+- [Events](events.md): how the game reports what happened.
 - [Composition root](composition-root.md): how the game is wired at start.
 - [Game state](game-state.md): the states a run moves through.
 - [Grid arena](grid-arena.md): tiles, step movement and per-tile hits.

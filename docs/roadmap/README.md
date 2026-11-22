@@ -16,7 +16,7 @@ features start once these are done.
 4. [Testing](testing.md) done.
 5. [Game clock](game-clock.md) done.
 6. [Randomness](randomness.md) done.
-7. [Domain events](domain-events.md) not started.
+7. [Events](events.md) not started.
 8. [Composition root](composition-root.md) not started.
 9. [Game state](game-state.md) not started.
 10. [Game over state](game-over-state.md) not started.

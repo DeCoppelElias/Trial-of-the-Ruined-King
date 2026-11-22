@@ -18,7 +18,7 @@ assembly still references `UnityEngine` and uses `Vector3`, `Mathf` and
 `UnityEngine.Random`. Most interfaces in `Domain/Ports` are implemented by the
 domain itself, so they describe services, not ports to the outside; only
 storage and logging have adapters behind them. Testing, the composition root
-and domain events all build on this, so grill it before them.
+and events all build on this, so grill it before them.
 
 ## What it would touch
 
