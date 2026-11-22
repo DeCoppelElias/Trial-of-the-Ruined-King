@@ -1,4 +1,4 @@
-# Domain events
+# Events
 
 Every event in the game, in the domain and in the adapters, follows two rules.
 
@@ -34,18 +34,3 @@ problem these rules exist to avoid. Registering steps with an order number, so
 a new step never edits the flow, was rejected because the order scatters into
 numbers across files.
 
-## In the code
-
-`RunFlow` in `Domain/Services` owns the run's main flows: `Start`, `End`,
-`Step` and `Move`. Services do not subscribe to each other for steps, and
-adapters start, end and move a run only through `IRunFlow`. The service ports
-keep queries, events and the calls that are no flow's step. The game clock
-calls `RunFlow.Step` directly on each step and then raises `OnTick` for side
-effects. Spawning is a step, and moves into `RunFlow.Step` with the
-[spawning in the domain](../roadmap/domain-spawning.md) entry.
-
-An attack raises `OnAttackCompleted` only when it runs its full course, and
-`OnAttackRemoved` whenever it leaves the field, completed or cleared. Score
-comes from completed attacks while the player is alive, so clearing the field
-at the end of a run gives none. A move onto a coin collects it even if the same
-move kills the player, so coin collection is a side effect of the move.

@@ -21,4 +21,4 @@ Every domain service and model that raises events, and every presenter.
 
 ## Open questions
 
-Settled by the [domain events](../adr/domain-events.md) decision.
+Settled by the [events](../adr/events.md) decision.

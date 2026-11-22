@@ -5,8 +5,10 @@ Status: idea.
 ## What it does
 
 Decides how a run earns its score. Today it is one point per completed
-attack, so a six step sequence is worth six points and cancelled attacks count
-too.
+attack, so a six step sequence is worth six points. A dead player earns no
+score, and attacks cleared when a run ends do not count. A move onto a coin
+collects it even when the same move kills the player, which is more
+forgiving.
 
 ## Why it is interesting
 

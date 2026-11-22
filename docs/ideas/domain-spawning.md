@@ -15,7 +15,7 @@ time) together, makes the spawner testable without PlayMode, and gives one
 clock for everything. It also covers splitting `PlayerAttacker` (A1). See the
 [attack system review](../attack-system-review.md), topic 2.
 
-Under the [domain events](../adr/domain-events.md) decision, spawning is a
+Under the [events](../adr/events.md) decision, spawning is a
 step, since its rolls must come in a fixed order. It moves into `RunFlow.Step`.
 
 ## What it would touch
