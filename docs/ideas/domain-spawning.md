@@ -15,8 +15,9 @@ time) together, makes the spawner testable without PlayMode, and gives one
 clock for everything. It also covers splitting `PlayerAttacker` (A1). See the
 [attack system review](../attack-system-review.md), topic 2.
 
-Under the [events](../adr/events.md) decision, spawning is a
-step, since its rolls must come in a fixed order. It moves into `RunFlow.Step`.
+Under the [events](../adr/events.md) decision, spawning is a step, since its
+rolls must come in a fixed order. It moves into `RunFlow.Step`, which the
+[events](../roadmap/events.md) entry adds.
 
 ## What it would touch
 

@@ -4,8 +4,8 @@ Status: planned, see the [roadmap entry](../roadmap/events.md).
 
 ## What it does
 
-Decides how the game reports what happened, in the domain and the adapters. Today it raises plain
-C# events, and presentation only listens.
+Decides how the game reports what happened, in the domain and the adapters.
+Today it raises plain C# events, and presentation only listens.
 
 ## Why it is interesting
 
