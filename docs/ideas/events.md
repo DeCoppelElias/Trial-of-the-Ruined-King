@@ -13,7 +13,7 @@ It seemed sensible and easy to extend, but it was not thought through. Plain
 events leave open who unsubscribes, in what order listeners run, and what
 happens when a listener changes the domain mid-event. New effects, sounds and
 King commentary will all hang off these events. Grill it after
-[ports and adapters](ports-and-adapters.md).
+[ports and adapters](../adr/ports-and-adapters.md).
 
 ## What it would touch
 

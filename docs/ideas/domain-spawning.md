@@ -27,4 +27,4 @@ rolls must come in a fixed order. It moves into `RunFlow.Step`, which the
 
 - Does a new wave cancel the one still playing? Today it tries to and fails
   (B3). This ties into the [difficulty curve](difficulty-curve.md).
-- Which clock does spawning run on? Settled by the [game clock](game-clock.md), grilled first.
+- Which clock does spawning run on? Settled by the [game clock](../adr/game-clock.md), grilled first.

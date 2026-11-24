@@ -1,6 +1,6 @@
 # Events
 
-Status: not started.
+Status: in progress.
 
 Builds the [events](../ideas/events.md) idea. Its grill settles
 the `events` decision, then the code changes to follow it fully. It

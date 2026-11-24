@@ -5,8 +5,8 @@ a status line, then the sections What it does, Why it is interesting, What it
 would touch, and Open questions. Nothing here is committed to.
 
 The status is `idea`. Once an idea is adopted it reads `planned`, with a link
-to its roadmap entry, and once built it reads `built`, with a link to the
-decision that settled it. The file stays either way.
+to its roadmap entry. Once that entry is done the file is deleted, since the
+decision and the code then hold it.
 
 Each idea gets one line below, a link and a few words.
 
@@ -32,7 +32,6 @@ From the attack system review:
 - [Spawning in the domain](domain-spawning.md): one clock for waves and attacks.
 - [Fairness guarantees](fairness-guarantees.md): free tiles and warning times the game enforces.
 - [Hitbox or graphic](hitbox-or-graphic.md): which one leads for the spear.
-- [Scoring](scoring.md): how a run earns its score.
 - [Difficulty curve](difficulty-curve.md): how difficulty rises.
 - [Attack extensibility](attack-extensibility.md): fewer places to touch when adding an attack.
 - [Frame rate independence](frame-rate-independence.md): same timing at any frame rate.
@@ -40,11 +39,6 @@ From the attack system review:
 Architecture topics, each grilled on its own to settle a decision and bring the
 code in line. The [roadmap](../roadmap/README.md) holds the order.
 
-- [Version control](version-control.md): Git or Plastic as the source of truth.
-- [Ports and adapters](ports-and-adapters.md): the domain core and its boundary to Unity.
-- [Testing](testing.md): what is tested where, and what done requires.
-- [Game clock](game-clock.md): who owns time, scaling and pausing.
-- [Randomness](randomness.md): one seedable source of random rolls.
 - [Events](events.md): how the game reports what happened.
 - [Composition root](composition-root.md): how the game is wired at start.
 - [Game state](game-state.md): the states a run moves through.

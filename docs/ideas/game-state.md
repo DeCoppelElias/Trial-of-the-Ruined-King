@@ -13,7 +13,7 @@ are only `MainMenu` and `Gameplay`.
 The [game over state](game-over-state.md) adds one state, and a pause menu,
 the tutorial and realms will add more. Without a model each one wires itself
 into `GameStateService` and the clock differently. Grill it after the
-[game clock](game-clock.md); game over is then built on it.
+[game clock](../adr/game-clock.md); game over is then built on it.
 
 ## What it would touch
 

@@ -24,13 +24,17 @@ visible in code. It follows the common split of orchestrating the main path
 and using events for fan-out.
 
 Events are plain C# events, declared by whatever raises them, so a listener's
-dependencies show in its constructor. Every subscription has a defined point
-where it unsubscribes: a MonoBehaviour in `OnDestroy` or earlier, a per-attack
-handler when the attack is removed, and a domain listener in `Dispose`, called
-by whoever built it.
+dependencies show in its constructor. A presenter reacts to the domain and
+never to another presenter. A subscription ends when the listener or what it
+listens to goes away, whichever comes first. A handler on an attack
+unsubscribes when the attack leaves the field, and anything made during a run
+unsubscribes when it is destroyed. When both live as long as the scene,
+nothing unsubscribes.
 
 An event bus was rejected because it hides who raises what, which is the
 problem these rules exist to avoid. Registering steps with an order number, so
 a new step never edits the flow, was rejected because the order scatters into
-numbers across files.
+numbers across files. Presenters polling domain state each frame was rejected
+because each one would have to compare the state with the last frame to learn
+what happened.
 
