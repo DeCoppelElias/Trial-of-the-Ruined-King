@@ -49,3 +49,4 @@ code in line. The [roadmap](../roadmap/README.md) holds the order.
 Tooling:
 
 - [Unity MCP](unity-mcp.md): an agent drives the open editor, scenes and screenshots.
+- [Documentation rules](documentation-rules.md): what each document may say, concepts and never code.
