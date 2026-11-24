@@ -9,16 +9,16 @@ describes what the code does. Today that line is not drawn.
 `ARCHITECTURE.md` maps the code by design, and an entry is not done until it
 describes the code the entry moved. The decisions on ports and adapters,
 randomness, game clock and testing name types, folders and fields, while the
-events decision names none. Several ideas name the classes they would change. Many comments restate the
-line below them or say who calls a method, such as "Called by RunFlow on each
-step".
+events decision names none. Several ideas name the classes they would change.
+Many comments restate the line below them or say who calls a method, such as
+"Called by RunFlow on each step".
 
 ## Why it is interesting
 
 A document or comment that describes code goes stale as soon as the code
-moves, and nothing checks it. The code and its tests already say what the code does. Rules
-here would also settle what an entry has to write before it is done, which
-every roadmap entry is bound by.
+moves, and nothing checks it. The code and its tests already say what the
+code does. Rules here would also settle what an entry has to write before it
+is done, which every roadmap entry is bound by.
 
 ## What it would touch
 
