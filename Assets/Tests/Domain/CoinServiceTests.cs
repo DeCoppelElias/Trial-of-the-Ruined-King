@@ -24,7 +24,7 @@ namespace Domain.Tests
             _state = new GameStateService();
             _player = new PlayerService(new Player(1, _start), _arena, new AttackService());
             _logger = new RecordingLogger();
-            _coins = new CoinService(_logger, _arena, _player, _state, new RandomSource(0));
+            _coins = new CoinService(_logger, _arena, _player, new RandomSource(0));
             _created = new List<Coin>();
             _coins.OnCoinCreated += _created.Add;
             _state.TransitionTo(GameState.Gameplay);
@@ -92,14 +92,14 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void LeavingGameplay_RemovesTheCoin()
+        public void ClearCoin_RemovesTheCoin()
         {
             _coins.CreateCoinAtRandomPosition(0);
             var coin = _created[0];
             var removed = new List<Coin>();
             _coins.OnCoinRemoved += removed.Add;
 
-            _state.TransitionTo(GameState.MainMenu);
+            _coins.ClearCoin();
 
             Assert.AreEqual(0, _coins.CoinCount);
             CollectionAssert.AreEqual(new[] { coin }, removed, "the removed coin is reported, so its visual can go");
@@ -113,7 +113,7 @@ namespace Domain.Tests
                 var state = new GameStateService();
                 var arena = new RectangleArena(3, 4, new RandomSource(seed));
                 var player = new PlayerService(new Player(1, _start), arena, new AttackService());
-                var coins = new CoinService(new RecordingLogger(), arena, player, state, new RandomSource(seed));
+                var coins = new CoinService(new RecordingLogger(), arena, player, new RandomSource(seed));
                 var created = new List<GridPosition>();
                 coins.OnCoinCreated += coin => created.Add(coin.Position);
                 state.TransitionTo(GameState.Gameplay);

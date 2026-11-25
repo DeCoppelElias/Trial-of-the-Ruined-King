@@ -10,14 +10,19 @@ namespace Domain.Services
         private readonly TimeService _clock;
         private readonly AttackService _attacks;
         private readonly PlayerService _players;
+        private readonly CoinService _coins;
+        private readonly PlayerStatsPersistence _stats;
 
-        public RunFlow(GameStateService state, RunSeeder seeder, TimeService clock, AttackService attacks, PlayerService players)
+        public RunFlow(GameStateService state, RunSeeder seeder, TimeService clock, AttackService attacks, PlayerService players,
+            CoinService coins, PlayerStatsPersistence stats)
         {
             _state = state;
             _seeder = seeder;
             _clock = clock;
             _attacks = attacks;
             _players = players;
+            _coins = coins;
+            _stats = stats;
             clock.SetStep(Step);
         }
 
@@ -40,6 +45,8 @@ namespace Domain.Services
 
             _clock.EndRun();
             _attacks.ClearAllAttacks();
+            _coins.ClearCoin();
+            _stats.HandleExitGameplay();
             _state.TransitionTo(GameState.MainMenu);
         }
 

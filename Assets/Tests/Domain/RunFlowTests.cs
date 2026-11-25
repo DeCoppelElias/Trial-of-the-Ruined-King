@@ -85,6 +85,19 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void End_DropsTheCoin_AndSavesTheStats()
+        {
+            _run.Flow.Start();
+            _run.Coins.CreateCoinAtRandomPosition(0);
+            _run.Players.GivePlayerGold(3);
+
+            _run.Flow.End();
+
+            Assert.AreEqual(0, _run.Coins.CoinCount);
+            Assert.AreEqual(3, _run.Storage.Load<int>(StorageKeys.Gold.ToString()));
+        }
+
+        [Test]
         public void TheClock_RunsOnlyDuringARun()
         {
             _run.Clock.Advance(1f);

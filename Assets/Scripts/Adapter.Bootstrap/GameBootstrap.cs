@@ -162,7 +162,7 @@ public class GameBootstrap : MonoBehaviour
 
     private void InitializeCoinComponents()
     {
-        _coinService = new CoinService(_logger, _arena, _playerService, _gameStateService, _runRandom);
+        _coinService = new CoinService(_logger, _arena, _playerService, _runRandom);
 
         _coinCreator.Initialize(_coinService, _gameStateService);
         _coinsPresenter.Initialize(_arenaSpace, _audioPlayer, _cosmeticRandom);
@@ -170,6 +170,8 @@ public class GameBootstrap : MonoBehaviour
         _coinService.OnCoinCreated += _coinsPresenter.HandleCoinCreated;
         _coinService.OnCoinRemoved += _coinsPresenter.HandleCoinRemoved;
         _timeService.OnTick += _coinCreator.HandleTick;
+
+        _runFlow = new RunFlow(_gameStateService, _runSeeder, _timeService, _attackService, _playerService, _coinService, _playerPersistence);
     }
 
     private void InitializeDebugComponents()
@@ -188,14 +190,5 @@ public class GameBootstrap : MonoBehaviour
     {
         _playerService = new PlayerService(_player, _arena, _attackService, _logger);
         _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
-        _runFlow = new RunFlow(_gameStateService, _runSeeder, _timeService, _attackService, _playerService);
-
-        _gameStateService.OnStateChanged += (prev, next) =>
-        {
-            if (prev == GameState.Gameplay && next != GameState.Gameplay)
-            {
-                _playerPersistence.HandleExitGameplay();
-            }
-        };
     }
 }
