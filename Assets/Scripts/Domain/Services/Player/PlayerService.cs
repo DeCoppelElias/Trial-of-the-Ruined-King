@@ -62,21 +62,19 @@ namespace Domain.Services
             return _player.GridPosition;
         }
         
-        public void MovePlayer(GridDirection direction)
+        public bool MovePlayer(GridDirection direction)
         {
-            MovePlayer(direction.ApplyTo(_player.GridPosition));
+            return MovePlayer(direction.ApplyTo(_player.GridPosition));
         }
 
-        public void MovePlayer(GridPosition newPosition)
+        public bool MovePlayer(GridPosition newPosition)
         {
-            TileType tileType = _arena.GetTileType(newPosition);
-            if (_arena.IsInBounds(newPosition) && tileType == TileType.Floor)
-            {
-                GridPosition oldPosition = _player.GridPosition;
-                _player.Move(newPosition);
-                CheckForHits();
-                OnPlayerMove?.Invoke(oldPosition, newPosition);
-            }
+            if (!_arena.IsInBounds(newPosition) || _arena.GetTileType(newPosition) != TileType.Floor) return false;
+
+            GridPosition oldPosition = _player.GridPosition;
+            _player.Move(newPosition);
+            OnPlayerMove?.Invoke(oldPosition, newPosition);
+            return true;
         }
 
         public void CheckForHits()
@@ -111,9 +109,7 @@ namespace Domain.Services
 
         public void ResetPlayer()
         {
-            GridPosition oldPosition = _player.GridPosition;
             _player.Reset();
-            OnPlayerMove?.Invoke(oldPosition, _player.GridPosition);
 
             Score = 0;
         }

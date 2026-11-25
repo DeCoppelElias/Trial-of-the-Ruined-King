@@ -21,6 +21,5 @@ namespace Domain.Ports.Driving
         int GetPlayerHealth();
         bool IsPlayerAlive();
         GridPosition GetPlayerGridPosition();
-        void MovePlayer(GridDirection direction);
     }
 }

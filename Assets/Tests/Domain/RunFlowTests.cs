@@ -98,6 +98,28 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void SteppingOntoACoin_CollectsIt_EvenWhenTheStepKills()
+        {
+            _run.Flow.Start();
+            _run.Coins.CreateCoinAtRandomPosition(0);
+            GridPosition coinTile = _run.Coins.Coin.Position;
+            bool fromLeft = coinTile.GridX > 0;
+            var direction = fromLeft ? HorizontalDirection.LeftToRight : HorizontalDirection.RightToLeft;
+            _run.Players.MovePlayer(new GridPosition(coinTile.GridX + (fromLeft ? -1 : 1), coinTile.GridY));
+            _run.Attacks.SpawnAttack(new HammerAttack(coinTile, direction, new AttackTiming(1f, 1f, 1f, 1f), _run.Arena));
+            _run.Clock.Advance(1f);
+            _run.Clock.Advance(1f);
+            _run.Clock.Advance(0.1f);
+            Assume.That(_run.Players.IsPlayerAlive(), "the player waits beside the hammer, on its safe side");
+
+            _run.Flow.Move(fromLeft ? GridDirection.Right : GridDirection.Left);
+
+            Assert.IsFalse(_run.Players.IsPlayerAlive());
+            Assert.AreEqual(0, _run.Coins.CoinCount);
+            Assert.AreEqual(1, _run.Players.Gold);
+        }
+
+        [Test]
         public void TheClock_RunsOnlyDuringARun()
         {
             _run.Clock.Advance(1f);

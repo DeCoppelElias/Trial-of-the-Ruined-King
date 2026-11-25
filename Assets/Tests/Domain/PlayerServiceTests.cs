@@ -105,18 +105,18 @@ namespace Domain.Tests
         [Test]
         public void ResetPlayer_StartsANewRun_AndKeepsHighScoreAndGold()
         {
-            var moves = new List<GridPosition>();
-            _player.OnPlayerMove += (from, to) => moves.Add(to);
+            int moves = 0;
             _player.MovePlayer(GridDirection.Up);
             _player.GivePlayerScore(4);
             _player.GivePlayerGold(2);
             _player.DamagePlayer(1);
+            _player.OnPlayerMove += (from, to) => moves++;
 
             _player.ResetPlayer();
 
             Assert.IsTrue(_player.IsPlayerAlive());
             Assert.AreEqual(_start, _player.GetPlayerGridPosition());
-            Assert.AreEqual(_start, moves[moves.Count - 1]);
+            Assert.AreEqual(0, moves, "a reset places the player, it is not a move");
             Assert.AreEqual(0, _player.Score);
             Assert.AreEqual(4, _player.HighScore);
             Assert.AreEqual(2, _player.Gold);

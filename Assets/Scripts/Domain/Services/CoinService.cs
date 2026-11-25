@@ -15,6 +15,7 @@ namespace Domain.Services
         private Coin _coin;
 
         public int CoinCount => _coin != null ? 1 : 0;
+        public Coin Coin => _coin;
 
         public event Action<Coin> OnCoinCreated;
         public event Action<Coin> OnCoinRemoved;

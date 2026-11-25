@@ -57,11 +57,13 @@ namespace Domain.Services
             _players.CheckForHits();
         }
 
+        // The move is reported before the hit is checked, so a coin on the tile is
+        // collected even when the same move kills the player.
         public void Move(GridDirection direction)
         {
             if (!InRun || !_players.IsPlayerAlive()) return;
 
-            _players.MovePlayer(direction);
+            if (_players.MovePlayer(direction)) _players.CheckForHits();
         }
     }
 }
