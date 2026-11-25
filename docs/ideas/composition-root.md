@@ -13,7 +13,7 @@ The hand wiring was not a choice; a dependency injection framework was never
 looked into. Every new service adds lines to one class, and a MonoBehaviour
 used before its `Initialize` call fails quietly. Grill it after
 [ports and adapters](../adr/ports-and-adapters.md) and
-[events](events.md), since it wires what they define.
+[events](../adr/events.md), since it wires what they define.
 
 ## What it would touch
 
