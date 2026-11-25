@@ -98,14 +98,16 @@ public class GameBootstrap : MonoBehaviour
             floating.Initialize(_cosmeticRandom);
 
         _domainUpdater.Initialize(_timeService);
-        _tileVisualizer.Initialize(_arena, _arenaSpace, _arenaPresenter);
+        _tileVisualizer.Initialize(_arena, _arenaSpace);
         _attackPresenter.Initialize(_attackService, _arenaSpace);
         _arenaPresenter.Initialize(_arena, _arenaSpace, _gameStateService);
         _playerHitPresenter.Initialize(_timeService, _playerService);
         _arenaShaker.Initialize(_timeService, _cosmeticRandom);
         _playerAttacker.Initialize(_attackService, _arena, _timeService, _gameStateService, _runRandom);
-        _playerPresenter.Initialize(_player, _arena, _arenaSpace, _playerPrefab, _arenaPresenter, _gameStateService, _timeService, _playerService);
+        _playerPresenter.Initialize(_player, _arenaSpace, _playerPrefab, _gameStateService, _timeService, _playerService);
         _playerPresenter.OnPlayerSpawned += OnPlayerSpawned;
+        gameObject.AddComponent<RunIntroPresenter>()
+            .Initialize(_gameStateService, _playerService, _arenaPresenter, _tileVisualizer, _playerPresenter);
         _deathPresenter.Initialize(_playerService, _cameraEffectsPresenter, _timeService, _playerPresenter);
         _deathPresenter.OnDeathSequenceFinished += ShowGameOver;
 

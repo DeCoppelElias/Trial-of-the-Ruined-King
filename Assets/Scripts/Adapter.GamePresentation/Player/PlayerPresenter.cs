@@ -8,7 +8,6 @@ public class PlayerPresenter : MonoBehaviour
 {
     private GameObject _playerInstance;
     private Player _player;
-    private IArena _arena;
     private ArenaSpace _arenaSpace;
 
     [SerializeField] private GameObject _playerPrefab;
@@ -31,16 +30,14 @@ public class PlayerPresenter : MonoBehaviour
 
     public event Action<GameObject> OnPlayerSpawned;
 
-    public void Initialize(Player player, IArena arena, ArenaSpace arenaSpace, GameObject playerPrefab, ArenaPresenter arenaPresenter, IGameStateService gameStateService, ITimeService timeService, IPlayerService playerService)
+    public void Initialize(Player player, ArenaSpace arenaSpace, GameObject playerPrefab, IGameStateService gameStateService, ITimeService timeService, IPlayerService playerService)
     {
         _player = player;
-        _arena = arena;
         _arenaSpace = arenaSpace;
         _playerPrefab = playerPrefab;
         _timeService = timeService;
         _playerService = playerService;
 
-        arenaPresenter.OnArenaVisualized += OnArenaVisualized;
         gameStateService.OnStateChanged += OnStateChange;
         _playerService.OnPlayerMove += OnPlayerMove;
     }
@@ -53,16 +50,9 @@ public class PlayerPresenter : MonoBehaviour
         }
     }
 
-    private void OnArenaVisualized()
+    public void SpawnPlayer(GridPosition position)
     {
-        SpawnPlayer();
-    }
-
-    private void SpawnPlayer()
-    {
-        GridPosition middleGridPosition = GetMiddleGridPosition();
-
-        Vector3 playerStartPosition = _arenaSpace.GridToWorld(middleGridPosition) + new Vector3(0, _visualYOffset, 0);
+        Vector3 playerStartPosition = _arenaSpace.GridToWorld(position) + new Vector3(0, _visualYOffset, 0);
 
         _playerInstance = Instantiate(_playerPrefab);
         _playerInstance.transform.position = playerStartPosition;
@@ -82,13 +72,6 @@ public class PlayerPresenter : MonoBehaviour
             Destroy(_playerInstance);
             _playerInstance = null;
         }
-    }
-
-    private GridPosition GetMiddleGridPosition()
-    {
-        int middleX = (_arena.Width - 1) / 2;
-        int middleY = (_arena.Height - 1) / 2;
-        return new GridPosition(middleX, middleY);
     }
 
     private void OnPlayerMove(GridPosition oldPosition, GridPosition newPosition)
