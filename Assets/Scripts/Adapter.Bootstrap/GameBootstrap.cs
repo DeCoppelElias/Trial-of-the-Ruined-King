@@ -59,7 +59,7 @@ public class GameBootstrap : MonoBehaviour
     private readonly RandomSource _cosmeticRandom = new RandomSource(RandomSource.NewSeed());
     private RectangleArena _arena;
     private ArenaSpace _arenaSpace;
-    private ITimeService _timeService;
+    private TimeService _timeService;
     private AttackService _attackService;
     private PlayerService _playerService;
     private PlayerStatsPersistence _playerPersistence;
@@ -87,7 +87,7 @@ public class GameBootstrap : MonoBehaviour
         _arena = new RectangleArena(_arenaWidth, _arenaHeight, _runRandom);
         _arenaSpace = new ArenaSpace(_arenaPosition);
         _player = new Player(1, GetMiddleGridPosition(), _logger);
-        _timeService = new TimeService(_gameStateService);
+        _timeService = new TimeService();
         _attackService = new AttackService(_timeService, _gameStateService);
         _storage = new PlayerPrefsStorage();
         InitializePlayerComponents();
@@ -189,7 +189,7 @@ public class GameBootstrap : MonoBehaviour
     {
         _playerService = new PlayerService(_player, _arena, _attackService, _timeService, _logger);
         _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
-        _runFlow = new RunFlow(_gameStateService, _playerService);
+        _runFlow = new RunFlow(_gameStateService, _timeService, _playerService);
 
         _gameStateService.OnStateChanged += (prev, next) =>
         {

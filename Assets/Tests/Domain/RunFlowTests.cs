@@ -25,6 +25,21 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void TheClock_RunsOnlyDuringARun()
+        {
+            _run.Clock.Advance(1f);
+            Assert.AreEqual(0f, _run.Clock.TotalElapsedTime);
+
+            _run.Flow.Start();
+            _run.Clock.Advance(1f);
+            Assert.AreEqual(1f, _run.Clock.TotalElapsedTime);
+
+            _run.Flow.End();
+            _run.Clock.Advance(1f);
+            Assert.AreEqual(1f, _run.Clock.TotalElapsedTime);
+        }
+
+        [Test]
         public void Move_OutsideARun_DoesNothing()
         {
             _run.Flow.Move(GridDirection.Up);

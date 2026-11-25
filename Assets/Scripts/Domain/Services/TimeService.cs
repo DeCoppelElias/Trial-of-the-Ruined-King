@@ -14,6 +14,7 @@ namespace Domain.Services
         private readonly List<Hold> _holds = new List<Hold>();
         private bool _inRun;
         private float _pendingRealTime;
+        private Action<float> _step;
 
         public event Action<float> OnTick;
 
@@ -21,17 +22,42 @@ namespace Domain.Services
         public bool IsPaused => _inRun && _holds.Exists(hold => hold.IsPause);
         public float Speed => IsPaused ? 0f : SpeedIgnoringPauses();
 
-        public TimeService(IGameStateService gameStateService)
-            : this(gameStateService, ClockSettings.Default)
+        public TimeService()
+            : this(ClockSettings.Default)
         {
         }
 
-        public TimeService(IGameStateService gameStateService, ClockSettings settings)
+        public TimeService(ClockSettings settings)
         {
             _maxStepsPerAdvance = settings.MaxStepsPerAdvance;
             _stepLength = 1f / settings.StepsPerSecond;
-            _inRun = gameStateService.CurrentState == GameState.Gameplay;
-            gameStateService.OnStateChanged += OnGameStateChanged;
+        }
+
+        public void SetStep(Action<float> step)
+        {
+            if (_step != null) throw new InvalidOperationException("The clock already has a step");
+            _step = step;
+        }
+
+        public void BeginRun()
+        {
+            DropHolds();
+            _inRun = true;
+            _pendingRealTime = 0f;
+            TotalElapsedTime = 0f;
+        }
+
+        public void EndRun()
+        {
+            DropHolds();
+            _inRun = false;
+            _pendingRealTime = 0f;
+        }
+
+        private void DropHolds()
+        {
+            foreach (Hold hold in _holds) hold.Drop();
+            _holds.Clear();
         }
 
         public void Advance(float realDeltaTime)
@@ -87,6 +113,7 @@ namespace Domain.Services
             if (gameDelta > 0f)
             {
                 TotalElapsedTime += gameDelta;
+                _step?.Invoke(gameDelta);
                 OnTick?.Invoke(gameDelta);
             }
 
@@ -106,16 +133,6 @@ namespace Domain.Services
                 if (!hold.IsPause) speed = Math.Min(speed, hold.CurrentSpeed);
             }
             return speed;
-        }
-
-        private void OnGameStateChanged(GameState previousState, GameState newState)
-        {
-            foreach (Hold hold in _holds) hold.Drop();
-            _holds.Clear();
-
-            _inRun = newState == GameState.Gameplay;
-            _pendingRealTime = 0f;
-            if (_inRun) TotalElapsedTime = 0f;
         }
 
         private sealed class Hold : ITimeHold

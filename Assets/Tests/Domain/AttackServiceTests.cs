@@ -19,8 +19,9 @@ namespace Domain.Tests
         {
             _arena = new RectangleArena(3, 4, new RandomSource(0));
             _state = new GameStateService();
-            _time = TestClock.Create(_state);
+            _time = TestClock.Create();
             _attacks = new AttackService(_time, _state);
+            _time.BeginRun();
             _state.TransitionTo(GameState.Gameplay);
         }
 

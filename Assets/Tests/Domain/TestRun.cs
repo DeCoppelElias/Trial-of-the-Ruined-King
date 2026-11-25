@@ -17,10 +17,10 @@ namespace Domain.Tests
         {
             Arena = new RectangleArena(3, 4, new RandomSource(0));
             State = new GameStateService();
-            Clock = TestClock.Create(State);
+            Clock = TestClock.Create();
             Attacks = new AttackService(Clock, State);
             Players = new PlayerService(new Player(1, Start), Arena, Attacks, Clock);
-            Flow = new RunFlow(State, Players);
+            Flow = new RunFlow(State, Clock, Players);
         }
 
         public HammerAttack Hammer(int x, int y)

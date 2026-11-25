@@ -7,9 +7,9 @@ namespace Domain.Tests
     // second, which floats hold exactly, and never caps the steps in one call.
     internal static class TestClock
     {
-        public static TimeService Create(GameStateService state)
+        public static TimeService Create()
         {
-            return new TimeService(state, new ClockSettings(16, int.MaxValue));
+            return new TimeService(new ClockSettings(16, int.MaxValue));
         }
     }
 }

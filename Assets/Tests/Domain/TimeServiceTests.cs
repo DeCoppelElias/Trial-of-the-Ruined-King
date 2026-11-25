@@ -12,18 +12,36 @@ namespace Domain.Tests
     public class TimeServiceTests
     {
         private const float Step = 1f / 16f;
-        private GameStateService _state;
         private TimeService _time;
         private List<float> _ticks;
 
         [SetUp]
         public void SetUp()
         {
-            _state = new GameStateService();
-            _time = new TimeService(_state, new ClockSettings(16, 5));
+            _time = new TimeService(new ClockSettings(16, 5));
             _ticks = new List<float>();
             _time.OnTick += dt => _ticks.Add(dt);
-            _state.TransitionTo(GameState.Gameplay);
+            _time.BeginRun();
+        }
+
+        [Test]
+        public void EachStep_CallsTheStep_BeforeTheTick()
+        {
+            var calls = new List<string>();
+            _time.SetStep(dt => calls.Add("step"));
+            _time.OnTick += dt => calls.Add("tick");
+
+            _time.Advance(Step);
+
+            CollectionAssert.AreEqual(new[] { "step", "tick" }, calls);
+        }
+
+        [Test]
+        public void SetStep_Twice_Throws()
+        {
+            _time.SetStep(dt => { });
+
+            Assert.Throws<InvalidOperationException>(() => _time.SetStep(dt => { }));
         }
 
         [Test]
@@ -59,7 +77,7 @@ namespace Domain.Tests
         [Test]
         public void OutsideARun_NoGameTimePasses_AtFullSpeed()
         {
-            _state.TransitionTo(GameState.MainMenu);
+            _time.EndRun();
 
             _time.Advance(1f);
 
@@ -71,11 +89,11 @@ namespace Domain.Tests
         [Test]
         public void RequestsOutsideARun_HaveNoEffect()
         {
-            _state.TransitionTo(GameState.MainMenu);
+            _time.EndRun();
             _time.Pause();
             _time.SlowTo(0f);
 
-            _state.TransitionTo(GameState.Gameplay);
+            _time.BeginRun();
 
             Assert.IsFalse(_time.IsPaused);
             Assert.AreEqual(1f, _time.Speed);
@@ -225,10 +243,10 @@ namespace Domain.Tests
         {
             var death = _time.SlowTo(0f);
 
-            _state.TransitionTo(GameState.MainMenu);
+            _time.EndRun();
             Assert.AreEqual(1f, _time.Speed);
 
-            _state.TransitionTo(GameState.Gameplay);
+            _time.BeginRun();
             _time.SlowTo(0.5f);
             death.Release();
 
@@ -245,8 +263,8 @@ namespace Domain.Tests
             _time.Advance(2 * Step);
             Assert.AreEqual(3 * Step, _time.TotalElapsedTime, 1e-6f);
 
-            _state.TransitionTo(GameState.MainMenu);
-            _state.TransitionTo(GameState.Gameplay);
+            _time.EndRun();
+            _time.BeginRun();
 
             Assert.AreEqual(0f, _time.TotalElapsedTime);
         }
