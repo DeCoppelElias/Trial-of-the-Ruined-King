@@ -5,10 +5,6 @@ using System.Collections;
 
 public class DeathPresenter : MonoBehaviour
 {
-    [Header("Slow Motion Settings")]
-    [Tooltip("Real seconds for game time to slow from full speed to a stop")]
-    [SerializeField] private float _slowMotionDuration = 5.0f;
-
     [Header("Death Animation Settings")]   
     [SerializeField] private float _deathFallDuration = 0.5f;
 
@@ -44,7 +40,7 @@ public class DeathPresenter : MonoBehaviour
     private void HandlePlayerDeath()
     {
         // The clock drops this hold when the run ends, so it is never released here.
-        _timeService.SlowTo(0f, _slowMotionDuration);
+        _timeService.SlowTo(0f, _zoomInDuration);
         _cameraEffectsPresenter.ZoomAndRotateCamera(_zoomInDuration, _zoomOutDuration, _zoomAmount, _rotationAmount);
         _playerPresenter.PlayDeathAnimation(_deathFallDuration);
 
