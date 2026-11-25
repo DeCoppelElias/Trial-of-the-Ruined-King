@@ -60,6 +60,31 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void EndingARun_GivesNoScore_ForAttacksStillOnTheField()
+        {
+            _run.Flow.Start();
+            _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
+            _run.Attacks.SpawnAttack(_run.Hammer(2, 3));
+
+            _run.Flow.End();
+
+            Assert.AreEqual(0, _run.Players.Score);
+            Assert.AreEqual(0, _run.Players.HighScore);
+        }
+
+        [Test]
+        public void AttackFinishingAfterDeath_GivesNoScore()
+        {
+            _run.Flow.Start();
+            _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
+            _run.Players.DamagePlayer(1);
+
+            for (int i = 0; i < 4; i++) _run.Clock.Advance(1f);
+
+            Assert.AreEqual(0, _run.Players.Score);
+        }
+
+        [Test]
         public void TheClock_RunsOnlyDuringARun()
         {
             _run.Clock.Advance(1f);

@@ -55,17 +55,35 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void FinishedAttack_IsRemoved_AndReported()
+        public void FinishedAttack_IsCompleted_AndRemoved()
         {
             var hammer = Hammer();
             var completed = new List<Attack>();
+            var removed = new List<Attack>();
             _attacks.OnAttackCompleted += completed.Add;
+            _attacks.OnAttackRemoved += removed.Add;
             _attacks.SpawnAttack(hammer);
 
             for (int i = 0; i < 4; i++) _attacks.Advance(1f);
 
-            CollectionAssert.IsEmpty(_attacks.GetActiveAttacks());
             CollectionAssert.AreEqual(new[] { hammer }, completed);
+            CollectionAssert.AreEqual(new[] { hammer }, removed);
+        }
+
+        [Test]
+        public void ClearedAttack_IsRemoved_ButNotCompleted()
+        {
+            var hammer = Hammer();
+            var completed = new List<Attack>();
+            var removed = new List<Attack>();
+            _attacks.OnAttackCompleted += completed.Add;
+            _attacks.OnAttackRemoved += removed.Add;
+            _attacks.SpawnAttack(hammer);
+
+            _attacks.ClearAllAttacks();
+
+            CollectionAssert.IsEmpty(completed);
+            CollectionAssert.AreEqual(new[] { hammer }, removed);
         }
 
         [Test]

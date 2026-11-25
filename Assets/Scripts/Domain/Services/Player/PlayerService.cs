@@ -30,10 +30,15 @@ namespace Domain.Services
             _attackService = attackService;
             _logger = logger;
 
-            _attackService.OnAttackCompleted += attack => GivePlayerScore(1);
+            _attackService.OnAttackCompleted += HandleAttackCompleted;
 
             Score = 0;
             Gold = 0;
+        }
+
+        private void HandleAttackCompleted(Attack attack)
+        {
+            if (IsPlayerAlive()) GivePlayerScore(1);
         }
 
         public void DamagePlayer(int damage)

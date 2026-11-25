@@ -11,6 +11,7 @@ namespace Domain.Services
 
         public event Action<Attack> OnAttackAdded;
         public event Action<Attack> OnAttackCompleted;
+        public event Action<Attack> OnAttackRemoved;
 
         public AttackService()
         {
@@ -28,6 +29,7 @@ namespace Domain.Services
                 {
                     _activeAttacks.RemoveAt(i);
                     OnAttackCompleted?.Invoke(attack);
+                    OnAttackRemoved?.Invoke(attack);
                 }
             }
         }
@@ -50,7 +52,7 @@ namespace Domain.Services
             {
                 Attack attack = _activeAttacks[i];
                 _activeAttacks.RemoveAt(i);
-                OnAttackCompleted?.Invoke(attack);
+                OnAttackRemoved?.Invoke(attack);
             }
         }
 

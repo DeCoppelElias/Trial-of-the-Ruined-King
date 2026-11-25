@@ -36,7 +36,7 @@ public class AttackPresenter : MonoBehaviour
         InitializeVisualBehaviors();
         
         _attackService.OnAttackAdded += OnAttackAdded;
-        _attackService.OnAttackCompleted += OnAttackCompleted;
+        _attackService.OnAttackRemoved += OnAttackRemoved;
 
         _initialized = true;
     }
@@ -63,7 +63,7 @@ public class AttackPresenter : MonoBehaviour
         if (_attackService != null)
         {
             _attackService.OnAttackAdded -= OnAttackAdded;
-            _attackService.OnAttackCompleted -= OnAttackCompleted;
+            _attackService.OnAttackRemoved -= OnAttackRemoved;
         }
         
         ClearVisualization();
@@ -81,7 +81,7 @@ public class AttackPresenter : MonoBehaviour
         CreateVisualForAttack(attack);
     }
 
-    private void OnAttackCompleted(Attack attack)
+    private void OnAttackRemoved(Attack attack)
     {
         attack.OnStageChanged -= OnAttackStageChanged;
         RemoveVisualForAttack(attack);
