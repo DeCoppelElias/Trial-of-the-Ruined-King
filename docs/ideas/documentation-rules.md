@@ -13,6 +13,10 @@ events decision names none. Several ideas name the classes they would change.
 Many comments restate the line below them or say who calls a method, such as
 "Called by RunFlow on each step".
 
+The wanted direction for comments: a comment holds only a reason a reader
+could not guess, and that should be rare. Once the rules are set, one sweep
+brings every document and every comment in the codebase in line.
+
 ## Why it is interesting
 
 A document or comment that describes code goes stale as soon as the code
@@ -34,8 +38,8 @@ if any become checkable.
 - May a decision name a type or a folder when the rule is about it, such as
   `noEngineReferences` on the domain assembly?
 - May an idea's "What it would touch" name files, or only areas of the game?
-- What may a comment hold: only why, such as a constraint or a reason a
-  reader could not guess, or also a pointer to the decision it follows?
+- May a comment point to the decision it follows, such as
+  `See docs/adr/game-clock.md`?
 - Do XML `<summary>` comments on public members stay?
 - Where does what used to be in the docs go: test names, or nowhere?
 - Are the current decisions rewritten to the new rules at once, or as each one
