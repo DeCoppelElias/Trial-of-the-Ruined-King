@@ -35,6 +35,31 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void Start_ResetsThePlayer()
+        {
+            _run.Flow.Start();
+            _run.Flow.Move(GridDirection.Up);
+            _run.Players.DamagePlayer(1);
+            _run.Flow.End();
+
+            _run.Flow.Start();
+
+            Assert.IsTrue(_run.Players.IsPlayerAlive());
+            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
+        }
+
+        [Test]
+        public void End_ClearsTheField()
+        {
+            _run.Flow.Start();
+            _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
+
+            _run.Flow.End();
+
+            CollectionAssert.IsEmpty(_run.Attacks.GetActiveAttacks());
+        }
+
+        [Test]
         public void TheClock_RunsOnlyDuringARun()
         {
             _run.Clock.Advance(1f);

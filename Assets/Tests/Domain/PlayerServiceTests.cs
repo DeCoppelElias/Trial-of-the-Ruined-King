@@ -20,7 +20,7 @@ namespace Domain.Tests
             // Same wiring order as GameBootstrap.Awake, same arena size as the scene.
             _arena = new RectangleArena(3, 4, new RandomSource(0));
             _state = new GameStateService();
-            _attacks = new AttackService(_state);
+            _attacks = new AttackService();
             _player = new PlayerService(new Player(1, _start), _arena, _attacks);
             _state.TransitionTo(GameState.Gameplay);
         }

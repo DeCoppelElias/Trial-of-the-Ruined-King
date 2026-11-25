@@ -22,7 +22,7 @@ namespace Domain.Tests
         {
             _arena = new RectangleArena(3, 4, new RandomSource(0));
             _state = new GameStateService();
-            _player = new PlayerService(new Player(1, _start), _arena, new AttackService(_state));
+            _player = new PlayerService(new Player(1, _start), _arena, new AttackService());
             _logger = new RecordingLogger();
             _coins = new CoinService(_logger, _arena, _player, _state, new RandomSource(0));
             _created = new List<Coin>();
@@ -112,7 +112,7 @@ namespace Domain.Tests
             {
                 var state = new GameStateService();
                 var arena = new RectangleArena(3, 4, new RandomSource(seed));
-                var player = new PlayerService(new Player(1, _start), arena, new AttackService(state));
+                var player = new PlayerService(new Player(1, _start), arena, new AttackService());
                 var coins = new CoinService(new RecordingLogger(), arena, player, state, new RandomSource(seed));
                 var created = new List<GridPosition>();
                 coins.OnCoinCreated += coin => created.Add(coin.Position);

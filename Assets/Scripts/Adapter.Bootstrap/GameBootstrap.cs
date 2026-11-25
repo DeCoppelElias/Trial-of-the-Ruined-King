@@ -87,7 +87,7 @@ public class GameBootstrap : MonoBehaviour
         _arenaSpace = new ArenaSpace(_arenaPosition);
         _player = new Player(1, GetMiddleGridPosition(), _logger);
         _timeService = new TimeService();
-        _attackService = new AttackService(_gameStateService);
+        _attackService = new AttackService();
         _storage = new PlayerPrefsStorage();
         InitializePlayerComponents();
         InitializeCoinComponents();
@@ -192,10 +192,6 @@ public class GameBootstrap : MonoBehaviour
 
         _gameStateService.OnStateChanged += (prev, next) =>
         {
-            if (next == GameState.Gameplay)
-            {
-                _playerService.ResetPlayer();
-            }
             if (prev == GameState.Gameplay && next != GameState.Gameplay)
             {
                 _playerPersistence.HandleExitGameplay();

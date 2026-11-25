@@ -12,10 +12,9 @@ namespace Domain.Services
         public event Action<Attack> OnAttackAdded;
         public event Action<Attack> OnAttackCompleted;
 
-        public AttackService(IGameStateService gameStateService)
+        public AttackService()
         {
             _activeAttacks = new List<Attack>();
-            gameStateService.OnStateChanged += OnGameStateChanged;
         }
 
         public void Advance(float deltaTime)
@@ -76,14 +75,6 @@ namespace Domain.Services
             }
 
             return false;
-        }
-
-        private void OnGameStateChanged(GameState previousState, GameState newState)
-        {
-            if (newState == GameState.MainMenu)
-            {
-                ClearAllAttacks();
-            }
         }
     }
 }

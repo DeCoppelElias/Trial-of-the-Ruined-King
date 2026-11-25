@@ -28,6 +28,8 @@ namespace Domain.Services
             if (InRun) return;
 
             _seeder.Reseed();
+            _players.ResetPlayer();
+            _attacks.ClearAllAttacks();
             _clock.BeginRun();
             _state.TransitionTo(GameState.Gameplay);
         }
@@ -37,6 +39,7 @@ namespace Domain.Services
             if (!InRun) return;
 
             _clock.EndRun();
+            _attacks.ClearAllAttacks();
             _state.TransitionTo(GameState.MainMenu);
         }
 

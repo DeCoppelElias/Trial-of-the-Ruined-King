@@ -18,7 +18,7 @@ namespace Domain.Tests
         {
             _arena = new RectangleArena(3, 4, new RandomSource(0));
             _state = new GameStateService();
-            _attacks = new AttackService(_state);
+            _attacks = new AttackService();
             _state.TransitionTo(GameState.Gameplay);
         }
 
@@ -103,12 +103,12 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void ReturningToMainMenu_ClearsEveryAttack()
+        public void ClearAllAttacks_EmptiesTheField()
         {
             _attacks.SpawnAttack(Hammer());
             _attacks.SpawnAttack(Hammer(0, 0));
 
-            _state.TransitionTo(GameState.MainMenu);
+            _attacks.ClearAllAttacks();
 
             CollectionAssert.IsEmpty(_attacks.GetActiveAttacks());
         }
