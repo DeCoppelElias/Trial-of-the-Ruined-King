@@ -11,7 +11,6 @@ namespace Domain.Services
         private readonly IArena _arena;
         private readonly IAttackService _attackService;
         private readonly ILogger _logger;
-        private readonly ITimeService _timeService;
 
         private int _highScore;
         private int _score;
@@ -24,25 +23,17 @@ namespace Domain.Services
         public event Action<int> OnPlayerHighScoreChange;
         public event Action<int> OnPlayerGoldChange;
 
-        public PlayerService(Player player, IArena arena, IAttackService attackService, ITimeService timeService, ILogger logger = null)
+        public PlayerService(Player player, IArena arena, IAttackService attackService, ILogger logger = null)
         {
             _player = player;
             _arena = arena;
             _attackService = attackService;
-            _timeService = timeService;
             _logger = logger;
-
-            _timeService.OnTick += OnTick;
 
             _attackService.OnAttackCompleted += attack => GivePlayerScore(1);
 
             Score = 0;
             Gold = 0;
-        }
-
-        private void OnTick(float deltaTime)
-        {
-            CheckForHits();
         }
 
         public void DamagePlayer(int damage)

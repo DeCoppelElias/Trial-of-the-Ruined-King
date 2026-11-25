@@ -7,13 +7,16 @@ namespace Domain.Services
     {
         private readonly GameStateService _state;
         private readonly TimeService _clock;
+        private readonly AttackService _attacks;
         private readonly PlayerService _players;
 
-        public RunFlow(GameStateService state, TimeService clock, PlayerService players)
+        public RunFlow(GameStateService state, TimeService clock, AttackService attacks, PlayerService players)
         {
             _state = state;
             _clock = clock;
+            _attacks = attacks;
             _players = players;
+            clock.SetStep(Step);
         }
 
         private bool InRun => _state.CurrentState == GameState.Gameplay;
@@ -32,6 +35,13 @@ namespace Domain.Services
 
             _clock.EndRun();
             _state.TransitionTo(GameState.MainMenu);
+        }
+
+        // Attacks move first, so a hit is checked against the stages they just reached.
+        public void Step(float gameDelta)
+        {
+            _attacks.Advance(gameDelta);
+            _players.CheckForHits();
         }
 
         public void Move(GridDirection direction)

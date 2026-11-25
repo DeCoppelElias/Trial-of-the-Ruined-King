@@ -18,9 +18,9 @@ namespace Domain.Tests
             Arena = new RectangleArena(3, 4, new RandomSource(0));
             State = new GameStateService();
             Clock = TestClock.Create();
-            Attacks = new AttackService(Clock, State);
-            Players = new PlayerService(new Player(1, Start), Arena, Attacks, Clock);
-            Flow = new RunFlow(State, Clock, Players);
+            Attacks = new AttackService(State);
+            Players = new PlayerService(new Player(1, Start), Arena, Attacks);
+            Flow = new RunFlow(State, Clock, Attacks, Players);
         }
 
         public HammerAttack Hammer(int x, int y)

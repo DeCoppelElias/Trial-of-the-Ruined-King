@@ -40,6 +40,66 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void StandingInAnImpact_HitsAndKills()
+        {
+            int hits = 0, deaths = 0;
+            _run.Players.OnPlayerAttackHit += () => hits++;
+            _run.Players.OnPlayerDied += () => deaths++;
+            _run.Flow.Start();
+            _run.Attacks.SpawnAttack(_run.Hammer(1, 1));
+
+            _run.Clock.Advance(1f);
+            _run.Clock.Advance(1f);
+            _run.Clock.Advance(0.1f);
+
+            Assert.AreEqual(1, hits);
+            Assert.AreEqual(1, deaths);
+            Assert.IsFalse(_run.Players.IsPlayerAlive());
+        }
+
+        [Test]
+        public void StandingClearOfAnImpact_IsNotHit()
+        {
+            int hits = 0;
+            _run.Players.OnPlayerAttackHit += () => hits++;
+            _run.Flow.Start();
+            _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
+
+            for (int i = 0; i < 4; i++) _run.Clock.Advance(1f);
+
+            Assert.AreEqual(0, hits);
+            Assert.IsTrue(_run.Players.IsPlayerAlive());
+        }
+
+        [Test]
+        public void AttackFinishingWhileAlive_GivesOnePoint()
+        {
+            _run.Flow.Start();
+            _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
+
+            for (int i = 0; i < 4; i++) _run.Clock.Advance(1f);
+
+            Assert.AreEqual(1, _run.Players.Score);
+        }
+
+        [Test]
+        public void SteppingIntoAnImpact_Hits()
+        {
+            int hits = 0;
+            _run.Players.OnPlayerAttackHit += () => hits++;
+            _run.Flow.Start();
+            _run.Attacks.SpawnAttack(_run.Hammer(1, 3));
+            _run.Clock.Advance(1f);
+            _run.Clock.Advance(1f);
+            _run.Clock.Advance(0.1f);
+            Assume.That(hits, Is.EqualTo(0));
+
+            _run.Flow.Move(GridDirection.Up);
+
+            Assert.AreEqual(1, hits);
+        }
+
+        [Test]
         public void Move_OutsideARun_DoesNothing()
         {
             _run.Flow.Move(GridDirection.Up);

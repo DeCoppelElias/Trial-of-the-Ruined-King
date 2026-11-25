@@ -88,7 +88,7 @@ public class GameBootstrap : MonoBehaviour
         _arenaSpace = new ArenaSpace(_arenaPosition);
         _player = new Player(1, GetMiddleGridPosition(), _logger);
         _timeService = new TimeService();
-        _attackService = new AttackService(_timeService, _gameStateService);
+        _attackService = new AttackService(_gameStateService);
         _storage = new PlayerPrefsStorage();
         InitializePlayerComponents();
         InitializeCoinComponents();
@@ -187,9 +187,9 @@ public class GameBootstrap : MonoBehaviour
 
     private void InitializePlayerComponents()
     {
-        _playerService = new PlayerService(_player, _arena, _attackService, _timeService, _logger);
+        _playerService = new PlayerService(_player, _arena, _attackService, _logger);
         _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
-        _runFlow = new RunFlow(_gameStateService, _timeService, _playerService);
+        _runFlow = new RunFlow(_gameStateService, _timeService, _attackService, _playerService);
 
         _gameStateService.OnStateChanged += (prev, next) =>
         {

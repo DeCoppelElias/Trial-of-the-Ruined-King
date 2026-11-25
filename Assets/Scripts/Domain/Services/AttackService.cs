@@ -12,15 +12,13 @@ namespace Domain.Services
         public event Action<Attack> OnAttackAdded;
         public event Action<Attack> OnAttackCompleted;
 
-        public AttackService(ITimeService timeService, IGameStateService gameStateService)
+        public AttackService(IGameStateService gameStateService)
         {
             _activeAttacks = new List<Attack>();
-            timeService.OnTick += OnTick;
-
             gameStateService.OnStateChanged += OnGameStateChanged;
         }
 
-        private void OnTick(float deltaTime)
+        public void Advance(float deltaTime)
         {
             for (int i = _activeAttacks.Count - 1; i >= 0; i--)
             {

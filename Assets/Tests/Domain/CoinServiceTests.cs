@@ -22,13 +22,11 @@ namespace Domain.Tests
         {
             _arena = new RectangleArena(3, 4, new RandomSource(0));
             _state = new GameStateService();
-            var time = TestClock.Create();
-            _player = new PlayerService(new Player(1, _start), _arena, new AttackService(time, _state), time);
+            _player = new PlayerService(new Player(1, _start), _arena, new AttackService(_state));
             _logger = new RecordingLogger();
             _coins = new CoinService(_logger, _arena, _player, _state, new RandomSource(0));
             _created = new List<Coin>();
             _coins.OnCoinCreated += _created.Add;
-            time.BeginRun();
             _state.TransitionTo(GameState.Gameplay);
         }
 
@@ -114,12 +112,10 @@ namespace Domain.Tests
             {
                 var state = new GameStateService();
                 var arena = new RectangleArena(3, 4, new RandomSource(seed));
-                var time = TestClock.Create();
-                var player = new PlayerService(new Player(1, _start), arena, new AttackService(time, state), time);
+                var player = new PlayerService(new Player(1, _start), arena, new AttackService(state));
                 var coins = new CoinService(new RecordingLogger(), arena, player, state, new RandomSource(seed));
                 var created = new List<GridPosition>();
                 coins.OnCoinCreated += coin => created.Add(coin.Position);
-                time.BeginRun();
                 state.TransitionTo(GameState.Gameplay);
                 for (int i = 0; i < 20; i++) coins.CreateCoinAtRandomPosition(0);
                 return created;
