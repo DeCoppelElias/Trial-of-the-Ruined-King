@@ -10,26 +10,24 @@ namespace Domain.Services
     {
         private readonly IArena _arena;
         private readonly IPlayerService _playerService;
-        private readonly IGameStateService _gameStateService;
         private readonly ILogger _logger;
         private readonly RandomSource _random;
         private Coin _coin;
 
         public int CoinCount => _coin != null ? 1 : 0;
+        public Coin Coin => _coin;
 
         public event Action<Coin> OnCoinCreated;
         public event Action<Coin> OnCoinRemoved;
 
-        public CoinService(ILogger logger, IArena arena, IPlayerService playerService, IGameStateService gameStateService, RandomSource random)
+        public CoinService(ILogger logger, IArena arena, IPlayerService playerService, RandomSource random)
         {
             _random = random ?? throw new ArgumentNullException(nameof(random));
             _arena = arena;
             _playerService = playerService;
-            _gameStateService = gameStateService;
             _logger = logger;
 
             _playerService.OnPlayerMove += HandlePlayerMoved;
-            _gameStateService.OnStateChanged += HandleStateChanged;
         }
 
         public void CreateCoinAtRandomPosition(float minManhattanDistanceFromPlayer)
@@ -75,22 +73,13 @@ namespace Domain.Services
             }
         }
 
-        private void HandleStateChanged(GameState previousState, GameState newState)
+        public void ClearCoin()
         {
-            if (previousState == GameState.Gameplay && newState != GameState.Gameplay)
-            {
-                HandleExitGameplay();
-            }
-        }
+            if (_coin == null) return;
 
-        private void HandleExitGameplay()
-        {
-            if (_coin != null)
-            {
-                var removedCoin = _coin;
-                _coin = null;
-                OnCoinRemoved?.Invoke(removedCoin);
-            }
+            var removedCoin = _coin;
+            _coin = null;
+            OnCoinRemoved?.Invoke(removedCoin);
         }
     }
 }

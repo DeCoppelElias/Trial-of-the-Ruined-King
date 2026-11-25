@@ -22,8 +22,6 @@ public class ArenaPresenter : MonoBehaviour
     private bool _isInitialized;
     private Dictionary<GridPosition, GameObject> _tileInstances;
 
-    public event Action OnArenaVisualized;
-
     public void Initialize(IArena arena, ArenaSpace arenaSpace, IGameStateService gameStateService)
     {
         _arenaSpace = arenaSpace;
@@ -68,7 +66,6 @@ public class ArenaPresenter : MonoBehaviour
             _tileInstances[position] = tileInstance;
         }
 
-        OnArenaVisualized?.Invoke();
     }
 
     private void ClearAllTiles()
@@ -86,16 +83,12 @@ public class ArenaPresenter : MonoBehaviour
 
     private void OnStateChange(GameState oldState, GameState newState)
     {
-        if (newState == GameState.Gameplay)
-        {
-            VisualizeArenaIncrementally();
-        }
-        else ClearAllTiles();
+        if (newState != GameState.Gameplay) ClearAllTiles();
     }
 
-    public void VisualizeArenaIncrementally()
+    public IEnumerator BuildArena()
     {
-        if (!_isInitialized || _arena == null || _lightTilePrefab == null || _darkTilePrefab == null) return;
+        if (!_isInitialized || _arena == null || _lightTilePrefab == null || _darkTilePrefab == null) yield break;
 
         ClearAllTiles();
 
@@ -110,7 +103,7 @@ public class ArenaPresenter : MonoBehaviour
         var orderedByX = lowestYTiles.OrderBy(p => p.GridX).ToList();
         var centerTile = orderedByX[orderedByX.Count / 2];
 
-        StartCoroutine(BuildTilesCoroutine(centerTile, tiles, _spawnDelay, _riseDuration, _fadeDuration));
+        yield return BuildTilesCoroutine(centerTile, tiles, _spawnDelay, _riseDuration, _fadeDuration);
     }
 
     private IEnumerator BuildTilesCoroutine(GridPosition centerTile, List<GridPosition> tiles, float spawnDelay, float riseDuration, float fadeDuration)
@@ -140,7 +133,6 @@ public class ArenaPresenter : MonoBehaviour
             yield return new WaitForSeconds(spawnDelay);
         }
 
-        OnArenaVisualized?.Invoke();
     }
 
     private IEnumerator AnimateTileSpawnColor(GameObject tile, float targetAlpha, float fadeDuration)

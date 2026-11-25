@@ -11,16 +11,14 @@ namespace Domain.Services
 
         public event Action<Attack> OnAttackAdded;
         public event Action<Attack> OnAttackCompleted;
+        public event Action<Attack> OnAttackRemoved;
 
-        public AttackService(ITimeService timeService, IGameStateService gameStateService)
+        public AttackService()
         {
             _activeAttacks = new List<Attack>();
-            timeService.OnTick += OnTick;
-
-            gameStateService.OnStateChanged += OnGameStateChanged;
         }
 
-        private void OnTick(float deltaTime)
+        public void Advance(float deltaTime)
         {
             for (int i = _activeAttacks.Count - 1; i >= 0; i--)
             {
@@ -31,6 +29,7 @@ namespace Domain.Services
                 {
                     _activeAttacks.RemoveAt(i);
                     OnAttackCompleted?.Invoke(attack);
+                    OnAttackRemoved?.Invoke(attack);
                 }
             }
         }
@@ -53,7 +52,7 @@ namespace Domain.Services
             {
                 Attack attack = _activeAttacks[i];
                 _activeAttacks.RemoveAt(i);
-                OnAttackCompleted?.Invoke(attack);
+                OnAttackRemoved?.Invoke(attack);
             }
         }
 
@@ -78,14 +77,6 @@ namespace Domain.Services
             }
 
             return false;
-        }
-
-        private void OnGameStateChanged(GameState previousState, GameState newState)
-        {
-            if (newState == GameState.MainMenu)
-            {
-                ClearAllAttacks();
-            }
         }
     }
 }

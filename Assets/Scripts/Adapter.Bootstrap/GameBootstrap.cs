@@ -59,7 +59,7 @@ public class GameBootstrap : MonoBehaviour
     private readonly RandomSource _cosmeticRandom = new RandomSource(RandomSource.NewSeed());
     private RectangleArena _arena;
     private ArenaSpace _arenaSpace;
-    private ITimeService _timeService;
+    private TimeService _timeService;
     private AttackService _attackService;
     private PlayerService _playerService;
     private PlayerStatsPersistence _playerPersistence;
@@ -68,6 +68,8 @@ public class GameBootstrap : MonoBehaviour
     private GameStateService _gameStateService;
     private CoinService _coinService;
     private IStorage _storage;
+    private RunSeeder _runSeeder;
+    private RunFlow _runFlow;
 
     private void Awake()
     {
@@ -79,15 +81,13 @@ public class GameBootstrap : MonoBehaviour
 
         _gameStateService = new GameStateService();
 
-        // Built before anything else subscribes to OnStateChanged, so each run is
-        // reseeded before any roll. See docs/adr/randomness.md.
-        new RunSeeder(_gameStateService, _runRandom, _logger, _useFixedSeed ? _fixedSeed : (int?)null);
+        _runSeeder = new RunSeeder(_runRandom, _logger, _useFixedSeed ? _fixedSeed : (int?)null);
 
         _arena = new RectangleArena(_arenaWidth, _arenaHeight, _runRandom);
         _arenaSpace = new ArenaSpace(_arenaPosition);
         _player = new Player(1, GetMiddleGridPosition(), _logger);
-        _timeService = new TimeService(_gameStateService);
-        _attackService = new AttackService(_timeService, _gameStateService);
+        _timeService = new TimeService();
+        _attackService = new AttackService();
         _storage = new PlayerPrefsStorage();
         InitializePlayerComponents();
         InitializeCoinComponents();
@@ -98,14 +98,16 @@ public class GameBootstrap : MonoBehaviour
             floating.Initialize(_cosmeticRandom);
 
         _domainUpdater.Initialize(_timeService);
-        _tileVisualizer.Initialize(_arena, _arenaSpace, _arenaPresenter);
+        _tileVisualizer.Initialize(_arena, _arenaSpace);
         _attackPresenter.Initialize(_attackService, _arenaSpace);
         _arenaPresenter.Initialize(_arena, _arenaSpace, _gameStateService);
         _playerHitPresenter.Initialize(_timeService, _playerService);
         _arenaShaker.Initialize(_timeService, _cosmeticRandom);
         _playerAttacker.Initialize(_attackService, _arena, _timeService, _gameStateService, _runRandom);
-        _playerPresenter.Initialize(_player, _arena, _arenaSpace, _playerPrefab, _arenaPresenter, _gameStateService, _timeService, _playerService);
+        _playerPresenter.Initialize(_player, _arenaSpace, _playerPrefab, _gameStateService, _timeService, _playerService);
         _playerPresenter.OnPlayerSpawned += OnPlayerSpawned;
+        gameObject.AddComponent<RunIntroPresenter>()
+            .Initialize(_gameStateService, _playerService, _arenaPresenter, _tileVisualizer, _playerPresenter);
         _deathPresenter.Initialize(_playerService, _cameraEffectsPresenter, _timeService, _playerPresenter);
         _deathPresenter.OnDeathSequenceFinished += ShowGameOver;
 
@@ -128,7 +130,7 @@ public class GameBootstrap : MonoBehaviour
         var movementComponent = obj.GetComponent<PlayerMovement>();
         if (movementComponent == null) movementComponent = obj.AddComponent<PlayerMovement>();
 
-        movementComponent.Initialize(_playerService);
+        movementComponent.Initialize(_runFlow);
     }
 
     private GridPosition GetMiddleGridPosition()
@@ -148,11 +150,11 @@ public class GameBootstrap : MonoBehaviour
             _gameOverUI
         };
 
-        _mainMenuUI.Initialize(_gameStateService);
+        _mainMenuUI.Initialize(_runFlow);
         _scoreUI.Initialize(_playerService.Score);
         _highscoreUI.Initialize(_playerService.HighScore);
         _goldUI.Initialize(_playerService.Gold);
-        _gameOverUI.Initialize(_gameStateService);
+        _gameOverUI.Initialize(_runFlow);
         _uiManager.Initialize(_logger, uiElements, _gameStateService);
 
         _playerService.OnPlayerScoreChange += newScore => _scoreUI.HandleUpdate(newScore);
@@ -162,7 +164,7 @@ public class GameBootstrap : MonoBehaviour
 
     private void InitializeCoinComponents()
     {
-        _coinService = new CoinService(_logger, _arena, _playerService, _gameStateService, _runRandom);
+        _coinService = new CoinService(_logger, _arena, _playerService, _runRandom);
 
         _coinCreator.Initialize(_coinService, _gameStateService);
         _coinsPresenter.Initialize(_arenaSpace, _audioPlayer, _cosmeticRandom);
@@ -170,6 +172,8 @@ public class GameBootstrap : MonoBehaviour
         _coinService.OnCoinCreated += _coinsPresenter.HandleCoinCreated;
         _coinService.OnCoinRemoved += _coinsPresenter.HandleCoinRemoved;
         _timeService.OnTick += _coinCreator.HandleTick;
+
+        _runFlow = new RunFlow(_gameStateService, _runSeeder, _timeService, _attackService, _playerService, _coinService, _playerPersistence);
     }
 
     private void InitializeDebugComponents()
@@ -186,19 +190,7 @@ public class GameBootstrap : MonoBehaviour
 
     private void InitializePlayerComponents()
     {
-        _playerService = new PlayerService(_player, _arena, _attackService, _timeService, _logger);
+        _playerService = new PlayerService(_player, _arena, _attackService, _logger);
         _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
-
-        _gameStateService.OnStateChanged += (prev, next) =>
-        {
-            if (next == GameState.Gameplay)
-            {
-                _playerService.ResetPlayer();
-            }
-            if (prev == GameState.Gameplay && next != GameState.Gameplay)
-            {
-                _playerPersistence.HandleExitGameplay();
-            }
-        };
     }
 }

@@ -1,4 +1,3 @@
-using Domain.Models;
 using Domain.Ports.Driving;
 using System.Collections;
 using TMPro;
@@ -14,7 +13,7 @@ public class GameOverUI : UIElementBase
     [SerializeField] private TextMeshProUGUI _scoreText;
     [SerializeField] private TextMeshProUGUI _newHighscoreText;
 
-    private IGameStateService _gameStateService;
+    private IRunFlow _runFlow;
 
     [Header("Fade Settings")]
     [SerializeField] private float _fadeDuration = 1.0f;
@@ -34,15 +33,15 @@ public class GameOverUI : UIElementBase
     private int _targetScore;
     private bool _isNewHighscore;
 
-    public void Initialize(IGameStateService gameStateService)
+    public void Initialize(IRunFlow runFlow)
     {
-        _gameStateService = gameStateService;
+        _runFlow = runFlow;
         _mainMenuButton.onClick.AddListener(OnMainMenuButtonClicked);
     }
     
     private void OnMainMenuButtonClicked()
     {
-        _gameStateService.TransitionTo(GameState.MainMenu);
+        _runFlow.End();
     }
 
     public void SetStats(int collectedGold, int score, bool isNewHighscore)

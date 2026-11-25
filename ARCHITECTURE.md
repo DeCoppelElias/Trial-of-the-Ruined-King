@@ -19,8 +19,10 @@ everything.
   - `Domain/Models` (`Domain.Models`): the arena, attacks, player, coin, game
     state and `RandomSource`, which every roll in the game goes through.
   - `Domain/Services` (`Domain.Services`): the services behind the driving
-    ports, and `RunSeeder`, which reseeds the run's `RandomSource` when a run
-    starts.
+    ports, `RunSeeder`, which reseeds the run's `RandomSource`, and `RunFlow`,
+    which starts, ends, steps and moves a run by calling the services in
+    order. Adapters reach it through `IRunFlow`, and the game clock calls its
+    step.
   - `Domain/Ports/Driving` (`Domain.Ports.Driving`): the domain's API, which
     adapters call. The services implement it.
   - `Domain/Ports/Driven` (`Domain.Ports.Driven`): `IStorage` and `ILogger`,
@@ -31,7 +33,8 @@ everything.
   copies its speed into `Time.timeScale`, plus spawning and the attack
   factories.
 - `Adapter.GamePresentation`: everything the player sees and hears of a run,
-  including `ArenaSpace`, which maps tiles to world positions.
+  including `ArenaSpace`, which maps tiles to world positions, and
+  `RunIntroPresenter`, which plays the start of a run.
 - `Adapter.Player`: player input and movement.
 - `Adapter.UI`: menus, stats and the game over screen.
 - `Adapter.PlayerPrefsStorage`: implements `IStorage` with PlayerPrefs.

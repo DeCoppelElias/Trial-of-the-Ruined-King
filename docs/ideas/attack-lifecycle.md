@@ -16,7 +16,7 @@ the warning in the domain, perhaps as its own stage.
 hands leftover time to the next (N1).
 [Hitbox or graphic](hitbox-or-graphic.md) asks what leads during Impact.
 Settling the lifecycle once keeps those grills small. Grill it after the
-[game clock](game-clock.md), since stages run on it.
+[game clock](../adr/game-clock.md), since stages run on it.
 
 ## What it would touch
 

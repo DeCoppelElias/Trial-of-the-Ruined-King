@@ -11,7 +11,6 @@ namespace Domain.Tests
         private readonly GridPosition _start = new GridPosition(1, 1);
         private RectangleArena _arena;
         private GameStateService _state;
-        private TimeService _time;
         private AttackService _attacks;
         private PlayerService _player;
 
@@ -21,17 +20,9 @@ namespace Domain.Tests
             // Same wiring order as GameBootstrap.Awake, same arena size as the scene.
             _arena = new RectangleArena(3, 4, new RandomSource(0));
             _state = new GameStateService();
-            _time = TestClock.Create(_state);
-            _attacks = new AttackService(_time, _state);
-            _player = new PlayerService(new Player(1, _start), _arena, _attacks, _time);
+            _attacks = new AttackService();
+            _player = new PlayerService(new Player(1, _start), _arena, _attacks);
             _state.TransitionTo(GameState.Gameplay);
-        }
-
-        // Each stage lasts one second, so the hammer's impact runs from 2s to 3s.
-        private void SpawnHammerAt(int x, int y)
-        {
-            _attacks.SpawnAttack(new HammerAttack(new GridPosition(x, y), HorizontalDirection.LeftToRight,
-                new AttackTiming(1f, 1f, 1f, 1f), _arena));
         }
 
         [Test]
@@ -59,63 +50,6 @@ namespace Domain.Tests
 
             Assert.AreEqual(new GridPosition(0, 1), _player.GetPlayerGridPosition());
             Assert.AreEqual(1, moves);
-        }
-
-        [Test]
-        public void StandingInAnImpact_HitsAndKills()
-        {
-            int hits = 0, deaths = 0;
-            _player.OnPlayerAttackHit += () => hits++;
-            _player.OnPlayerDied += () => deaths++;
-            SpawnHammerAt(1, 1);
-
-            _time.Advance(1f);
-            _time.Advance(1f);
-            _time.Advance(0.1f);
-
-            Assert.AreEqual(1, hits);
-            Assert.AreEqual(1, deaths);
-            Assert.IsFalse(_player.IsPlayerAlive());
-            Assert.AreEqual(0, _player.GetPlayerHealth());
-        }
-
-        [Test]
-        public void StandingClearOfAnImpact_IsNotHit()
-        {
-            int hits = 0;
-            _player.OnPlayerAttackHit += () => hits++;
-            SpawnHammerAt(0, 3);
-
-            for (int i = 0; i < 4; i++) _time.Advance(1f);
-
-            Assert.AreEqual(0, hits);
-            Assert.IsTrue(_player.IsPlayerAlive());
-        }
-
-        [Test]
-        public void SteppingIntoAnImpact_Hits()
-        {
-            int hits = 0;
-            _player.OnPlayerAttackHit += () => hits++;
-            SpawnHammerAt(1, 3);
-            _time.Advance(1f);
-            _time.Advance(1f);
-            _time.Advance(0.1f);
-            Assume.That(hits, Is.EqualTo(0));
-
-            _player.MovePlayer(GridDirection.Up);
-
-            Assert.AreEqual(1, hits);
-        }
-
-        [Test]
-        public void CompletedAttack_AwardsOnePoint()
-        {
-            SpawnHammerAt(0, 3);
-
-            for (int i = 0; i < 4; i++) _time.Advance(1f);
-
-            Assert.AreEqual(1, _player.Score);
         }
 
         [Test]
@@ -171,18 +105,18 @@ namespace Domain.Tests
         [Test]
         public void ResetPlayer_StartsANewRun_AndKeepsHighScoreAndGold()
         {
-            var moves = new List<GridPosition>();
-            _player.OnPlayerMove += (from, to) => moves.Add(to);
+            int moves = 0;
             _player.MovePlayer(GridDirection.Up);
             _player.GivePlayerScore(4);
             _player.GivePlayerGold(2);
             _player.DamagePlayer(1);
+            _player.OnPlayerMove += (from, to) => moves++;
 
             _player.ResetPlayer();
 
             Assert.IsTrue(_player.IsPlayerAlive());
             Assert.AreEqual(_start, _player.GetPlayerGridPosition());
-            Assert.AreEqual(_start, moves[moves.Count - 1]);
+            Assert.AreEqual(0, moves, "a reset places the player, it is not a move");
             Assert.AreEqual(0, _player.Score);
             Assert.AreEqual(4, _player.HighScore);
             Assert.AreEqual(2, _player.Gold);

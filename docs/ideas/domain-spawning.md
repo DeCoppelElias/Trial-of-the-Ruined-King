@@ -15,6 +15,10 @@ time) together, makes the spawner testable without PlayMode, and gives one
 clock for everything. It also covers splitting `PlayerAttacker` (A1). See the
 [attack system review](../attack-system-review.md), topic 2.
 
+Under the [events](../adr/events.md) decision, spawning is a step, since its
+rolls must come in a fixed order. It moves into `RunFlow.Step`, which the
+[events](../roadmap/events.md) entry adds.
+
 ## What it would touch
 
 `PlayerAttacker`, the domain services, the sequence definitions, and the tests.
@@ -23,4 +27,4 @@ clock for everything. It also covers splitting `PlayerAttacker` (A1). See the
 
 - Does a new wave cancel the one still playing? Today it tries to and fails
   (B3). This ties into the [difficulty curve](difficulty-curve.md).
-- Which clock does spawning run on? Settled by the [game clock](game-clock.md), grilled first.
+- Which clock does spawning run on? Settled by the [game clock](../adr/game-clock.md), grilled first.

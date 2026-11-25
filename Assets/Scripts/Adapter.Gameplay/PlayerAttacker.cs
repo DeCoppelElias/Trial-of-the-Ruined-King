@@ -59,7 +59,7 @@ public class PlayerAttacker : MonoBehaviour
 
         _timeService.OnTick += OnTimeTick;
         _attackService.OnAttackAdded += OnAttackAdded;
-        _attackService.OnAttackCompleted += OnAttackCompleted;
+        _attackService.OnAttackRemoved += OnAttackRemoved;
         gameStateService.OnStateChanged += OnGameStateChanged;
 
         _baseTimeBetweenAttacks = _timeBetweenAttacks;
@@ -131,7 +131,7 @@ public class PlayerAttacker : MonoBehaviour
         if (_attackService != null)
         {
             _attackService.OnAttackAdded -= OnAttackAdded;
-            _attackService.OnAttackCompleted -= OnAttackCompleted;
+            _attackService.OnAttackRemoved -= OnAttackRemoved;
         }
 
         if (_currentAttackWave != null)
@@ -148,7 +148,7 @@ public class PlayerAttacker : MonoBehaviour
         }
     }
 
-    private void OnAttackCompleted(Attack attack)
+    private void OnAttackRemoved(Attack attack)
     {
         foreach (var pos in GetAttackedTiles(attack))
         {

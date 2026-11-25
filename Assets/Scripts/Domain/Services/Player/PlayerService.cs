@@ -11,7 +11,6 @@ namespace Domain.Services
         private readonly IArena _arena;
         private readonly IAttackService _attackService;
         private readonly ILogger _logger;
-        private readonly ITimeService _timeService;
 
         private int _highScore;
         private int _score;
@@ -24,25 +23,22 @@ namespace Domain.Services
         public event Action<int> OnPlayerHighScoreChange;
         public event Action<int> OnPlayerGoldChange;
 
-        public PlayerService(Player player, IArena arena, IAttackService attackService, ITimeService timeService, ILogger logger = null)
+        public PlayerService(Player player, IArena arena, IAttackService attackService, ILogger logger = null)
         {
             _player = player;
             _arena = arena;
             _attackService = attackService;
-            _timeService = timeService;
             _logger = logger;
 
-            _timeService.OnTick += OnTick;
-
-            _attackService.OnAttackCompleted += attack => GivePlayerScore(1);
+            _attackService.OnAttackCompleted += HandleAttackCompleted;
 
             Score = 0;
             Gold = 0;
         }
 
-        private void OnTick(float deltaTime)
+        private void HandleAttackCompleted(Attack attack)
         {
-            CheckForHits();
+            if (IsPlayerAlive()) GivePlayerScore(1);
         }
 
         public void DamagePlayer(int damage)
@@ -66,21 +62,19 @@ namespace Domain.Services
             return _player.GridPosition;
         }
         
-        public void MovePlayer(GridDirection direction)
+        public bool MovePlayer(GridDirection direction)
         {
-            MovePlayer(direction.ApplyTo(_player.GridPosition));
+            return MovePlayer(direction.ApplyTo(_player.GridPosition));
         }
 
-        public void MovePlayer(GridPosition newPosition)
+        public bool MovePlayer(GridPosition newPosition)
         {
-            TileType tileType = _arena.GetTileType(newPosition);
-            if (_arena.IsInBounds(newPosition) && tileType == TileType.Floor)
-            {
-                GridPosition oldPosition = _player.GridPosition;
-                _player.Move(newPosition);
-                CheckForHits();
-                OnPlayerMove?.Invoke(oldPosition, newPosition);
-            }
+            if (!_arena.IsInBounds(newPosition) || _arena.GetTileType(newPosition) != TileType.Floor) return false;
+
+            GridPosition oldPosition = _player.GridPosition;
+            _player.Move(newPosition);
+            OnPlayerMove?.Invoke(oldPosition, newPosition);
+            return true;
         }
 
         public void CheckForHits()
@@ -115,9 +109,7 @@ namespace Domain.Services
 
         public void ResetPlayer()
         {
-            GridPosition oldPosition = _player.GridPosition;
             _player.Reset();
-            OnPlayerMove?.Invoke(oldPosition, _player.GridPosition);
 
             Score = 0;
         }

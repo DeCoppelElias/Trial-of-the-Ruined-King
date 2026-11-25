@@ -42,7 +42,7 @@ EliasDeCoppel says go.
 An entry is built on its own branch, `entry-<slug>`. Grill the details it
 leaves open before planning. It is finished when the tests pass, the code is
 reviewed, its status reads `done`, `ARCHITECTURE.md` describes any code it
-moved or added, any idea it built is marked `built`, any choice made on the
+moved or added, any idea it built is deleted, any choice made on the
 way is in its decision, and `groundwork-docs-check` is clean. Then it merges
 on EliasDeCoppel's go.
 

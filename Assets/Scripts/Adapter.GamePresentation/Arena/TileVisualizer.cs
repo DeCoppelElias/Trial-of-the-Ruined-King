@@ -16,17 +16,16 @@ public class TileVisualizer : MonoBehaviour
     private IArena _arena;
     private ArenaSpace _arenaSpace;
 
-    public void Initialize(IArena arena, ArenaSpace arenaSpace, ArenaPresenter arenaPresenter)
+    public void Initialize(IArena arena, ArenaSpace arenaSpace)
     {
         _arena = arena;
         _arenaSpace = arenaSpace;
         _tiles = new Dictionary<GridPosition, Tile>();
         _dangerReferenceCounts = new Dictionary<GridPosition, int>();
 
-        arenaPresenter.OnArenaVisualized += OnArenaVisualized;
     }
 
-    private void OnArenaVisualized()
+    public void IndexTiles()
     {
         // Find all Tile components under the TileParent
         Tile[] tiles = _tileParent.GetComponentsInChildren<Tile>();
