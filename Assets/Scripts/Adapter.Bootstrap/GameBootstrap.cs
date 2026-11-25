@@ -68,6 +68,7 @@ public class GameBootstrap : MonoBehaviour
     private GameStateService _gameStateService;
     private CoinService _coinService;
     private IStorage _storage;
+    private RunSeeder _runSeeder;
     private RunFlow _runFlow;
 
     private void Awake()
@@ -80,9 +81,7 @@ public class GameBootstrap : MonoBehaviour
 
         _gameStateService = new GameStateService();
 
-        // Built before anything else subscribes to OnStateChanged, so each run is
-        // reseeded before any roll. See docs/adr/randomness.md.
-        new RunSeeder(_gameStateService, _runRandom, _logger, _useFixedSeed ? _fixedSeed : (int?)null);
+        _runSeeder = new RunSeeder(_runRandom, _logger, _useFixedSeed ? _fixedSeed : (int?)null);
 
         _arena = new RectangleArena(_arenaWidth, _arenaHeight, _runRandom);
         _arenaSpace = new ArenaSpace(_arenaPosition);
@@ -189,7 +188,7 @@ public class GameBootstrap : MonoBehaviour
     {
         _playerService = new PlayerService(_player, _arena, _attackService, _logger);
         _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
-        _runFlow = new RunFlow(_gameStateService, _timeService, _attackService, _playerService);
+        _runFlow = new RunFlow(_gameStateService, _runSeeder, _timeService, _attackService, _playerService);
 
         _gameStateService.OnStateChanged += (prev, next) =>
         {

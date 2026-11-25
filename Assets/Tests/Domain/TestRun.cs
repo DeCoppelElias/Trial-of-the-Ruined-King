@@ -12,6 +12,8 @@ namespace Domain.Tests
         public readonly AttackService Attacks;
         public readonly PlayerService Players;
         public readonly RunFlow Flow;
+        public readonly RandomSource RunRandom = new RandomSource(1);
+        public readonly RecordingLogger Logger = new RecordingLogger();
 
         public TestRun()
         {
@@ -20,7 +22,7 @@ namespace Domain.Tests
             Clock = TestClock.Create();
             Attacks = new AttackService(State);
             Players = new PlayerService(new Player(1, Start), Arena, Attacks);
-            Flow = new RunFlow(State, Clock, Attacks, Players);
+            Flow = new RunFlow(State, new RunSeeder(RunRandom, Logger, 42), Clock, Attacks, Players);
         }
 
         public HammerAttack Hammer(int x, int y)

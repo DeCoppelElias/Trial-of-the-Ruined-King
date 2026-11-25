@@ -6,13 +6,15 @@ namespace Domain.Services
     public class RunFlow : IRunFlow
     {
         private readonly GameStateService _state;
+        private readonly RunSeeder _seeder;
         private readonly TimeService _clock;
         private readonly AttackService _attacks;
         private readonly PlayerService _players;
 
-        public RunFlow(GameStateService state, TimeService clock, AttackService attacks, PlayerService players)
+        public RunFlow(GameStateService state, RunSeeder seeder, TimeService clock, AttackService attacks, PlayerService players)
         {
             _state = state;
+            _seeder = seeder;
             _clock = clock;
             _attacks = attacks;
             _players = players;
@@ -25,6 +27,7 @@ namespace Domain.Services
         {
             if (InRun) return;
 
+            _seeder.Reseed();
             _clock.BeginRun();
             _state.TransitionTo(GameState.Gameplay);
         }

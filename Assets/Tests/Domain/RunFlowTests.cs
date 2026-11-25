@@ -25,6 +25,16 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void Start_ReseedsTheRun()
+        {
+            _run.RunRandom.Range(0, 100);
+
+            _run.Flow.Start();
+
+            Assert.AreEqual(42, _run.RunRandom.Seed);
+        }
+
+        [Test]
         public void TheClock_RunsOnlyDuringARun()
         {
             _run.Clock.Advance(1f);
