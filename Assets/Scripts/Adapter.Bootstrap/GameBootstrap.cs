@@ -68,6 +68,7 @@ public class GameBootstrap : MonoBehaviour
     private GameStateService _gameStateService;
     private CoinService _coinService;
     private IStorage _storage;
+    private RunFlow _runFlow;
 
     private void Awake()
     {
@@ -128,7 +129,7 @@ public class GameBootstrap : MonoBehaviour
         var movementComponent = obj.GetComponent<PlayerMovement>();
         if (movementComponent == null) movementComponent = obj.AddComponent<PlayerMovement>();
 
-        movementComponent.Initialize(_playerService);
+        movementComponent.Initialize(_runFlow);
     }
 
     private GridPosition GetMiddleGridPosition()
@@ -148,11 +149,11 @@ public class GameBootstrap : MonoBehaviour
             _gameOverUI
         };
 
-        _mainMenuUI.Initialize(_gameStateService);
+        _mainMenuUI.Initialize(_runFlow);
         _scoreUI.Initialize(_playerService.Score);
         _highscoreUI.Initialize(_playerService.HighScore);
         _goldUI.Initialize(_playerService.Gold);
-        _gameOverUI.Initialize(_gameStateService);
+        _gameOverUI.Initialize(_runFlow);
         _uiManager.Initialize(_logger, uiElements, _gameStateService);
 
         _playerService.OnPlayerScoreChange += newScore => _scoreUI.HandleUpdate(newScore);
@@ -188,6 +189,7 @@ public class GameBootstrap : MonoBehaviour
     {
         _playerService = new PlayerService(_player, _arena, _attackService, _timeService, _logger);
         _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
+        _runFlow = new RunFlow(_gameStateService, _playerService);
 
         _gameStateService.OnStateChanged += (prev, next) =>
         {

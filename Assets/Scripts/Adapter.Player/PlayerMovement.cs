@@ -17,22 +17,18 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement Settings")]
     private float _recoveryDelay = 0.1f;
 
-    private IPlayerService _playerService;
+    private IRunFlow _runFlow;
     private MovementState _state = MovementState.Idle;
     private Vector2Int _pendingDirection;
     private bool _hasPendingInput;
     
-    public void Initialize(IPlayerService service)
+    public void Initialize(IRunFlow runFlow)
     {
-        _playerService = service;
+        _runFlow = runFlow;
     }
     
     public void OnMove(InputValue value)
     {
-        // Don't process input if player is dead
-        if (!_playerService.IsPlayerAlive())
-            return;
-
         Vector2 input = value.Get<Vector2>();
         Vector2Int direction = Vector2Int.zero;
         
@@ -64,7 +60,7 @@ public class PlayerMovement : MonoBehaviour
     private IEnumerator ExecuteMovement(Vector2Int direction)
     {
         _hasPendingInput = false;
-        _playerService.MovePlayer(ToGridDirection(direction));
+        _runFlow.Move(ToGridDirection(direction));
         
         // Recovery phase: brief cooldown
         if (_recoveryDelay > 0f)

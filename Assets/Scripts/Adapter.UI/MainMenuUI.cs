@@ -1,4 +1,3 @@
-using Domain.Models;
 using Domain.Ports.Driving;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,7 +7,7 @@ public class MainMenuUI : UIElementBase
     [SerializeField] private GameObject _container;
     [SerializeField] private Button _startButton;
 
-    private IGameStateService _gameStateManager;
+    private IRunFlow _runFlow;
 
     private void Awake()
     {
@@ -18,9 +17,9 @@ public class MainMenuUI : UIElementBase
         }
     }
 
-    public void Initialize(IGameStateService gameStateManager)
+    public void Initialize(IRunFlow runFlow)
     {
-        _gameStateManager = gameStateManager;
+        _runFlow = runFlow;
 
         if (_startButton != null)
         {
@@ -30,7 +29,7 @@ public class MainMenuUI : UIElementBase
 
     private void OnStartButtonClicked()
     {
-        _gameStateManager.TransitionTo(GameState.Gameplay);
+        _runFlow.Start();
     }
 
     public override void Show()
