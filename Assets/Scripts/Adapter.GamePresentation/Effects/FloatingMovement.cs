@@ -17,7 +17,7 @@ public class FloatingMovement : InitializableBehaviour
 
     public void Initialize(RandomSource cosmeticRandom)
     {
-        // Random offset to desynchronize multiple floating objects
+        // Without an offset, every floating object would bob in step.
         _randomOffset = new Vector3(
             cosmeticRandom.Range(0f, 2f),
             cosmeticRandom.Range(0f, 2f),

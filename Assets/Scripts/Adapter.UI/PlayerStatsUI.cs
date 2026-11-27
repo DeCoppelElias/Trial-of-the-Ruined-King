@@ -90,7 +90,6 @@ public class PlayerStatsUI : UIElementBase
 
         float elapsed = 0f;
 
-        // Scale up
         while (elapsed < _punchDuration / 2f)
         {
             elapsed += Time.unscaledDeltaTime;
@@ -103,7 +102,6 @@ public class PlayerStatsUI : UIElementBase
 
         elapsed = 0f;
 
-        // Scale down
         while (elapsed < _punchDuration / 2f)
         {
             elapsed += Time.unscaledDeltaTime;

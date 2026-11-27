@@ -56,13 +56,11 @@ public class GameOverUI : UIElementBase
     {
         if (_canvasGroup != null)
         {
-            // Hide highscore text initially
             if (_newHighscoreText != null)
             {
                 _newHighscoreText.gameObject.SetActive(false);
             }
 
-            // Reset text values
             _collectedGoldText.text = "0";
             _scoreText.text = "0";
 
@@ -87,22 +85,16 @@ public class GameOverUI : UIElementBase
 
     private IEnumerator ShowSequence()
     {
-        // First fade in the panel
         yield return StartCoroutine(FadeIn());
 
-        // Small delay after fade completes
         yield return new WaitForSecondsRealtime(0.2f);
 
-        // Animate gold count
         yield return StartCoroutine(CountUpNumber(_collectedGoldText, 0, _targetGold, _goldCountDuration));
 
-        // Delay between stats
         yield return new WaitForSecondsRealtime(_delayBetweenStats);
 
-        // Animate score count
         yield return StartCoroutine(CountUpNumber(_scoreText, 0, _targetScore, _scoreCountDuration));
 
-        // Show highscore if applicable
         if (_isNewHighscore && _newHighscoreText != null)
         {
             yield return new WaitForSecondsRealtime(0.2f);
@@ -152,14 +144,12 @@ public class GameOverUI : UIElementBase
         Transform textTransform = _newHighscoreText.transform;
         textTransform.localScale = Vector3.zero;
 
-        // Pop in effect
         float elapsed = 0f;
         while (elapsed < _highscorePopDuration)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / _highscorePopDuration);
             
-            // Overshoot effect
             float scale = Mathf.Lerp(0f, _highscorePopScale, t);
             if (t > 0.7f)
             {
@@ -173,7 +163,6 @@ public class GameOverUI : UIElementBase
 
         textTransform.localScale = Vector3.one;
 
-        // Continuous pulse effect
         StartCoroutine(PulseHighscoreText(textTransform));
     }
 
@@ -183,7 +172,6 @@ public class GameOverUI : UIElementBase
         {
             float elapsed = 0f;
             
-            // Scale up
             while (elapsed < _highscorePulseDuration / 2f)
             {
                 elapsed += Time.unscaledDeltaTime;
@@ -195,7 +183,6 @@ public class GameOverUI : UIElementBase
 
             elapsed = 0f;
             
-            // Scale down
             while (elapsed < _highscorePulseDuration / 2f)
             {
                 elapsed += Time.unscaledDeltaTime;

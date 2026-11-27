@@ -135,7 +135,6 @@ public class AttackPresenter : InitializableBehaviour
     {
         Type attackType = attack.GetType();
 
-        // Try to get specific behavior for this attack type
         if (_visualBehaviors.ContainsKey(attackType))
         {
             return _visualBehaviors[attackType];
@@ -154,10 +153,6 @@ public class AttackPresenter : InitializableBehaviour
         _activeVisuals.Clear();
     }
 
-    /// <summary>
-    /// Registers a custom visual behavior for a specific attack type.
-    /// Allows runtime customization of attack visuals.
-    /// </summary>
     public void RegisterVisualBehavior<TAttack>(IAttackPresentationFactory behavior) where TAttack : Attack
     {
         _visualBehaviors[typeof(TAttack)] = behavior;

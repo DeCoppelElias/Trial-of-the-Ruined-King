@@ -26,7 +26,6 @@ public class PlayerPresenter : InitializableBehaviour
     [Header("Player Spawn Settings")]
     [SerializeField] private float _fadeInDuration = 0.5f;
 
-
     public void Initialize(Player player, ArenaSpace arenaSpace, IGameStateService gameStateService, ITimeService timeService, IPlayerService playerService)
     {
         _player = player;
@@ -95,7 +94,6 @@ public class PlayerPresenter : InitializableBehaviour
 
     private IEnumerator AnimateMoveWithOvershoot(Vector3 startPosition, Vector3 targetPosition, Vector3 direction)
     {
-        // Wind-up phase
         float windUpElapsed = 0f;
         while (windUpElapsed < _windUpDelay)
         {
@@ -103,17 +101,15 @@ public class PlayerPresenter : InitializableBehaviour
             yield return null;
         }
 
-        // Calculate overshoot position
         Vector3 overshootPosition = targetPosition + direction * _overshootAmount;
 
-        // Dodge phase: forward with overshoot
         float elapsed = 0f;
         float dodgePhase = _dodgeDuration * 0.65f;
         while (elapsed < dodgePhase)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / dodgePhase);
-            t = 1f - (1f - t) * (1f - t); // Ease-out
+            t = 1f - (1f - t) * (1f - t);
 
             Vector3 currentPosition = Vector3.Lerp(startPosition, overshootPosition, t);
             _playerInstance.transform.position = currentPosition;
@@ -123,14 +119,13 @@ public class PlayerPresenter : InitializableBehaviour
             yield return null;
         }
 
-        // Snap back phase: overshoot to target
         elapsed = 0f;
         float snapBackPhase = _dodgeDuration * 0.35f;
         while (elapsed < snapBackPhase)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / snapBackPhase);
-            t = t * t; // Ease-in
+            t = t * t;
 
             Vector3 currentPosition = Vector3.Lerp(overshootPosition, targetPosition, t);
             _playerInstance.transform.position = currentPosition;
@@ -140,11 +135,9 @@ public class PlayerPresenter : InitializableBehaviour
             yield return null;
         }
 
-        // Ensure exact final position
         _playerInstance.transform.position = targetPosition;
         _playerInstance.transform.localScale = _originalScale;
 
-        // Small landing bounce
         yield return StartCoroutine(LandingBounce());
     }
 
@@ -241,7 +234,6 @@ public class PlayerPresenter : InitializableBehaviour
                     Color color = mat.color;
                     color.a = alpha;
                     mat.color = color;
-                    // Ensure material is set to transparent mode
                     if (mat.HasProperty("_Mode"))
                         mat.SetFloat("_Mode", 2f); // 2 = Transparent in Unity Standard Shader
                     mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);

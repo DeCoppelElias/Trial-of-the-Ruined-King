@@ -26,9 +26,6 @@ public class DeathPresenter : InitializableBehaviour
     private CameraEffectsPresenter _cameraEffectsPresenter;
     private PlayerPresenter _playerPresenter;
 
-    /// <summary>
-    /// Raised when the death sequence has played long enough for the game over screen.
-    /// </summary>
     public event Action OnDeathSequenceFinished;
 
     public void Initialize(IPlayerService playerService, CameraEffectsPresenter cameraEffectsPresenter, ITimeService timeService, PlayerPresenter playerPresenter)

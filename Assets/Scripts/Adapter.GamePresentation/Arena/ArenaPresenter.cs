@@ -96,7 +96,6 @@ public class ArenaPresenter : InitializableBehaviour
             .Select(t => t.position)
             .ToList();
 
-        // Find center tile: lowest GridY (Z), then WorldX closest to 0
         int minY = tiles.Min(p => p.GridY);
         var lowestYTiles = tiles.Where(p => p.GridY == minY).ToList();
         var orderedByX = lowestYTiles.OrderBy(p => p.GridX).ToList();
@@ -107,7 +106,6 @@ public class ArenaPresenter : InitializableBehaviour
 
     private IEnumerator BuildTilesCoroutine(GridPosition centerTile, List<GridPosition> tiles, float spawnDelay, float riseDuration, float fadeDuration)
     {
-        // Group tiles by Manhattan distance from center
         var tilesByDistance = tiles
             .GroupBy(p => Math.Abs(p.GridY - centerTile.GridY) + Math.Abs(p.GridX - centerTile.GridX))
             .OrderBy(g => g.Key);

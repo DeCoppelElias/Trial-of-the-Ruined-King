@@ -165,11 +165,9 @@ public class PlayerAttacker : InitializableBehaviour
     {
         if (!_isSpawning) return;
 
-        // Update difficulty progression
         _difficultyElapsed += deltaTime;
         float t = Mathf.Clamp01(_difficultyElapsed / _difficultyRampDuration);
 
-        // Lerp time between attacks
         _timeBetweenAttacks = Mathf.Lerp(_baseTimeBetweenAttacks, _minTimeBetweenAttacks, t);
         _attackTimingMultiplier = Mathf.Lerp(_baseAttackTimingMultiplier, _minAttackTimingMultipier, t);
 
@@ -188,7 +186,6 @@ public class PlayerAttacker : InitializableBehaviour
 
     private IEnumerator SpawnAttackWave()
     {
-        // Decide whether to spawn random attacks or a sequence
         bool shouldSpawnSequence = ShouldSpawnSequence();
 
         if (shouldSpawnSequence)
@@ -205,13 +202,11 @@ public class PlayerAttacker : InitializableBehaviour
 
     private bool ShouldSpawnSequence()
     {
-        // If no sequences available, always spawn random
         if (_attackSequences == null || _attackSequences.Count == 0)
             return false;
 
-        // Use weighted random to decide
         float roll = _runRandom.Value();
-        return roll > _randomAttackWeight; // Higher weight = more random, lower chance of sequence
+        return roll > _randomAttackWeight;
     }
 
     private IEnumerator SpawnAttackSequence()
@@ -221,27 +216,23 @@ public class PlayerAttacker : InitializableBehaviour
             yield break;
         }
 
-        // Select random sequence
         var sequence = _runRandom.Pick(_attackSequences);
         if (sequence == null || sequence.steps == null || sequence.steps.Count == 0)
         {
             yield break;
         }
 
-        // Spawn each step with timing
         float sequenceStartTime = Time.time;
         int stepIndex = 0;
 
         foreach (var step in sequence.steps)
         {
-            // Wait until it's time for this step
             float targetTime = sequenceStartTime + (step.delayFromStart * _attackTimingMultiplier);
             while (Time.time < targetTime)
             {
                 yield return null;
             }
 
-            // Spawn the attack
             SpawnSequenceAttack(step, sequence);
             stepIndex++;
         }
@@ -249,13 +240,10 @@ public class PlayerAttacker : InitializableBehaviour
 
     private void SpawnSequenceAttack(AttackSequenceStep step, AttackSequenceDefinition sequence)
     {
-        // Determine timing: use step override or sequence base timing
         AttackTiming timing = step.overrideTiming ? step.timingOverride : sequence.baseAttackTiming;
         
-        // Apply difficulty multiplier
         timing = timing.Multiply(_attackTimingMultiplier);
 
-        // Create attack using factory
         var attack = _attackFactory.CreateSpecificAttackByType(step.attackType, step.parameters, timing);
 
         if (attack == null)
