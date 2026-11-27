@@ -18,7 +18,7 @@ namespace PlayMode.Tests
     [TestFixture]
     public class GameSmokeTests
     {
-        private const string SceneName = "SampleScene";
+        private const string SceneName = "MainScene";
         private const float FirstAttackTimeout = 10f;
         private readonly Dictionary<string, int?> _savedPrefs = new Dictionary<string, int?>();
 

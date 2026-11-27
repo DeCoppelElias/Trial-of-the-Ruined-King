@@ -1050,6 +1050,81 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &197947153
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 197947156}
+  - component: {fileID: 197947155}
+  - component: {fileID: 197947154}
+  m_Layer: 0
+  m_Name: Player Input
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &197947154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 197947153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInput
+  m_Actions: {fileID: -944628639613478452, guid: 4a40067ed4ba57545a174459cd860209, type: 3}
+  m_NotificationBehavior: 0
+  m_UIInputModule: {fileID: 0}
+  m_DeviceLostEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_DeviceRegainedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ControlsChangedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ActionEvents: []
+  m_NeverAutoSwitchControlSchemes: 0
+  m_DefaultControlScheme: 
+  m_DefaultActionMap: Player
+  m_SplitScreenIndex: -1
+  m_Camera: {fileID: 0}
+--- !u!114 &197947155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 197947153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4d189d35679386439cc165d3839c774, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Player::PlayerMovement
+--- !u!4 &197947156
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 197947153}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 789630120}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &218709313
 GameObject:
   m_ObjectHideFlags: 0
@@ -1310,10 +1385,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 372c51a19ae3505468f774e5dca7ef00, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Bootstrap::GameBootstrap
-  _playerPrefab: {fileID: 2908064367002393668, guid: 36012b889cb840a40870e435ef232927, type: 3}
   _playerAttacker: {fileID: 118981580}
   _coinCreator: {fileID: 1770252725}
   _domainUpdater: {fileID: 395308599}
+  _playerMovement: {fileID: 197947155}
   _arenaPresenter: {fileID: 1788070469}
   _tileVisualizer: {fileID: 1345053757}
   _attackPresenter: {fileID: 1061730164}
@@ -1322,6 +1397,8 @@ MonoBehaviour:
   _coinsPresenter: {fileID: 1460302952}
   _deathPresenter: {fileID: 1550176450}
   _cameraEffectsPresenter: {fileID: 330585548}
+  _debugAttackPresenter: {fileID: 908257766}
+  _runIntroPresenter: {fileID: 1185778015}
   _uiManager: {fileID: 583820516}
   _mainMenuUI: {fileID: 1601747617}
   _gamePlayUI: {fileID: 881415329}
@@ -1331,11 +1408,11 @@ MonoBehaviour:
   _goldUI: {fileID: 767126042}
   _audioPlayer: {fileID: 1707085251}
   _arenaShaker: {fileID: 711624049}
-  _initializeDebugComponents: 1
-  _debugAttackPresenter: {fileID: 908257766}
   _arenaWidth: 3
   _arenaHeight: 4
   _arenaPosition: {x: -1, y: 0, z: -2}
+  _useFixedSeed: 0
+  _fixedSeed: 0
 --- !u!1 &282759849
 GameObject:
   m_ObjectHideFlags: 0
@@ -2048,6 +2125,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e06b44562e66ecb49b3ca7d37e701d2e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UI::ScoreUI
+  _stat: 0
   _enableAnimation: 0
   _punchScaleAmount: 1.3
   _punchDuration: 0.3
@@ -2197,8 +2275,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d616691fa8963047abbb3b3d1029af6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Gameplay::DomainUpdater
-  _baseTimeScale: 1
-  _currentTimeScale: 0
 --- !u!1 &405365516
 GameObject:
   m_ObjectHideFlags: 0
@@ -3994,6 +4070,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e06b44562e66ecb49b3ca7d37e701d2e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UI::PlayerStatsUI
+  _stat: 2
   _enableAnimation: 1
   _punchScaleAmount: 1.3
   _punchDuration: 0.3
@@ -4134,6 +4211,7 @@ Transform:
   - {fileID: 118981579}
   - {fileID: 1770252724}
   - {fileID: 395308598}
+  - {fileID: 197947156}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &803648669
@@ -4172,6 +4250,7 @@ Transform:
   - {fileID: 1773952752}
   - {fileID: 1460302951}
   - {fileID: 1550176449}
+  - {fileID: 1185778014}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &808934044
@@ -5533,6 +5612,50 @@ Transform:
   - {fileID: 1645846006}
   m_Father: {fileID: 711624048}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1185778013
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1185778014}
+  - component: {fileID: 1185778015}
+  m_Layer: 0
+  m_Name: Run Intro Presenter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1185778014
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185778013}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 803648670}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1185778015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185778013}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4628b71990b619b4a91901a73da657a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GamePresentation::RunIntroPresenter
 --- !u!1001 &1202843811
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11212,6 +11335,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e06b44562e66ecb49b3ca7d37e701d2e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UI::PlayerStatsUI
+  _stat: 1
   _enableAnimation: 1
   _punchScaleAmount: 1.3
   _punchDuration: 0.3
@@ -12426,7 +12550,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f93550c8493b964b88df6b48f2def8b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GamePresentation::DeathPresenter
-  _slowMotionDuration: 5
+  _slowDownDuration: 1.5
   _deathFallDuration: 0.5
   _zoomInDuration: 2
   _zoomOutDuration: 0.5

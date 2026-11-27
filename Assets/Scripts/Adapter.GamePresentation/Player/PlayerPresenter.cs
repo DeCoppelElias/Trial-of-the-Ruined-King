@@ -1,6 +1,5 @@
 using Domain.Models;
 using Domain.Ports.Driving;
-using System;
 using System.Collections;
 using UnityEngine;
 
@@ -27,8 +26,6 @@ public class PlayerPresenter : InitializableBehaviour
     [Header("Player Spawn Settings")]
     [SerializeField] private float _fadeInDuration = 0.5f;
 
-
-    public event Action<GameObject> OnPlayerSpawned;
 
     public void Initialize(Player player, ArenaSpace arenaSpace, IGameStateService gameStateService, ITimeService timeService, IPlayerService playerService)
     {
@@ -61,8 +58,6 @@ public class PlayerPresenter : InitializableBehaviour
 
         SetPlayerAlpha(0f);
         StartCoroutine(FadeInPlayer(_fadeInDuration));
-
-        OnPlayerSpawned?.Invoke(_playerInstance);
     }
 
     private void DestroyPlayer()
