@@ -40,7 +40,8 @@ everything.
 - `Adapter.PlayerPrefsStorage`: implements `IStorage` with PlayerPrefs.
 - `Adapter.UnityLogging`: implements `ILogger` with the Unity console.
 - `Shared`: a library, not an adapter. It holds the attack definitions used by
-  gameplay and presentation.
+  gameplay and presentation, and the base class of every scene component the
+  root wires.
 - `Assets/Scripts/Editor`: inspector drawers.
 
 The assembly names drop the `Adapter.` prefix of their folders, so `Gameplay`,
