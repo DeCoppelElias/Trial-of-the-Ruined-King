@@ -30,11 +30,10 @@ public class PlayerPresenter : InitializableBehaviour
 
     public event Action<GameObject> OnPlayerSpawned;
 
-    public void Initialize(Player player, ArenaSpace arenaSpace, GameObject playerPrefab, IGameStateService gameStateService, ITimeService timeService, IPlayerService playerService)
+    public void Initialize(Player player, ArenaSpace arenaSpace, IGameStateService gameStateService, ITimeService timeService, IPlayerService playerService)
     {
         _player = player;
         _arenaSpace = arenaSpace;
-        _playerPrefab = playerPrefab;
         _timeService = timeService;
         _playerService = playerService;
 

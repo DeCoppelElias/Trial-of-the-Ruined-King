@@ -1,6 +1,5 @@
 using Domain.Models;
 using Domain.Ports.Driving;
-using Domain.Ports.Driven;
 using ILogger = Domain.Ports.Driven.ILogger;
 using Domain.Services;
 using System.Collections.Generic;
@@ -8,8 +7,6 @@ using UnityEngine;
 
 public class GameBootstrap : MonoBehaviour
 {
-    [SerializeField] private GameObject _playerPrefab;
-
     [Header("Gameplay")]
     [SerializeField] private PlayerAttacker _playerAttacker;
     [SerializeField] private CoinCreator _coinCreator;
@@ -43,7 +40,6 @@ public class GameBootstrap : MonoBehaviour
     [SerializeField] private ArenaShaker _arenaShaker;
 
     [Header("Debug")]
-    [SerializeField] private bool _initializeDebugComponents;
     [SerializeField] private DebugAttackPresenter _debugAttackPresenter;
 
     [SerializeField] private int _arenaWidth = 3;
@@ -67,7 +63,6 @@ public class GameBootstrap : MonoBehaviour
     private ILogger _logger;
     private GameStateService _gameStateService;
     private CoinService _coinService;
-    private IStorage _storage;
     private RunSeeder _runSeeder;
     private RunFlow _runFlow;
 
@@ -88,7 +83,6 @@ public class GameBootstrap : MonoBehaviour
         _player = new Player(1, GetMiddleGridPosition(), _logger);
         _timeService = new TimeService();
         _attackService = new AttackService();
-        _storage = new PlayerPrefsStorage();
         InitializePlayerComponents();
         InitializeCoinComponents();
 
@@ -104,7 +98,7 @@ public class GameBootstrap : MonoBehaviour
         _playerHitPresenter.Initialize(_timeService, _playerService);
         _arenaShaker.Initialize(_timeService, _cosmeticRandom);
         _playerAttacker.Initialize(_attackService, _arena, _timeService, _gameStateService, _runRandom);
-        _playerPresenter.Initialize(_player, _arenaSpace, _playerPrefab, _gameStateService, _timeService, _playerService);
+        _playerPresenter.Initialize(_player, _arenaSpace, _gameStateService, _timeService, _playerService);
         _playerPresenter.OnPlayerSpawned += OnPlayerSpawned;
         gameObject.AddComponent<RunIntroPresenter>()
             .Initialize(_gameStateService, _playerService, _arenaPresenter, _tileVisualizer, _playerPresenter);
@@ -189,8 +183,6 @@ public class GameBootstrap : MonoBehaviour
 
     private void InitializeDebugComponents()
     {
-        if (!_initializeDebugComponents) return;
-
         _debugAttackPresenter.Initialize(_attackService, _arenaSpace);
     }
 
