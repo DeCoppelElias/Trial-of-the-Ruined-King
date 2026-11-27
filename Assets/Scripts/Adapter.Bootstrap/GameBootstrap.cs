@@ -1,8 +1,8 @@
 using Domain.Models;
-using Domain.Ports.Driving;
-using ILogger = Domain.Ports.Driven.ILogger;
 using Domain.Services;
+using ILogger = Domain.Ports.Driven.ILogger;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 
 public class GameBootstrap : MonoBehaviour
@@ -21,14 +21,13 @@ public class GameBootstrap : MonoBehaviour
     [SerializeField] private CoinsPresenter _coinsPresenter;
     [SerializeField] private DeathPresenter _deathPresenter;
     [SerializeField] private CameraEffectsPresenter _cameraEffectsPresenter;
+    [SerializeField] private DebugAttackPresenter _debugAttackPresenter;
 
     [Header("UI")]
     [SerializeField] private UIManager _uiManager;
     [SerializeField] private MainMenuUI _mainMenuUI;
     [SerializeField] private GamePlayUI _gamePlayUI;
-
     [SerializeField] private GameOverUI _gameOverUI;
-
     [SerializeField] private PlayerStatsUI _scoreUI;
     [SerializeField] private PlayerStatsUI _highscoreUI;
     [SerializeField] private PlayerStatsUI _goldUI;
@@ -39,9 +38,7 @@ public class GameBootstrap : MonoBehaviour
     [Header("Shakers")]
     [SerializeField] private ArenaShaker _arenaShaker;
 
-    [Header("Debug")]
-    [SerializeField] private DebugAttackPresenter _debugAttackPresenter;
-
+    [Header("Arena")]
     [SerializeField] private int _arenaWidth = 3;
     [SerializeField] private int _arenaHeight = 4;
     [SerializeField] private Vector3 _arenaPosition = new (-1, 0, -2);
@@ -53,63 +50,110 @@ public class GameBootstrap : MonoBehaviour
 
     private readonly RandomSource _runRandom = new RandomSource(RandomSource.NewSeed());
     private readonly RandomSource _cosmeticRandom = new RandomSource(RandomSource.NewSeed());
+    private ILogger _logger;
+    private GameStateService _gameStateService;
+    private RunSeeder _runSeeder;
     private RectangleArena _arena;
-    private ArenaSpace _arenaSpace;
+    private Player _player;
     private TimeService _timeService;
     private AttackService _attackService;
     private PlayerService _playerService;
     private PlayerStatsPersistence _playerPersistence;
-    private Player _player;
-    private ILogger _logger;
-    private GameStateService _gameStateService;
     private CoinService _coinService;
-    private RunSeeder _runSeeder;
     private RunFlow _runFlow;
+    private ArenaSpace _arenaSpace;
 
     private void Awake()
     {
-        // Domain => can directly use other domain services
-        // Adapters => Listen to events from domain
-        // Adapters => Can directly use domain
-
         _logger = new UnityLogger();
+        if (!EveryFieldIsSet()) return;
 
+        BuildServices();
+        _playerPersistence.HandleStartGame();
+
+        WireGameplay();
+        WirePresentation();
+        WireUI();
+
+        CheckEveryComponentIsInitialized();
+        _uiManager.ShowMainMenu();
+    }
+
+    private bool EveryFieldIsSet()
+    {
+        bool allSet = true;
+        foreach (FieldInfo field in GetType().GetFields(BindingFlags.Instance | BindingFlags.NonPublic))
+        {
+            if (!field.IsDefined(typeof(SerializeField), false)) continue;
+            if (!typeof(Object).IsAssignableFrom(field.FieldType)) continue;
+            if ((Object)field.GetValue(this) != null) continue;
+
+            _logger.LogError($"GameBootstrap: {field.Name} is not set.");
+            allSet = false;
+        }
+        return allSet;
+    }
+
+    private void BuildServices()
+    {
         _gameStateService = new GameStateService();
-
         _runSeeder = new RunSeeder(_runRandom, _logger, _useFixedSeed ? _fixedSeed : (int?)null);
-
         _arena = new RectangleArena(_arenaWidth, _arenaHeight, _runRandom);
-        _arenaSpace = new ArenaSpace(_arenaPosition);
         _player = new Player(1, GetMiddleGridPosition(), _logger);
         _timeService = new TimeService();
         _attackService = new AttackService();
-        InitializePlayerComponents();
-        InitializeCoinComponents();
+        _playerService = new PlayerService(_player, _arena, _attackService, _logger);
+        _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
+        _coinService = new CoinService(_logger, _arena, _playerService, _runRandom);
+        _runFlow = new RunFlow(_gameStateService, _runSeeder, _timeService, _attackService, _playerService, _coinService, _playerPersistence);
+    }
+
+    private void WireGameplay()
+    {
+        _domainUpdater.Initialize(_timeService);
+        // CoinCreator first: both roll runRandom on OnTick, so this order keeps a seed replaying the same run.
+        _coinCreator.Initialize(_coinService, _gameStateService, _timeService);
+        _playerAttacker.Initialize(_attackService, _arena, _timeService, _gameStateService, _runRandom);
+    }
+
+    private void WirePresentation()
+    {
+        _arenaSpace = new ArenaSpace(_arenaPosition);
 
         _audioPlayer.Initialize(_cosmeticRandom);
         _cameraEffectsPresenter.Initialize(_cosmeticRandom);
         foreach (var floating in FindObjectsByType<FloatingMovement>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             floating.Initialize(_cosmeticRandom);
 
-        _domainUpdater.Initialize(_timeService);
         _tileVisualizer.Initialize(_arena, _arenaSpace);
         _attackPresenter.Initialize(_attackService, _arenaSpace);
         _arenaPresenter.Initialize(_arena, _arenaSpace, _gameStateService);
         _playerHitPresenter.Initialize(_timeService, _playerService);
         _arenaShaker.Initialize(_timeService, _cosmeticRandom);
-        _playerAttacker.Initialize(_attackService, _arena, _timeService, _gameStateService, _runRandom);
         _playerPresenter.Initialize(_player, _arenaSpace, _gameStateService, _timeService, _playerService);
         _playerPresenter.OnPlayerSpawned += OnPlayerSpawned;
         gameObject.AddComponent<RunIntroPresenter>()
             .Initialize(_gameStateService, _playerService, _arenaPresenter, _tileVisualizer, _playerPresenter);
         _deathPresenter.Initialize(_playerService, _cameraEffectsPresenter, _timeService, _playerPresenter);
+        _coinsPresenter.Initialize(_coinService, _arenaSpace, _audioPlayer, _cosmeticRandom);
+        _debugAttackPresenter.Initialize(_attackService, _arenaSpace);
+
         _deathPresenter.OnDeathSequenceFinished += ShowGameOver;
+    }
 
-        InitializeUIComponents();
-        InitializeDebugComponents();
+    private void WireUI()
+    {
+        _mainMenuUI.Initialize(_runFlow);
+        _gamePlayUI.Initialize();
+        _gameOverUI.Initialize(_runFlow);
+        _scoreUI.Initialize(_playerService.Score);
+        _highscoreUI.Initialize(_playerService.HighScore);
+        _goldUI.Initialize(_playerService.Gold);
+        _uiManager.Initialize(_logger, new List<UIElementBase> { _mainMenuUI, _gamePlayUI, _scoreUI, _gameOverUI }, _gameStateService);
 
-        CheckEveryComponentIsInitialized();
-        _uiManager.ShowMainMenu();
+        _playerService.OnPlayerScoreChange += newScore => _scoreUI.HandleUpdate(newScore);
+        _playerService.OnPlayerHighScoreChange += newHighscore => _highscoreUI.HandleUpdate(newHighscore);
+        _playerService.OnPlayerGoldChange += newGold => _goldUI.HandleUpdate(newGold);
     }
 
     private void CheckEveryComponentIsInitialized()
@@ -120,9 +164,6 @@ public class GameBootstrap : MonoBehaviour
                 _logger.LogError($"{component.GetType().Name} on {component.name} was never initialized.");
         }
     }
-
-    // Bridges between adapters. Presentation may not reference UI, so the composition
-    // root connects them until the game over state entry gives this a home in the domain.
 
     private void ShowGameOver()
     {
@@ -142,54 +183,5 @@ public class GameBootstrap : MonoBehaviour
         int middleX = (_arena.Width - 1) / 2;
         int middleY = (_arena.Height - 1) / 2;
         return new GridPosition(middleX, middleY);
-    }
-
-    private void InitializeUIComponents()
-    {
-        List<UIElementBase> uiElements = new List<UIElementBase>
-        {
-            _mainMenuUI,
-            _gamePlayUI,
-            _scoreUI,
-            _gameOverUI
-        };
-
-        _mainMenuUI.Initialize(_runFlow);
-        _gamePlayUI.Initialize();
-        _scoreUI.Initialize(_playerService.Score);
-        _highscoreUI.Initialize(_playerService.HighScore);
-        _goldUI.Initialize(_playerService.Gold);
-        _gameOverUI.Initialize(_runFlow);
-        _uiManager.Initialize(_logger, uiElements, _gameStateService);
-
-        _playerService.OnPlayerScoreChange += newScore => _scoreUI.HandleUpdate(newScore);
-        _playerService.OnPlayerHighScoreChange += newHighscore => _highscoreUI.HandleUpdate(newHighscore);
-        _playerService.OnPlayerGoldChange += newGold => _goldUI.HandleUpdate(newGold);
-    }
-
-    private void InitializeCoinComponents()
-    {
-        _coinService = new CoinService(_logger, _arena, _playerService, _runRandom);
-
-        _coinCreator.Initialize(_coinService, _gameStateService, _timeService);
-        _coinsPresenter.Initialize(_coinService, _arenaSpace, _audioPlayer, _cosmeticRandom);
-
-        _runFlow = new RunFlow(_gameStateService, _runSeeder, _timeService, _attackService, _playerService, _coinService, _playerPersistence);
-    }
-
-    private void InitializeDebugComponents()
-    {
-        _debugAttackPresenter.Initialize(_attackService, _arenaSpace);
-    }
-
-    private void Start()
-    {
-        _playerPersistence.HandleStartGame();
-    }
-
-    private void InitializePlayerComponents()
-    {
-        _playerService = new PlayerService(_player, _arena, _attackService, _logger);
-        _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
     }
 }
