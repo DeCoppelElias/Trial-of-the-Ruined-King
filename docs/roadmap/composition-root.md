@@ -1,6 +1,6 @@
 # Composition root
 
-Status: not started.
+Status: in progress.
 
 Builds the [composition root](../ideas/composition-root.md) idea. Its grill
 settles the `composition-root` decision, then the code changes to follow it

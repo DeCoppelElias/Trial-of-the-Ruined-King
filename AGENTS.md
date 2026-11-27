@@ -13,7 +13,8 @@ A survival dodging game where the player dodges endless waves of escalating atta
   asking, in the format its README gives.
 - `docs/roadmap/` the committed build order, listed in its README.
 - `.plans/` implementation plans for an entry, one file each. It is gitignored,
-  so a plan is working material and never a document.
+  so a plan is working material and never a document. A plan draws every flow
+  it changes as a text diagram, before and after.
 
 `README.md` is for players and visitors to the repo. Agent information never
 goes there. Each document says at its top what it holds and never holds. When you are not

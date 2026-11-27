@@ -19,6 +19,10 @@ Under the [events](../adr/events.md) decision, spawning is a step, since its
 rolls must come in a fixed order. It moves into `RunFlow.Step`, which the
 [events](../roadmap/events.md) entry adds.
 
+`CoinCreator` has the same problem. It places a coin from the `OnTick` event
+and rolls `runRandom` to do it, so placing coins is a step too and moves with
+the rest of spawning.
+
 ## What it would touch
 
 `PlayerAttacker`, the domain services, the sequence definitions, and the tests.
