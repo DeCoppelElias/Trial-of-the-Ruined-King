@@ -1,10 +1,9 @@
 using Domain.Models;
 using Domain.Ports.Driving;
-using System;
 using System.Collections;
 using UnityEngine;
 
-public class PlayerPresenter : MonoBehaviour
+public class PlayerPresenter : InitializableBehaviour
 {
     private GameObject _playerInstance;
     private Player _player;
@@ -27,19 +26,16 @@ public class PlayerPresenter : MonoBehaviour
     [Header("Player Spawn Settings")]
     [SerializeField] private float _fadeInDuration = 0.5f;
 
-
-    public event Action<GameObject> OnPlayerSpawned;
-
-    public void Initialize(Player player, ArenaSpace arenaSpace, GameObject playerPrefab, IGameStateService gameStateService, ITimeService timeService, IPlayerService playerService)
+    public void Initialize(Player player, ArenaSpace arenaSpace, IGameStateService gameStateService, ITimeService timeService, IPlayerService playerService)
     {
         _player = player;
         _arenaSpace = arenaSpace;
-        _playerPrefab = playerPrefab;
         _timeService = timeService;
         _playerService = playerService;
 
         gameStateService.OnStateChanged += OnStateChange;
         _playerService.OnPlayerMove += OnPlayerMove;
+        MarkInitialized();
     }
 
     private void OnStateChange(GameState previousState, GameState newState)
@@ -61,8 +57,6 @@ public class PlayerPresenter : MonoBehaviour
 
         SetPlayerAlpha(0f);
         StartCoroutine(FadeInPlayer(_fadeInDuration));
-
-        OnPlayerSpawned?.Invoke(_playerInstance);
     }
 
     private void DestroyPlayer()
@@ -100,7 +94,6 @@ public class PlayerPresenter : MonoBehaviour
 
     private IEnumerator AnimateMoveWithOvershoot(Vector3 startPosition, Vector3 targetPosition, Vector3 direction)
     {
-        // Wind-up phase
         float windUpElapsed = 0f;
         while (windUpElapsed < _windUpDelay)
         {
@@ -108,17 +101,15 @@ public class PlayerPresenter : MonoBehaviour
             yield return null;
         }
 
-        // Calculate overshoot position
         Vector3 overshootPosition = targetPosition + direction * _overshootAmount;
 
-        // Dodge phase: forward with overshoot
         float elapsed = 0f;
         float dodgePhase = _dodgeDuration * 0.65f;
         while (elapsed < dodgePhase)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / dodgePhase);
-            t = 1f - (1f - t) * (1f - t); // Ease-out
+            t = 1f - (1f - t) * (1f - t);
 
             Vector3 currentPosition = Vector3.Lerp(startPosition, overshootPosition, t);
             _playerInstance.transform.position = currentPosition;
@@ -128,14 +119,13 @@ public class PlayerPresenter : MonoBehaviour
             yield return null;
         }
 
-        // Snap back phase: overshoot to target
         elapsed = 0f;
         float snapBackPhase = _dodgeDuration * 0.35f;
         while (elapsed < snapBackPhase)
         {
             elapsed += Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / snapBackPhase);
-            t = t * t; // Ease-in
+            t = t * t;
 
             Vector3 currentPosition = Vector3.Lerp(overshootPosition, targetPosition, t);
             _playerInstance.transform.position = currentPosition;
@@ -145,11 +135,9 @@ public class PlayerPresenter : MonoBehaviour
             yield return null;
         }
 
-        // Ensure exact final position
         _playerInstance.transform.position = targetPosition;
         _playerInstance.transform.localScale = _originalScale;
 
-        // Small landing bounce
         yield return StartCoroutine(LandingBounce());
     }
 
@@ -246,7 +234,6 @@ public class PlayerPresenter : MonoBehaviour
                     Color color = mat.color;
                     color.a = alpha;
                     mat.color = color;
-                    // Ensure material is set to transparent mode
                     if (mat.HasProperty("_Mode"))
                         mat.SetFloat("_Mode", 2f); // 2 = Transparent in Unity Standard Shader
                     mat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);

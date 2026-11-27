@@ -20,6 +20,10 @@ ends and `Bootstrap` routes it to `ShowGameOver`, because the
 [ports and adapters](../adr/ports-and-adapters.md) decision bars presentation
 from referencing `UI`. This entry replaces that bridge.
 
+That bridge is also the one place the code breaks the
+[composition root](../adr/composition-root.md) decision, which says the root
+subscribes nothing. Removing it brings the code in line.
+
 ## What it would touch
 
 The game states, the player's death, saving the high score, spawning,

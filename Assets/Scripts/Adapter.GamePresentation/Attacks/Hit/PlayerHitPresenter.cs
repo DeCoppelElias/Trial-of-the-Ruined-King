@@ -1,7 +1,7 @@
 using Domain.Ports.Driving;
 using UnityEngine;
 
-public class PlayerHitPresenter : MonoBehaviour
+public class PlayerHitPresenter : InitializableBehaviour
 {
     private ITimeService _timeService;
     private IPlayerService _playerService;
@@ -24,6 +24,7 @@ public class PlayerHitPresenter : MonoBehaviour
         _playerService = playerService;
 
         _playerService.OnPlayerAttackHit += HandlePlayerAttackHit;
+        MarkInitialized();
     }
 
     private void HandlePlayerAttackHit()

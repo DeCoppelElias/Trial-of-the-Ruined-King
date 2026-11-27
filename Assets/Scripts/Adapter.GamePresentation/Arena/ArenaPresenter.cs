@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class ArenaPresenter : MonoBehaviour
+public class ArenaPresenter : InitializableBehaviour
 {
     [SerializeField] private Transform _arenaParent;
     [SerializeField] private GameObject _lightTilePrefab;
@@ -19,7 +19,6 @@ public class ArenaPresenter : MonoBehaviour
 
     private IArena _arena;
     private ArenaSpace _arenaSpace;
-    private bool _isInitialized;
     private Dictionary<GridPosition, GameObject> _tileInstances;
 
     public void Initialize(IArena arena, ArenaSpace arenaSpace, IGameStateService gameStateService)
@@ -28,9 +27,9 @@ public class ArenaPresenter : MonoBehaviour
         _tileInstances = new Dictionary<GridPosition, GameObject>();
         _arena = arena;
         _arena.OnArenaChanged += Visualize;
-        _isInitialized = true;
 
         gameStateService.OnStateChanged += OnStateChange;
+        MarkInitialized();
     }
 
     private void OnDestroy()
@@ -45,7 +44,7 @@ public class ArenaPresenter : MonoBehaviour
 
     private void Visualize()
     {
-        if (!_isInitialized || _arena == null || _lightTilePrefab == null || _darkTilePrefab == null) return;
+        if (_lightTilePrefab == null || _darkTilePrefab == null) return;
 
         ClearAllTiles();
 
@@ -88,7 +87,7 @@ public class ArenaPresenter : MonoBehaviour
 
     public IEnumerator BuildArena()
     {
-        if (!_isInitialized || _arena == null || _lightTilePrefab == null || _darkTilePrefab == null) yield break;
+        if (_lightTilePrefab == null || _darkTilePrefab == null) yield break;
 
         ClearAllTiles();
 
@@ -97,7 +96,6 @@ public class ArenaPresenter : MonoBehaviour
             .Select(t => t.position)
             .ToList();
 
-        // Find center tile: lowest GridY (Z), then WorldX closest to 0
         int minY = tiles.Min(p => p.GridY);
         var lowestYTiles = tiles.Where(p => p.GridY == minY).ToList();
         var orderedByX = lowestYTiles.OrderBy(p => p.GridX).ToList();
@@ -108,7 +106,6 @@ public class ArenaPresenter : MonoBehaviour
 
     private IEnumerator BuildTilesCoroutine(GridPosition centerTile, List<GridPosition> tiles, float spawnDelay, float riseDuration, float fadeDuration)
     {
-        // Group tiles by Manhattan distance from center
         var tilesByDistance = tiles
             .GroupBy(p => Math.Abs(p.GridY - centerTile.GridY) + Math.Abs(p.GridX - centerTile.GridX))
             .OrderBy(g => g.Key);

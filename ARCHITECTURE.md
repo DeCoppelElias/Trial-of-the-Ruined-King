@@ -40,7 +40,8 @@ everything.
 - `Adapter.PlayerPrefsStorage`: implements `IStorage` with PlayerPrefs.
 - `Adapter.UnityLogging`: implements `ILogger` with the Unity console.
 - `Shared`: a library, not an adapter. It holds the attack definitions used by
-  gameplay and presentation.
+  gameplay and presentation, and the base class of every scene component the
+  root wires.
 - `Assets/Scripts/Editor`: inspector drawers.
 
 The assembly names drop the `Adapter.` prefix of their folders, so `Gameplay`,
@@ -58,5 +59,5 @@ as the [testing](docs/adr/testing.md) decision sets out. How to run them is in
 - `Gameplay` (`Gameplay.Tests`): EditMode tests that validate every attack
   sequence asset and check that each attack factory builds the same attacks
   from the same seed.
-- `PlayMode` (`PlayMode.Tests`): the smoke test, which loads `SampleScene` and
+- `PlayMode` (`PlayMode.Tests`): the smoke test, which loads `MainScene` and
   starts a run.

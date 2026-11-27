@@ -4,6 +4,11 @@ public class GamePlayUI : UIElementBase
 {
     [SerializeField] private CanvasGroup _container;
 
+    public void Initialize()
+    {
+        MarkInitialized();
+    }
+
     public override void Show()
     {
         _container.alpha = 1f;

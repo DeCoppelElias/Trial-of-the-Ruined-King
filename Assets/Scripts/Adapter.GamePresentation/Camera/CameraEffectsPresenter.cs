@@ -1,6 +1,6 @@
 using Domain.Models;
 using UnityEngine;
-public class CameraEffectsPresenter : MonoBehaviour
+public class CameraEffectsPresenter : InitializableBehaviour
 {
     [SerializeField] private Camera _camera;
 
@@ -23,6 +23,7 @@ public class CameraEffectsPresenter : MonoBehaviour
     public void Initialize(RandomSource cosmeticRandom)
     {
         _cosmeticRandom = cosmeticRandom;
+        MarkInitialized();
     }
 
     private void Start()

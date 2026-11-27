@@ -12,7 +12,7 @@ public enum MovementState
     Recovering
 }
 
-public class PlayerMovement : MonoBehaviour
+public class PlayerMovement : InitializableBehaviour
 {
     [Header("Movement Settings")]
     private float _recoveryDelay = 0.1f;
@@ -25,6 +25,7 @@ public class PlayerMovement : MonoBehaviour
     public void Initialize(IRunFlow runFlow)
     {
         _runFlow = runFlow;
+        MarkInitialized();
     }
     
     public void OnMove(InputValue value)
@@ -32,7 +33,6 @@ public class PlayerMovement : MonoBehaviour
         Vector2 input = value.Get<Vector2>();
         Vector2Int direction = Vector2Int.zero;
         
-        // Convert analog input to discrete grid directions
         if (Mathf.Abs(input.x) > Mathf.Abs(input.y))
         {
             direction = input.x > 0 ? Vector2Int.right : Vector2Int.left;
@@ -44,7 +44,6 @@ public class PlayerMovement : MonoBehaviour
         
         if (direction != Vector2Int.zero)
         {
-            // Store input if currently committed
             if (_state != MovementState.Idle)
             {
                 _pendingDirection = direction;
@@ -62,7 +61,6 @@ public class PlayerMovement : MonoBehaviour
         _hasPendingInput = false;
         _runFlow.Move(ToGridDirection(direction));
         
-        // Recovery phase: brief cooldown
         if (_recoveryDelay > 0f)
         {
             _state = MovementState.Recovering;
@@ -70,7 +68,6 @@ public class PlayerMovement : MonoBehaviour
         }
         
         _state = MovementState.Idle;
-        // Process pending input if any
         if (_hasPendingInput)
         {
             StartCoroutine(ExecuteMovement(_pendingDirection));

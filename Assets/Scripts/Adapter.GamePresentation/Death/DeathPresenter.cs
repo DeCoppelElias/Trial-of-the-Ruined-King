@@ -3,7 +3,7 @@ using Domain.Ports.Driving;
 using UnityEngine;
 using System.Collections;
 
-public class DeathPresenter : MonoBehaviour
+public class DeathPresenter : InitializableBehaviour
 {
     [Header("Slow Motion Settings")]
     [Tooltip("Real seconds for time to slow to a stop. Capped at the zoom-in, so time has stopped before the camera zooms out.")]
@@ -26,9 +26,6 @@ public class DeathPresenter : MonoBehaviour
     private CameraEffectsPresenter _cameraEffectsPresenter;
     private PlayerPresenter _playerPresenter;
 
-    /// <summary>
-    /// Raised when the death sequence has played long enough for the game over screen.
-    /// </summary>
     public event Action OnDeathSequenceFinished;
 
     public void Initialize(IPlayerService playerService, CameraEffectsPresenter cameraEffectsPresenter, ITimeService timeService, PlayerPresenter playerPresenter)
@@ -39,6 +36,7 @@ public class DeathPresenter : MonoBehaviour
         _playerPresenter = playerPresenter;
 
         _playerService.OnPlayerDied += HandlePlayerDeath;
+        MarkInitialized();
     }
 
     private void HandlePlayerDeath()

@@ -1,8 +1,9 @@
 using Domain.Models;
+using Domain.Ports.Driving;
 using System.Collections;
 using UnityEngine;
 
-public class CoinsPresenter : MonoBehaviour
+public class CoinsPresenter : InitializableBehaviour
 {
     [SerializeField] private GameObject _coinPrefab;
     [SerializeField] private AudioEvent _coinCollectSound;
@@ -14,14 +15,19 @@ public class CoinsPresenter : MonoBehaviour
     private AudioPlayer _audioPlayer;
     private RandomSource _cosmeticRandom;
     
-    public void Initialize(ArenaSpace arenaSpace, AudioPlayer audioPlayer, RandomSource cosmeticRandom)
+    public void Initialize(ICoinService coinService, ArenaSpace arenaSpace, AudioPlayer audioPlayer, RandomSource cosmeticRandom)
     {
         _arenaSpace = arenaSpace;
         _audioPlayer = audioPlayer;
         _cosmeticRandom = cosmeticRandom;
+
+        coinService.OnCoinCreated += HandleCoinCreated;
+        coinService.OnCoinRemoved += HandleCoinRemoved;
+
+        MarkInitialized();
     }
 
-    public void HandleCoinCreated(Coin coin)
+    private void HandleCoinCreated(Coin coin)
     {
         var worldPosition = _arenaSpace.GridToWorld(coin.Position);
         var rotation = Quaternion.Euler(0, _cosmeticRandom.Range(0f, 360f), 0);
@@ -34,7 +40,7 @@ public class CoinsPresenter : MonoBehaviour
         StartCoroutine(FadeInCoin(_coinInstance));
     }
 
-    public void HandleCoinRemoved(Coin coin)
+    private void HandleCoinRemoved(Coin coin)
     {
         if (_coinInstance != null)
         {

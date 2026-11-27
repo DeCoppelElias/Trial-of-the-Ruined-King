@@ -1,7 +1,7 @@
 using Domain.Models;
 using UnityEngine;
 
-public class FloatingMovement : MonoBehaviour
+public class FloatingMovement : InitializableBehaviour
 {
     [Header("Float Settings")]
     [SerializeField] private bool _floatX = true;
@@ -17,12 +17,13 @@ public class FloatingMovement : MonoBehaviour
 
     public void Initialize(RandomSource cosmeticRandom)
     {
-        // Random offset to desynchronize multiple floating objects
+        // Without an offset, every floating object would bob in step.
         _randomOffset = new Vector3(
             cosmeticRandom.Range(0f, 2f),
             cosmeticRandom.Range(0f, 2f),
             cosmeticRandom.Range(0f, 2f)
         );
+        MarkInitialized();
     }
 
     private void Start()

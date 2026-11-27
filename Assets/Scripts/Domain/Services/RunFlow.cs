@@ -12,6 +12,7 @@ namespace Domain.Services
         private readonly PlayerService _players;
         private readonly CoinService _coins;
         private readonly PlayerStatsPersistence _stats;
+        private bool _movementAllowed;
 
         public RunFlow(GameStateService state, RunSeeder seeder, TimeService clock, AttackService attacks, PlayerService players,
             CoinService coins, PlayerStatsPersistence stats)
@@ -36,6 +37,7 @@ namespace Domain.Services
             _players.ResetPlayer();
             _attacks.ClearAllAttacks();
             _clock.BeginRun();
+            _movementAllowed = false;
             _state.TransitionTo(GameState.Gameplay);
         }
 
@@ -47,7 +49,15 @@ namespace Domain.Services
             _attacks.ClearAllAttacks();
             _coins.ClearCoin();
             _stats.HandleExitGameplay();
+            _movementAllowed = false;
             _state.TransitionTo(GameState.MainMenu);
+        }
+
+        public void AllowMovement()
+        {
+            if (!InRun) return;
+
+            _movementAllowed = true;
         }
 
         // Attacks move first, so a hit is checked against the stages they just reached.
@@ -61,7 +71,7 @@ namespace Domain.Services
         // collected even when the same move kills the player.
         public void Move(GridDirection direction)
         {
-            if (!InRun || !_players.IsPlayerAlive()) return;
+            if (!InRun || !_movementAllowed || !_players.IsPlayerAlive()) return;
 
             if (_players.MovePlayer(direction)) _players.CheckForHits();
         }

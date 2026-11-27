@@ -2,7 +2,7 @@ using Domain.Models;
 using Domain.Ports.Driving;
 using UnityEngine;
 
-public class ArenaShaker : MonoBehaviour
+public class ArenaShaker : InitializableBehaviour
 {
     [SerializeField] private Transform _arenaParent;
 
@@ -21,8 +21,9 @@ public class ArenaShaker : MonoBehaviour
         if (_arenaParent != null)
             _originalPosition = _arenaParent.localPosition;
 
-        if (_timeService != null)
-            _timeService.OnTick += HandleTick;
+        _timeService.OnTick += HandleTick;
+
+        MarkInitialized();
     }
 
     private void OnDestroy()

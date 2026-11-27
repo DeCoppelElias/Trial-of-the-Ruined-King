@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class AttackPresenter : MonoBehaviour
+public class AttackPresenter : InitializableBehaviour
 {
     [Header("Visual Presentation")]
     [SerializeField] private ArenaShaker _arenaShaker;
@@ -22,7 +22,6 @@ public class AttackPresenter : MonoBehaviour
     private Dictionary<Attack, IAttackPresentation> _activeVisuals;
     private Dictionary<Type, IAttackPresentationFactory> _visualBehaviors;
     private IAttackPresentationFactoryBuilder _factoryBuilder;
-    private bool _initialized = false;
 
     public event Action<GameObject> OnAttackSpawned;
 
@@ -38,7 +37,7 @@ public class AttackPresenter : MonoBehaviour
         _attackService.OnAttackAdded += OnAttackAdded;
         _attackService.OnAttackRemoved += OnAttackRemoved;
 
-        _initialized = true;
+        MarkInitialized();
     }
 
     private void InitializeVisualBehaviors()
@@ -72,7 +71,7 @@ public class AttackPresenter : MonoBehaviour
     // Every frame, not every clock step: a frame can hold several steps or none.
     private void Update()
     {
-        if (_initialized) UpdateAllAttackVisuals();
+        UpdateAllAttackVisuals();
     }
 
     private void OnAttackAdded(Attack attack)
@@ -136,7 +135,6 @@ public class AttackPresenter : MonoBehaviour
     {
         Type attackType = attack.GetType();
 
-        // Try to get specific behavior for this attack type
         if (_visualBehaviors.ContainsKey(attackType))
         {
             return _visualBehaviors[attackType];
@@ -155,10 +153,6 @@ public class AttackPresenter : MonoBehaviour
         _activeVisuals.Clear();
     }
 
-    /// <summary>
-    /// Registers a custom visual behavior for a specific attack type.
-    /// Allows runtime customization of attack visuals.
-    /// </summary>
     public void RegisterVisualBehavior<TAttack>(IAttackPresentationFactory behavior) where TAttack : Attack
     {
         _visualBehaviors[typeof(TAttack)] = behavior;

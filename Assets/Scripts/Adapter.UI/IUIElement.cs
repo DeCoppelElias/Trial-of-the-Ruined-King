@@ -7,7 +7,7 @@ public interface IUIElement
 }
 
 [System.Serializable]
-public abstract class UIElementBase : MonoBehaviour, IUIElement
+public abstract class UIElementBase : InitializableBehaviour, IUIElement
 {
     public abstract void Hide();
     public abstract void Show();

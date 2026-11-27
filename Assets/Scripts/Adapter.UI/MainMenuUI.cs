@@ -25,6 +25,7 @@ public class MainMenuUI : UIElementBase
         {
             _startButton.onClick.AddListener(OnStartButtonClicked);
         }
+        MarkInitialized();
     }
 
     private void OnStartButtonClicked()

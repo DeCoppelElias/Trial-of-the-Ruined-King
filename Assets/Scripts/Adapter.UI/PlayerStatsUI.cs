@@ -1,12 +1,21 @@
+using Domain.Ports.Driving;
 using System.Collections;
 using TMPro;
 using UnityEngine;
 
+public enum PlayerStat
+{
+    Score,
+    HighScore,
+    Gold
+}
+
 public class PlayerStatsUI : UIElementBase
 {
-    private bool _initialized = false;
     private TMP_Text _text;
     private int _currentValue;
+
+    [SerializeField] private PlayerStat _stat;
 
     [Header("Animation Settings")]
     [SerializeField] private bool _enableAnimation = true;
@@ -18,25 +27,43 @@ public class PlayerStatsUI : UIElementBase
 
     public override void Hide()
     {
-        if (!_initialized) return;
         this.gameObject.SetActive(false);
     }
 
     public override void Show()
     {
-        if (!_initialized) return;
         this.gameObject.SetActive(true);
     }
 
-    public void Initialize(int initial)
+    public void Initialize(IPlayerService playerService)
     {
-        _initialized = true;
         _text = GetComponentInChildren<TMP_Text>();
+
+        int initial;
+        switch (_stat)
+        {
+            case PlayerStat.HighScore:
+                initial = playerService.HighScore;
+                playerService.OnPlayerHighScoreChange += HandleUpdate;
+                break;
+            case PlayerStat.Gold:
+                initial = playerService.Gold;
+                playerService.OnPlayerGoldChange += HandleUpdate;
+                break;
+            case PlayerStat.Score:
+                initial = playerService.Score;
+                playerService.OnPlayerScoreChange += HandleUpdate;
+                break;
+            default:
+                throw new System.ArgumentOutOfRangeException(nameof(_stat), _stat, null);
+        }
+
         _currentValue = initial;
         _text.text = initial.ToString();
+        MarkInitialized();
     }
 
-    public void HandleUpdate(int newValue)
+    private void HandleUpdate(int newValue)
     {
         if (newValue > _currentValue && _enableAnimation)
         {
@@ -63,7 +90,6 @@ public class PlayerStatsUI : UIElementBase
 
         float elapsed = 0f;
 
-        // Scale up
         while (elapsed < _punchDuration / 2f)
         {
             elapsed += Time.unscaledDeltaTime;
@@ -76,7 +102,6 @@ public class PlayerStatsUI : UIElementBase
 
         elapsed = 0f;
 
-        // Scale down
         while (elapsed < _punchDuration / 2f)
         {
             elapsed += Time.unscaledDeltaTime;

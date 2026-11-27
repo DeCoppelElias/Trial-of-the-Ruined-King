@@ -170,7 +170,7 @@ Severity low. Latent.
 - `AttackPresenter._commitAudioEvent` is serialized but never used.
 - `AttackPresenter.RegisterVisualBehavior` and `AttackFactoryRegistry.CreateSpecificAttack` have no callers.
 - `DebugAttackPresenter` has `[SerializeField] private IArena _arena`. Unity cannot serialize interfaces, so the field never shows in the inspector.
-- `_initializeDebugComponents` is on in `SampleScene`. The gizmos only draw in the editor, but its toggle input action is enabled in builds.
+- `DebugAttackPresenter` is always wired. Its gizmos only draw in the editor, but its toggle input action is enabled in builds.
 
 ### R1. `using NUnit.Framework` in `GameBootstrap` breaks builds
 
