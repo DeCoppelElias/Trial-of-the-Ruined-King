@@ -6,14 +6,16 @@ using UnityEngine;
 public class RunIntroPresenter : InitializableBehaviour
 {
     private IPlayerService _playerService;
+    private IRunFlow _runFlow;
     private ArenaPresenter _arenaPresenter;
     private TileVisualizer _tileVisualizer;
     private PlayerPresenter _playerPresenter;
 
-    public void Initialize(IGameStateService gameStateService, IPlayerService playerService,
+    public void Initialize(IGameStateService gameStateService, IPlayerService playerService, IRunFlow runFlow,
         ArenaPresenter arenaPresenter, TileVisualizer tileVisualizer, PlayerPresenter playerPresenter)
     {
         _playerService = playerService;
+        _runFlow = runFlow;
         _arenaPresenter = arenaPresenter;
         _tileVisualizer = tileVisualizer;
         _playerPresenter = playerPresenter;
@@ -33,5 +35,6 @@ public class RunIntroPresenter : InitializableBehaviour
         yield return _arenaPresenter.BuildArena();
         _tileVisualizer.IndexTiles();
         _playerPresenter.SpawnPlayer(_playerService.GetPlayerGridPosition());
+        _runFlow.AllowMovement();
     }
 }

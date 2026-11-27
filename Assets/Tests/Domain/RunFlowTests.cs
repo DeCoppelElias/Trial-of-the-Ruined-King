@@ -38,6 +38,7 @@ namespace Domain.Tests
         public void Start_ResetsThePlayer()
         {
             _run.Flow.Start();
+            _run.Flow.AllowMovement();
             _run.Flow.Move(GridDirection.Up);
             _run.Players.DamagePlayer(1);
             _run.Flow.End();
@@ -101,6 +102,7 @@ namespace Domain.Tests
         public void SteppingOntoACoin_CollectsIt_EvenWhenTheStepKills()
         {
             _run.Flow.Start();
+            _run.Flow.AllowMovement();
             _run.Coins.CreateCoinAtRandomPosition(0);
             GridPosition coinTile = _run.Coins.Coin.Position;
             bool fromLeft = coinTile.GridX > 0;
@@ -183,6 +185,7 @@ namespace Domain.Tests
             int hits = 0;
             _run.Players.OnPlayerAttackHit += () => hits++;
             _run.Flow.Start();
+            _run.Flow.AllowMovement();
             _run.Attacks.SpawnAttack(_run.Hammer(1, 3));
             _run.Clock.Advance(1f);
             _run.Clock.Advance(1f);
@@ -206,6 +209,7 @@ namespace Domain.Tests
         public void Move_WhenDead_DoesNothing()
         {
             _run.Flow.Start();
+            _run.Flow.AllowMovement();
             _run.Players.DamagePlayer(1);
 
             _run.Flow.Move(GridDirection.Up);
@@ -217,10 +221,45 @@ namespace Domain.Tests
         public void Move_DuringARun_MovesThePlayer()
         {
             _run.Flow.Start();
+            _run.Flow.AllowMovement();
 
             _run.Flow.Move(GridDirection.Up);
 
             Assert.AreEqual(new GridPosition(1, 2), _run.Players.GetPlayerGridPosition());
+        }
+
+        [Test]
+        public void Move_BeforeMovementIsAllowed_DoesNothing()
+        {
+            _run.Flow.Start();
+
+            _run.Flow.Move(GridDirection.Up);
+
+            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
+        }
+
+        [Test]
+        public void Move_InANewRun_WaitsUntilMovementIsAllowed()
+        {
+            _run.Flow.Start();
+            _run.Flow.AllowMovement();
+            _run.Flow.End();
+            _run.Flow.Start();
+
+            _run.Flow.Move(GridDirection.Up);
+
+            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
+        }
+
+        [Test]
+        public void AllowMovement_OutsideARun_DoesNotLetTheNextRunMoveEarly()
+        {
+            _run.Flow.AllowMovement();
+            _run.Flow.Start();
+
+            _run.Flow.Move(GridDirection.Up);
+
+            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
         }
     }
 }

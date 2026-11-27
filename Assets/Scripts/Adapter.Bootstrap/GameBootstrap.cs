@@ -133,7 +133,7 @@ public class GameBootstrap : MonoBehaviour
         _playerPresenter.Initialize(_player, _arenaSpace, _gameStateService, _timeService, _playerService);
         _playerPresenter.OnPlayerSpawned += OnPlayerSpawned;
         gameObject.AddComponent<RunIntroPresenter>()
-            .Initialize(_gameStateService, _playerService, _arenaPresenter, _tileVisualizer, _playerPresenter);
+            .Initialize(_gameStateService, _playerService, _runFlow, _arenaPresenter, _tileVisualizer, _playerPresenter);
         _deathPresenter.Initialize(_playerService, _cameraEffectsPresenter, _timeService, _playerPresenter);
         _coinsPresenter.Initialize(_coinService, _arenaSpace, _audioPlayer, _cosmeticRandom);
         _debugAttackPresenter.Initialize(_attackService, _arenaSpace);

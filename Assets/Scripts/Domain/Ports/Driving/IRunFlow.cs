@@ -6,6 +6,7 @@ namespace Domain.Ports.Driving
     {
         void Start();
         void End();
+        void AllowMovement();
         void Move(GridDirection direction);
     }
 }
