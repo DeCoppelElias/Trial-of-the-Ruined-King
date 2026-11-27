@@ -171,12 +171,8 @@ public class GameBootstrap : MonoBehaviour
     {
         _coinService = new CoinService(_logger, _arena, _playerService, _runRandom);
 
-        _coinCreator.Initialize(_coinService, _gameStateService);
-        _coinsPresenter.Initialize(_arenaSpace, _audioPlayer, _cosmeticRandom);
-
-        _coinService.OnCoinCreated += _coinsPresenter.HandleCoinCreated;
-        _coinService.OnCoinRemoved += _coinsPresenter.HandleCoinRemoved;
-        _timeService.OnTick += _coinCreator.HandleTick;
+        _coinCreator.Initialize(_coinService, _gameStateService, _timeService);
+        _coinsPresenter.Initialize(_coinService, _arenaSpace, _audioPlayer, _cosmeticRandom);
 
         _runFlow = new RunFlow(_gameStateService, _runSeeder, _timeService, _attackService, _playerService, _coinService, _playerPersistence);
     }
