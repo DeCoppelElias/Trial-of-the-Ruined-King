@@ -19,7 +19,6 @@ public class ArenaPresenter : InitializableBehaviour
 
     private IArena _arena;
     private ArenaSpace _arenaSpace;
-    private bool _isInitialized;
     private Dictionary<GridPosition, GameObject> _tileInstances;
 
     public void Initialize(IArena arena, ArenaSpace arenaSpace, IGameStateService gameStateService)
@@ -28,7 +27,6 @@ public class ArenaPresenter : InitializableBehaviour
         _tileInstances = new Dictionary<GridPosition, GameObject>();
         _arena = arena;
         _arena.OnArenaChanged += Visualize;
-        _isInitialized = true;
 
         gameStateService.OnStateChanged += OnStateChange;
         MarkInitialized();
@@ -46,7 +44,7 @@ public class ArenaPresenter : InitializableBehaviour
 
     private void Visualize()
     {
-        if (!_isInitialized || _arena == null || _lightTilePrefab == null || _darkTilePrefab == null) return;
+        if (_lightTilePrefab == null || _darkTilePrefab == null) return;
 
         ClearAllTiles();
 
@@ -89,7 +87,7 @@ public class ArenaPresenter : InitializableBehaviour
 
     public IEnumerator BuildArena()
     {
-        if (!_isInitialized || _arena == null || _lightTilePrefab == null || _darkTilePrefab == null) yield break;
+        if (_lightTilePrefab == null || _darkTilePrefab == null) yield break;
 
         ClearAllTiles();
 
