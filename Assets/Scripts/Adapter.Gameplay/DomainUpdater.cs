@@ -1,8 +1,7 @@
 using Domain.Ports.Driving;
 using UnityEngine;
 
-// Copies the clock's speed into Time.timeScale so Unity's scaled time follows game time,
-// and runs first so other scripts see this frame's state.
+// Runs first so other scripts see this frame's state.
 [DefaultExecutionOrder(-100)]
 public class DomainUpdater : InitializableBehaviour
 {

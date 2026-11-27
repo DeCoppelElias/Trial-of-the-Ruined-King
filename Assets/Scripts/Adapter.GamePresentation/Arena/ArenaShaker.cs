@@ -21,8 +21,8 @@ public class ArenaShaker : InitializableBehaviour
         if (_arenaParent != null)
             _originalPosition = _arenaParent.localPosition;
 
-        if (_timeService != null)
-            _timeService.OnTick += HandleTick;
+        _timeService.OnTick += HandleTick;
+
         MarkInitialized();
     }
 
