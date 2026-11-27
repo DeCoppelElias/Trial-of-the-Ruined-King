@@ -1,7 +1,7 @@
 using Domain.Models;
 using UnityEngine;
 
-public class FloatingMovement : MonoBehaviour
+public class FloatingMovement : InitializableBehaviour
 {
     [Header("Float Settings")]
     [SerializeField] private bool _floatX = true;
@@ -23,6 +23,7 @@ public class FloatingMovement : MonoBehaviour
             cosmeticRandom.Range(0f, 2f),
             cosmeticRandom.Range(0f, 2f)
         );
+        MarkInitialized();
     }
 
     private void Start()

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class PlayerAttacker : MonoBehaviour
+public class PlayerAttacker : InitializableBehaviour
 {
     [SerializeField] private float _timeBetweenAttacks = 3.0f;
     [SerializeField] private float _attackTimingMultiplier = 1f;
@@ -33,7 +33,6 @@ public class PlayerAttacker : MonoBehaviour
     private IArena _arena;
     private ITimeService _timeService;
     private float _timeSinceLastAttack;
-    private bool _initialized;
     private bool _isSpawning;
     private Coroutine _currentAttackWave;
 
@@ -52,7 +51,6 @@ public class PlayerAttacker : MonoBehaviour
         _arena = arena;
         _timeService = timeService;
         _runRandom = runRandom;
-        _initialized = true;
         _isSpawning = false;
 
         _attackedTiles = new HashSet<GridPosition>();
@@ -67,6 +65,7 @@ public class PlayerAttacker : MonoBehaviour
 
         InitializeAttackFactories();
         ValidateAttackSequences();
+        MarkInitialized();
     }
 
     private void InitializeAttackFactories()
@@ -164,7 +163,7 @@ public class PlayerAttacker : MonoBehaviour
 
     private void OnTimeTick(float deltaTime)
     {
-        if (!_initialized || !_isSpawning) return;
+        if (!_isSpawning) return;
 
         // Update difficulty progression
         _difficultyElapsed += deltaTime;

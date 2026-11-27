@@ -2,7 +2,7 @@ using Domain.Models;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class AudioPlayer : MonoBehaviour
+public class AudioPlayer : InitializableBehaviour
 {
     [Header("Debug")]
     [SerializeField] private bool logSuppressedSounds = false;
@@ -14,6 +14,7 @@ public class AudioPlayer : MonoBehaviour
     public void Initialize(RandomSource cosmeticRandom)
     {
         _cosmeticRandom = cosmeticRandom;
+        MarkInitialized();
     }
 
     public void Play(AudioEvent audioEvent)

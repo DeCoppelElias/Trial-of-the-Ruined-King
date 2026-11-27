@@ -114,7 +114,17 @@ public class GameBootstrap : MonoBehaviour
         InitializeUIComponents();
         InitializeDebugComponents();
 
+        CheckEveryComponentIsInitialized();
         _uiManager.ShowMainMenu();
+    }
+
+    private void CheckEveryComponentIsInitialized()
+    {
+        foreach (var component in FindObjectsByType<InitializableBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (!component.IsInitialized)
+                _logger.LogError($"{component.GetType().Name} on {component.name} was never initialized.");
+        }
     }
 
     // Bridges between adapters. Presentation may not reference UI, so the composition
@@ -151,6 +161,7 @@ public class GameBootstrap : MonoBehaviour
         };
 
         _mainMenuUI.Initialize(_runFlow);
+        _gamePlayUI.Initialize();
         _scoreUI.Initialize(_playerService.Score);
         _highscoreUI.Initialize(_playerService.HighScore);
         _goldUI.Initialize(_playerService.Gold);

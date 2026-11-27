@@ -2,7 +2,7 @@ using Domain.Models;
 using Domain.Ports.Driving;
 using UnityEngine;
 
-public class CoinCreator : MonoBehaviour
+public class CoinCreator : InitializableBehaviour
 {
     private ICoinService _coinService;
     private IGameStateService _gameStateService;
@@ -15,6 +15,7 @@ public class CoinCreator : MonoBehaviour
     {
         _coinService = coinService;
         _gameStateService = gameStateService;
+        MarkInitialized();
     }
     
     public void HandleTick(float deltaTime)

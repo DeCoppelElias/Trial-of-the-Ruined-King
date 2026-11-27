@@ -6,7 +6,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class UIManager : MonoBehaviour
+public class UIManager : InitializableBehaviour
 {
     private Dictionary<Type, UIElementBase> _uiElements;
     private ILogger _logger;
@@ -23,6 +23,7 @@ public class UIManager : MonoBehaviour
         }
 
         gameStateService.OnStateChanged += OnGameStateChanged;
+        MarkInitialized();
     }
 
     public void Show<T>() where T : UIElementBase

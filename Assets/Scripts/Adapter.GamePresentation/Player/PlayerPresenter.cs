@@ -4,7 +4,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-public class PlayerPresenter : MonoBehaviour
+public class PlayerPresenter : InitializableBehaviour
 {
     private GameObject _playerInstance;
     private Player _player;
@@ -40,6 +40,7 @@ public class PlayerPresenter : MonoBehaviour
 
         gameStateService.OnStateChanged += OnStateChange;
         _playerService.OnPlayerMove += OnPlayerMove;
+        MarkInitialized();
     }
 
     private void OnStateChange(GameState previousState, GameState newState)

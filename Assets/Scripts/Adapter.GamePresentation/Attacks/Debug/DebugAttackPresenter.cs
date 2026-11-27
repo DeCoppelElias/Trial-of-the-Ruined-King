@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class DebugAttackPresenter : MonoBehaviour
+public class DebugAttackPresenter : InitializableBehaviour
 {
     [Header("Debug Settings")]
     [SerializeField] private bool _showDebugVisuals = true;
@@ -30,6 +30,7 @@ public class DebugAttackPresenter : MonoBehaviour
             _toggleAction.action.performed += OnTogglePerformed;
             _toggleAction.action.Enable();
         }
+        MarkInitialized();
     }
 
     private void OnDestroy()

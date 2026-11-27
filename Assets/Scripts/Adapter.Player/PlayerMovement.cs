@@ -12,7 +12,7 @@ public enum MovementState
     Recovering
 }
 
-public class PlayerMovement : MonoBehaviour
+public class PlayerMovement : InitializableBehaviour
 {
     [Header("Movement Settings")]
     private float _recoveryDelay = 0.1f;
@@ -25,6 +25,7 @@ public class PlayerMovement : MonoBehaviour
     public void Initialize(IRunFlow runFlow)
     {
         _runFlow = runFlow;
+        MarkInitialized();
     }
     
     public void OnMove(InputValue value)

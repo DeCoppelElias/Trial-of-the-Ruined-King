@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class ArenaPresenter : MonoBehaviour
+public class ArenaPresenter : InitializableBehaviour
 {
     [SerializeField] private Transform _arenaParent;
     [SerializeField] private GameObject _lightTilePrefab;
@@ -31,6 +31,7 @@ public class ArenaPresenter : MonoBehaviour
         _isInitialized = true;
 
         gameStateService.OnStateChanged += OnStateChange;
+        MarkInitialized();
     }
 
     private void OnDestroy()

@@ -3,7 +3,7 @@ using Domain.Ports.Driving;
 using System.Collections;
 using UnityEngine;
 
-public class RunIntroPresenter : MonoBehaviour
+public class RunIntroPresenter : InitializableBehaviour
 {
     private IPlayerService _playerService;
     private ArenaPresenter _arenaPresenter;
@@ -19,6 +19,7 @@ public class RunIntroPresenter : MonoBehaviour
         _playerPresenter = playerPresenter;
 
         gameStateService.OnStateChanged += HandleStateChanged;
+        MarkInitialized();
     }
 
     private void HandleStateChanged(GameState previous, GameState next)

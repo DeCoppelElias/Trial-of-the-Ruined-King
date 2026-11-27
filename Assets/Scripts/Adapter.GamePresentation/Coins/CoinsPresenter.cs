@@ -2,7 +2,7 @@ using Domain.Models;
 using System.Collections;
 using UnityEngine;
 
-public class CoinsPresenter : MonoBehaviour
+public class CoinsPresenter : InitializableBehaviour
 {
     [SerializeField] private GameObject _coinPrefab;
     [SerializeField] private AudioEvent _coinCollectSound;
@@ -19,6 +19,7 @@ public class CoinsPresenter : MonoBehaviour
         _arenaSpace = arenaSpace;
         _audioPlayer = audioPlayer;
         _cosmeticRandom = cosmeticRandom;
+        MarkInitialized();
     }
 
     public void HandleCoinCreated(Coin coin)

@@ -4,7 +4,6 @@ using UnityEngine;
 
 public class PlayerStatsUI : UIElementBase
 {
-    private bool _initialized = false;
     private TMP_Text _text;
     private int _currentValue;
 
@@ -18,22 +17,20 @@ public class PlayerStatsUI : UIElementBase
 
     public override void Hide()
     {
-        if (!_initialized) return;
         this.gameObject.SetActive(false);
     }
 
     public override void Show()
     {
-        if (!_initialized) return;
         this.gameObject.SetActive(true);
     }
 
     public void Initialize(int initial)
     {
-        _initialized = true;
         _text = GetComponentInChildren<TMP_Text>();
         _currentValue = initial;
         _text.text = initial.ToString();
+        MarkInitialized();
     }
 
     public void HandleUpdate(int newValue)

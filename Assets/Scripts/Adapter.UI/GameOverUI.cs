@@ -37,6 +37,7 @@ public class GameOverUI : UIElementBase
     {
         _runFlow = runFlow;
         _mainMenuButton.onClick.AddListener(OnMainMenuButtonClicked);
+        MarkInitialized();
     }
     
     private void OnMainMenuButtonClicked()

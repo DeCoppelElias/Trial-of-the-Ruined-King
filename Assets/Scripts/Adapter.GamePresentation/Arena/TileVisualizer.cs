@@ -7,7 +7,7 @@ using UnityEngine;
 /// access to enable/disable danger indicators on specific tiles.
 /// Used by AttackVisualizer to show danger warnings on affected tiles.
 /// </summary>
-public class TileVisualizer : MonoBehaviour
+public class TileVisualizer : InitializableBehaviour
 {
     [SerializeField] private Transform _tileParent;
 
@@ -23,6 +23,7 @@ public class TileVisualizer : MonoBehaviour
         _tiles = new Dictionary<GridPosition, Tile>();
         _dangerReferenceCounts = new Dictionary<GridPosition, int>();
 
+        MarkInitialized();
     }
 
     public void IndexTiles()

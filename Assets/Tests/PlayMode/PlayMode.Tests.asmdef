@@ -6,6 +6,7 @@
         "Domain",
         "Bootstrap",
         "UI",
+        "Shared",
         "UnityEngine.UI"
     ],
     "includePlatforms": [],
