@@ -161,10 +161,9 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void Move_WhenDead_DoesNothing()
+        public void Move_InDeath_DoesNothing()
         {
-            _run.StartPlaying();
-            _run.Players.DamagePlayer(1);
+            _run.PlayUntilDeath();
 
             _run.Flow.Move(GridDirection.Up);
 
@@ -179,6 +178,48 @@ namespace Domain.Tests
             _run.Flow.Move(GridDirection.Up);
 
             Assert.AreEqual(new GridPosition(1, 2), _run.Players.GetPlayerGridPosition());
+        }
+
+        [Test]
+        public void SteppingIntoAnImpact_ThatKills_EntersDeath()
+        {
+            _run.StartPlaying();
+            _run.Attacks.SpawnAttack(_run.Hammer(1, 3));
+            _run.Clock.Advance(1f);
+            _run.Clock.Advance(1f);
+            _run.Clock.Advance(0.1f);
+            Assume.That(_run.State.CurrentState, Is.EqualTo(GameState.Playing));
+
+            _run.Flow.Move(GridDirection.Up);
+
+            Assert.AreEqual(GameState.Death, _run.State.CurrentState);
+        }
+
+        [Test]
+        public void InDeath_ASecondAttack_NeverHits()
+        {
+            int hits = 0, deaths = 0;
+            _run.Players.OnPlayerAttackHit += () => hits++;
+            _run.Players.OnPlayerDied += () => deaths++;
+            _run.StartPlaying();
+            _run.Attacks.SpawnAttack(_run.Hammer(1, 1));
+            _run.Attacks.SpawnAttack(_run.Hammer(1, 1));
+
+            for (int i = 0; i < 4; i++) _run.Clock.Advance(1f);
+
+            Assert.AreEqual(1, hits);
+            Assert.AreEqual(1, deaths);
+        }
+
+        [Test]
+        public void InDeath_AttacksKeepMoving()
+        {
+            _run.PlayUntilDeath();
+            Assume.That(_run.Attacks.GetActiveAttacks(), Is.Not.Empty);
+
+            for (int i = 0; i < 3; i++) _run.Clock.Advance(1f);
+
+            CollectionAssert.IsEmpty(_run.Attacks.GetActiveAttacks());
         }
     }
 }

@@ -118,5 +118,41 @@ namespace Domain.Tests
             Assert.AreEqual(4, _player.HighScore);
             Assert.AreEqual(2, _player.Gold);
         }
+
+        [Test]
+        public void GoldThisRun_CountsOnlySinceTheReset()
+        {
+            _player.GivePlayerGold(4);
+
+            _player.ResetPlayer();
+            _player.GivePlayerGold(2);
+
+            Assert.AreEqual(2, _player.GoldThisRun);
+            Assert.AreEqual(6, _player.Gold);
+        }
+
+        [Test]
+        public void IsNewHighScore_OnlyWhenTheRunBeatsTheOldOne()
+        {
+            _player.HighScore = 5;
+            _player.ResetPlayer();
+            Assert.IsFalse(_player.IsNewHighScore, "no score yet");
+
+            _player.GivePlayerScore(5);
+            Assert.IsFalse(_player.IsNewHighScore, "a tie");
+
+            _player.GivePlayerScore(1);
+            Assert.IsTrue(_player.IsNewHighScore);
+        }
+
+        [Test]
+        public void IsNewHighScore_InTheFirstRun_NeedsAScore()
+        {
+            _player.ResetPlayer();
+            Assert.IsFalse(_player.IsNewHighScore);
+
+            _player.GivePlayerScore(1);
+            Assert.IsTrue(_player.IsNewHighScore);
+        }
     }
 }

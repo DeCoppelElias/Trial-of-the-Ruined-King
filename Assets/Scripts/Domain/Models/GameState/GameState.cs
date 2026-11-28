@@ -4,6 +4,8 @@ namespace Domain.Models
     {
         MainMenu,
         Intro,
-        Playing
+        Playing,
+        Death,
+        GameOver
     }
 }

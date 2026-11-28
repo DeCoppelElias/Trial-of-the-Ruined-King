@@ -525,7 +525,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Main Menu
+  m_text: Try again
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8e4e791d3e891e942ba70b1794ec2ddf, type: 2}
   m_sharedMaterial: {fileID: 2214362471318343757, guid: 8e4e791d3e891e942ba70b1794ec2ddf, type: 2}

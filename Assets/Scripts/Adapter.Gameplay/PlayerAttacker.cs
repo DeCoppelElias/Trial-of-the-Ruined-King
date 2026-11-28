@@ -291,7 +291,7 @@ public class PlayerAttacker : InitializableBehaviour
         {
             StartSpawning();
         }
-        else if (to == GameState.MainMenu)
+        else if (from == GameState.Playing)
         {
             StopSpawning();
         }
