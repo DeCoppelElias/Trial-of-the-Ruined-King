@@ -112,12 +112,9 @@ public class PlayerAttacker : InitializableBehaviour
     public void StopSpawning()
     {
         _isSpawning = false;
-        
-        if (_currentAttackWave != null)
-        {
-            StopCoroutine(_currentAttackWave);
-            _currentAttackWave = null;
-        }
+
+        StopAllCoroutines();
+        _currentAttackWave = null;
     }
 
     private void OnDestroy()
@@ -291,7 +288,7 @@ public class PlayerAttacker : InitializableBehaviour
         {
             StartSpawning();
         }
-        else if (to == GameState.MainMenu)
+        else if (from == GameState.Playing)
         {
             StopSpawning();
         }

@@ -19,7 +19,7 @@ features start once these are done.
 7. [Events](events.md) done.
 8. [Composition root](composition-root.md) done.
 9. [Game state](game-state.md) done.
-10. [Game over state](game-over-state.md) not started.
+10. [Game over state](game-over-state.md) done.
 11. [Grid arena](grid-arena.md) not started.
 12. [Attack lifecycle](attack-lifecycle.md) not started.
 13. [Spawning in the domain](domain-spawning.md) not started.

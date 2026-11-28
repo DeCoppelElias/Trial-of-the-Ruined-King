@@ -1,6 +1,7 @@
-using System;
+using Domain.Models;
 using Domain.Ports.Driving;
 using UnityEngine;
+using UnityEngine.Serialization;
 using System.Collections;
 
 public class DeathPresenter : InitializableBehaviour
@@ -18,40 +19,44 @@ public class DeathPresenter : InitializableBehaviour
     [SerializeField] private float _zoomAmount = 10f;
     [SerializeField] private float _rotationAmount = 5f;
 
-    [Header("Game Over UI Settings")]
-    [SerializeField] private float _gameOverUIDelay = 2.5f;
+    [Header("Death Sequence Settings")]
+    [FormerlySerializedAs("_gameOverUIDelay")]
+    [SerializeField] private float _deathSequenceDuration = 2.5f;
 
     private ITimeService _timeService;
-    private IPlayerService _playerService;
+    private IGameStateService _gameStateService;
     private CameraEffectsPresenter _cameraEffectsPresenter;
     private PlayerPresenter _playerPresenter;
 
-    public event Action OnDeathSequenceFinished;
-
-    public void Initialize(IPlayerService playerService, CameraEffectsPresenter cameraEffectsPresenter, ITimeService timeService, PlayerPresenter playerPresenter)
+    public void Initialize(IGameState gameState, IGameStateService gameStateService, CameraEffectsPresenter cameraEffectsPresenter, ITimeService timeService, PlayerPresenter playerPresenter)
     {
-        _playerService = playerService;
+        _gameStateService = gameStateService;
         _cameraEffectsPresenter = cameraEffectsPresenter;
         _timeService = timeService;
         _playerPresenter = playerPresenter;
 
-        _playerService.OnPlayerDied += HandlePlayerDeath;
+        gameState.OnStateChanged += HandleStateChanged;
         MarkInitialized();
     }
 
-    private void HandlePlayerDeath()
+    private void HandleStateChanged(GameState from, GameState to)
+    {
+        if (to == GameState.Death) PlayDeath();
+    }
+
+    private void PlayDeath()
     {
         // The clock drops this hold when the run ends, so it is never released here.
         _timeService.SlowTo(0f, Mathf.Min(_slowDownDuration, _zoomInDuration));
         _cameraEffectsPresenter.ZoomAndRotateCamera(_zoomInDuration, _zoomOutDuration, _zoomAmount, _rotationAmount);
         _playerPresenter.PlayDeathAnimation(_deathFallDuration);
 
-        StartCoroutine(ShowGameOverUIAfterDelay());
+        StartCoroutine(FinishDeathAfterDelay());
     }
 
-    private IEnumerator ShowGameOverUIAfterDelay()
+    private IEnumerator FinishDeathAfterDelay()
     {
-        yield return new WaitForSecondsRealtime(_gameOverUIDelay);
-        OnDeathSequenceFinished?.Invoke();
+        yield return new WaitForSecondsRealtime(_deathSequenceDuration);
+        _gameStateService.FinishDeath();
     }
 }

@@ -36,6 +36,16 @@ namespace Domain.Tests
             State.FinishIntro();
         }
 
+        // Kills the player with a hammer on their tile, the way a run ends in the scene.
+        public void PlayUntilDeath()
+        {
+            StartPlaying();
+            Attacks.SpawnAttack(Hammer(Start.GridX, Start.GridY));
+            Clock.Advance(1f);
+            Clock.Advance(1f);
+            Clock.Advance(0.1f);
+        }
+
         public HammerAttack Hammer(int x, int y)
         {
             return new HammerAttack(new GridPosition(x, y), HorizontalDirection.LeftToRight,

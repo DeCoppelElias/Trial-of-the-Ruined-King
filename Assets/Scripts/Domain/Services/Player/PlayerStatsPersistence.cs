@@ -14,13 +14,13 @@ namespace Domain.Services
             _storage = storage;
         }
 
-        public void HandleExitGameplay()
+        public void Save()
         {
             _storage.Save(StorageKeys.Highscore.ToString(), _playerService.HighScore);
             _storage.Save(StorageKeys.Gold.ToString(), _playerService.Gold);
         }
 
-        public void HandleStartGame()
+        public void Load()
         {
             if (_storage.HasKey(StorageKeys.Highscore.ToString()))
             {

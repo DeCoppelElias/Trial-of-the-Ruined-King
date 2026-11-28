@@ -190,5 +190,112 @@ namespace Domain.Tests
             Assert.AreEqual(0, _run.Coins.CoinCount);
             Assert.AreEqual(3, _run.Storage.Load<int>(StorageKeys.Gold.ToString()));
         }
+
+        [Test]
+        public void ADeath_EntersDeath()
+        {
+            _run.PlayUntilDeath();
+
+            Assert.AreEqual(GameState.Death, _run.State.CurrentState);
+            Assert.AreEqual((GameState.Playing, GameState.Death), _changes[2]);
+        }
+
+        [Test]
+        public void PlayerDied_OutsidePlaying_IsIgnored()
+        {
+            _run.State.PlayerDied();
+            _run.State.StartRun();
+            _run.State.PlayerDied();
+
+            Assert.AreEqual(GameState.Intro, _run.State.CurrentState);
+            Assert.AreEqual(1, _changes.Count);
+        }
+
+        [Test]
+        public void ADeath_SavesTheStats()
+        {
+            _run.StartPlaying();
+            _run.Players.GivePlayerGold(3);
+            _run.Players.GivePlayerScore(5);
+
+            _run.Players.DamagePlayer(1);
+            _run.State.PlayerDied();
+
+            Assert.AreEqual(3, _run.Storage.Load<int>(StorageKeys.Gold.ToString()));
+            Assert.AreEqual(5, _run.Storage.Load<int>(StorageKeys.Highscore.ToString()));
+        }
+
+        [Test]
+        public void FinishDeath_EntersGameOver()
+        {
+            _run.PlayUntilDeath();
+
+            _run.State.FinishDeath();
+
+            Assert.AreEqual(GameState.GameOver, _run.State.CurrentState);
+            Assert.AreEqual((GameState.Death, GameState.GameOver), _changes[3]);
+        }
+
+        [Test]
+        public void FinishDeath_OutsideDeath_IsIgnored()
+        {
+            _run.State.FinishDeath();
+            _run.StartPlaying();
+            _run.State.FinishDeath();
+
+            Assert.AreEqual(GameState.Playing, _run.State.CurrentState);
+            Assert.AreEqual(2, _changes.Count);
+        }
+
+        [Test]
+        public void GameTime_PassesInDeath_AndStopsInGameOver()
+        {
+            _run.PlayUntilDeath();
+            float atDeath = _run.Clock.TotalElapsedTime;
+
+            _run.Clock.Advance(1f);
+            Assert.Greater(_run.Clock.TotalElapsedTime, atDeath, "game time passes in Death");
+
+            _run.State.FinishDeath();
+            float atGameOver = _run.Clock.TotalElapsedTime;
+            _run.Clock.Advance(1f);
+
+            Assert.AreEqual(atGameOver, _run.Clock.TotalElapsedTime, "no game time passes in GameOver");
+        }
+
+        [Test]
+        public void EndRun_DuringDeath_IsIgnored()
+        {
+            _run.PlayUntilDeath();
+
+            _run.State.EndRun();
+
+            Assert.AreEqual(GameState.Death, _run.State.CurrentState);
+        }
+
+        [Test]
+        public void EndRun_FromGameOver_ReturnsToTheMenu()
+        {
+            _run.PlayUntilDeath();
+            _run.State.FinishDeath();
+
+            _run.State.EndRun();
+
+            Assert.AreEqual(GameState.MainMenu, _run.State.CurrentState);
+            Assert.AreEqual((GameState.GameOver, GameState.MainMenu), _changes[4]);
+        }
+
+        [Test]
+        public void TheRunAfterAGameOver_HasGameTimeAgain()
+        {
+            _run.PlayUntilDeath();
+            _run.State.FinishDeath();
+            _run.State.EndRun();
+
+            _run.StartPlaying();
+            _run.Clock.Advance(1f);
+
+            Assert.AreEqual(1f, _run.Clock.TotalElapsedTime);
+        }
     }
 }

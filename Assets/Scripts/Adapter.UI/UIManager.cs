@@ -42,15 +42,9 @@ public class UIManager : InitializableBehaviour
         }
     }
 
-    public void ShowGameOver(int collectedGold, int score, bool isNewHighscore)
+    public void ShowGameOver()
     {
-        if (TryGetElement<GameOverUI>(out UIElementBase element))
-        {
-            GameOverUI gameOverUI = element as GameOverUI;
-            gameOverUI.SetStats(collectedGold, score, isNewHighscore);
-            gameOverUI.Show();
-        }
-        
+        Show<GameOverUI>();
         Hide<MainMenuUI>();
     }
 
@@ -91,6 +85,10 @@ public class UIManager : InitializableBehaviour
         else if (newState == GameState.Intro)
         {
             ShowGamePlay();
+        }
+        else if (newState == GameState.GameOver)
+        {
+            ShowGameOver();
         }
     }
 }

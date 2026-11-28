@@ -29,13 +29,12 @@ public class GameOverUI : UIElementBase
     [SerializeField] private float _highscorePopDuration = 0.5f;
     [SerializeField] private float _highscorePulseDuration = 0.8f;
 
-    private int _targetGold;
-    private int _targetScore;
-    private bool _isNewHighscore;
+    private IPlayerService _playerService;
 
-    public void Initialize(IGameStateService gameStateService)
+    public void Initialize(IGameStateService gameStateService, IPlayerService playerService)
     {
         _gameStateService = gameStateService;
+        _playerService = playerService;
         _mainMenuButton.onClick.AddListener(OnMainMenuButtonClicked);
         MarkInitialized();
     }
@@ -43,13 +42,6 @@ public class GameOverUI : UIElementBase
     private void OnMainMenuButtonClicked()
     {
         _gameStateService.EndRun();
-    }
-
-    public void SetStats(int collectedGold, int score, bool isNewHighscore)
-    {
-        _targetGold = collectedGold;
-        _targetScore = score;
-        _isNewHighscore = isNewHighscore;
     }
 
     public override void Show()
@@ -70,6 +62,8 @@ public class GameOverUI : UIElementBase
 
     public override void Hide()
     {
+        StopAllCoroutines();
+
         if (_canvasGroup != null)
         {
             _canvasGroup.alpha = 0f;
@@ -89,13 +83,13 @@ public class GameOverUI : UIElementBase
 
         yield return new WaitForSecondsRealtime(0.2f);
 
-        yield return StartCoroutine(CountUpNumber(_collectedGoldText, 0, _targetGold, _goldCountDuration));
+        yield return StartCoroutine(CountUpNumber(_collectedGoldText, 0, _playerService.GoldThisRun, _goldCountDuration));
 
         yield return new WaitForSecondsRealtime(_delayBetweenStats);
 
-        yield return StartCoroutine(CountUpNumber(_scoreText, 0, _targetScore, _scoreCountDuration));
+        yield return StartCoroutine(CountUpNumber(_scoreText, 0, _playerService.Score, _scoreCountDuration));
 
-        if (_isNewHighscore && _newHighscoreText != null)
+        if (_playerService.IsNewHighScore && _newHighscoreText != null)
         {
             yield return new WaitForSecondsRealtime(0.2f);
             yield return StartCoroutine(AnimateHighscoreText());

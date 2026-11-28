@@ -46,15 +46,34 @@ namespace Domain.Services
             Change(GameState.Intro, GameState.Playing);
         }
 
+        // Not on IGameStateService: only RunFlow, which sees the killing hit, calls it.
+        public void PlayerDied()
+        {
+            if (CurrentState != GameState.Playing) return;
+
+            _stats.Save();
+            Change(GameState.Playing, GameState.Death);
+        }
+
+        public void FinishDeath()
+        {
+            if (CurrentState != GameState.Death) return;
+
+            // EndRun drops this hold along with every other.
+            _clock.Pause();
+            Change(GameState.Death, GameState.GameOver);
+        }
+
         public void EndRun()
         {
-            if (CurrentState != GameState.Intro && CurrentState != GameState.Playing) return;
+            if (CurrentState != GameState.Intro && CurrentState != GameState.Playing
+                && CurrentState != GameState.GameOver) return;
 
             GameState from = CurrentState;
             _clock.EndRun();
             _attacks.ClearAllAttacks();
             _coins.ClearCoin();
-            _stats.HandleExitGameplay();
+            _stats.Save();
             Change(from, GameState.MainMenu);
         }
 

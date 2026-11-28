@@ -71,7 +71,7 @@ public class GameBootstrap : MonoBehaviour
         if (!EveryFieldIsSet()) return;
 
         BuildServices();
-        _playerPersistence.HandleStartGame();
+        _playerPersistence.Load();
 
         WireGameplay();
         WirePresentation();
@@ -135,18 +135,16 @@ public class GameBootstrap : MonoBehaviour
         _arenaShaker.Initialize(_timeService, _cosmeticRandom);
         _playerPresenter.Initialize(_player, _arenaSpace, _gameStateService, _timeService, _playerService);
         _runIntroPresenter.Initialize(_gameStateService, _gameStateService, _playerService, _arenaPresenter, _tileVisualizer, _playerPresenter);
-        _deathPresenter.Initialize(_playerService, _cameraEffectsPresenter, _timeService, _playerPresenter);
+        _deathPresenter.Initialize(_gameStateService, _gameStateService, _cameraEffectsPresenter, _timeService, _playerPresenter);
         _coinsPresenter.Initialize(_coinService, _arenaSpace, _audioPlayer, _cosmeticRandom);
         _debugAttackPresenter.Initialize(_attackService, _arenaSpace);
-
-        _deathPresenter.OnDeathSequenceFinished += ShowGameOver;
     }
 
     private void WireUI()
     {
         _mainMenuUI.Initialize(_gameStateService);
         _gamePlayUI.Initialize();
-        _gameOverUI.Initialize(_gameStateService);
+        _gameOverUI.Initialize(_gameStateService, _playerService);
         _scoreUI.Initialize(_playerService);
         _highscoreUI.Initialize(_playerService);
         _goldUI.Initialize(_playerService);
@@ -160,11 +158,6 @@ public class GameBootstrap : MonoBehaviour
             if (!component.IsInitialized)
                 _logger.LogError($"{component.GetType().Name} on {component.name} was never initialized.");
         }
-    }
-
-    private void ShowGameOver()
-    {
-        _uiManager.ShowGameOver(_playerService.Gold, _playerService.Score, _playerService.Score == _playerService.HighScore);
     }
 
     private GridPosition GetMiddleGridPosition()

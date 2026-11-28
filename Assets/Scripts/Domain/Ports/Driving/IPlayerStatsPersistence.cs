@@ -2,7 +2,7 @@ namespace Domain.Ports.Driving
 {
     public interface IPlayerStatsPersistence
     {
-        void HandleExitGameplay();
-        void HandleStartGame();
+        void Save();
+        void Load();
     }
 }

@@ -15,6 +15,8 @@ namespace Domain.Services
         private int _highScore;
         private int _score;
         private int _gold;
+        private int _goldThisRun;
+        private int _highScoreAtRunStart;
 
         public event Action OnPlayerAttackHit;
         public event Action<GridPosition, GridPosition> OnPlayerMove;
@@ -104,6 +106,7 @@ namespace Domain.Services
             if (amount < 0)
                 return;
 
+            _goldThisRun += amount;
             Gold += amount;
         }
 
@@ -111,6 +114,8 @@ namespace Domain.Services
         {
             _player.Reset();
 
+            _goldThisRun = 0;
+            _highScoreAtRunStart = HighScore;
             Score = 0;
         }
 
@@ -142,6 +147,8 @@ namespace Domain.Services
                 OnPlayerGoldChange?.Invoke(_gold);
             }
         }
+        public int GoldThisRun => _goldThisRun;
+        public bool IsNewHighScore => Score > _highScoreAtRunStart;
         #endregion
     }
 }

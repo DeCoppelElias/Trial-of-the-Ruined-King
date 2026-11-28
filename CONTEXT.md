@@ -23,11 +23,17 @@ One square of the arena. The player stands on exactly one tile at a time.
 _Avoid_: cell, square
 
 **Run**:
-One attempt, from its start until the player dies or quits.
+One attempt, from its start until the player leaves it after dying, or quits.
 _Avoid_: game, round, session
 
 **Intro**:
 The start of a run, before the player can move. No game time passes in it.
+
+**Death**:
+The sequence from the hit that kills the player to the game over screen. Attacks keep moving but nothing can happen to the player.
+
+**Game over**:
+The screen that ends a run, showing what it earned, before the player leaves it.
 
 **Seed**:
 The number a run's rolls come from. Two runs with the same seed get the same attacks and coins, given the same inputs.

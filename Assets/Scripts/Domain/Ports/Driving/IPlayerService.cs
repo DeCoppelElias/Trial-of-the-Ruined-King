@@ -8,6 +8,8 @@ namespace Domain.Ports.Driving
         int HighScore { get; set; }
         int Score { get; set; }
         int Gold { get; set; }
+        int GoldThisRun { get; }
+        bool IsNewHighScore { get; }
 
         event Action OnPlayerAttackHit;
         event Action<int> OnPlayerScoreChange;
