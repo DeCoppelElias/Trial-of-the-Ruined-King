@@ -21,14 +21,14 @@ public class ArenaPresenter : InitializableBehaviour
     private ArenaSpace _arenaSpace;
     private Dictionary<GridPosition, GameObject> _tileInstances;
 
-    public void Initialize(IArena arena, ArenaSpace arenaSpace, IGameStateService gameStateService)
+    public void Initialize(IArena arena, ArenaSpace arenaSpace, IGameState gameState)
     {
         _arenaSpace = arenaSpace;
         _tileInstances = new Dictionary<GridPosition, GameObject>();
         _arena = arena;
         _arena.OnArenaChanged += Visualize;
 
-        gameStateService.OnStateChanged += OnStateChange;
+        gameState.OnStateChanged += OnStateChange;
         MarkInitialized();
     }
 
@@ -82,7 +82,7 @@ public class ArenaPresenter : InitializableBehaviour
 
     private void OnStateChange(GameState oldState, GameState newState)
     {
-        if (newState != GameState.Gameplay) ClearAllTiles();
+        if (newState == GameState.MainMenu) ClearAllTiles();
     }
 
     public IEnumerator BuildArena()

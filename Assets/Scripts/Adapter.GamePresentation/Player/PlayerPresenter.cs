@@ -26,14 +26,14 @@ public class PlayerPresenter : InitializableBehaviour
     [Header("Player Spawn Settings")]
     [SerializeField] private float _fadeInDuration = 0.5f;
 
-    public void Initialize(Player player, ArenaSpace arenaSpace, IGameStateService gameStateService, ITimeService timeService, IPlayerService playerService)
+    public void Initialize(Player player, ArenaSpace arenaSpace, IGameState gameState, ITimeService timeService, IPlayerService playerService)
     {
         _player = player;
         _arenaSpace = arenaSpace;
         _timeService = timeService;
         _playerService = playerService;
 
-        gameStateService.OnStateChanged += OnStateChange;
+        gameState.OnStateChanged += OnStateChange;
         _playerService.OnPlayerMove += OnPlayerMove;
         MarkInitialized();
     }

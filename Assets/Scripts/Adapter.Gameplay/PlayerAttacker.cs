@@ -45,7 +45,7 @@ public class PlayerAttacker : InitializableBehaviour
     private AttackFactoryRegistry _attackFactory;
     private RandomSource _runRandom;
 
-    public void Initialize(IAttackService attackService, IArena arena, ITimeService timeService, IGameStateService gameStateService, RandomSource runRandom)
+    public void Initialize(IAttackService attackService, IArena arena, ITimeService timeService, IGameState gameState, RandomSource runRandom)
     {
         _attackService = attackService;
         _arena = arena;
@@ -58,7 +58,7 @@ public class PlayerAttacker : InitializableBehaviour
         _timeService.OnTick += OnTimeTick;
         _attackService.OnAttackAdded += OnAttackAdded;
         _attackService.OnAttackRemoved += OnAttackRemoved;
-        gameStateService.OnStateChanged += OnGameStateChanged;
+        gameState.OnStateChanged += OnGameStateChanged;
 
         _baseTimeBetweenAttacks = _timeBetweenAttacks;
         _baseAttackTimingMultiplier = _attackTimingMultiplier;
@@ -287,7 +287,7 @@ public class PlayerAttacker : InitializableBehaviour
 
     private void OnGameStateChanged(GameState from, GameState to)
     {
-        if (to == GameState.Gameplay)
+        if (to == GameState.Playing)
         {
             StartSpawning();
         }

@@ -5,29 +5,29 @@ using UnityEngine;
 
 public class RunIntroPresenter : InitializableBehaviour
 {
+    private IGameStateService _gameStateService;
     private IPlayerService _playerService;
-    private IRunFlow _runFlow;
     private ArenaPresenter _arenaPresenter;
     private TileVisualizer _tileVisualizer;
     private PlayerPresenter _playerPresenter;
 
-    public void Initialize(IGameStateService gameStateService, IPlayerService playerService, IRunFlow runFlow,
+    public void Initialize(IGameState gameState, IGameStateService gameStateService, IPlayerService playerService,
         ArenaPresenter arenaPresenter, TileVisualizer tileVisualizer, PlayerPresenter playerPresenter)
     {
+        _gameStateService = gameStateService;
         _playerService = playerService;
-        _runFlow = runFlow;
         _arenaPresenter = arenaPresenter;
         _tileVisualizer = tileVisualizer;
         _playerPresenter = playerPresenter;
 
-        gameStateService.OnStateChanged += HandleStateChanged;
+        gameState.OnStateChanged += HandleStateChanged;
         MarkInitialized();
     }
 
     private void HandleStateChanged(GameState previous, GameState next)
     {
-        StopAllCoroutines();
-        if (next == GameState.Gameplay) StartCoroutine(PlayIntro());
+        if (next == GameState.Intro) StartCoroutine(PlayIntro());
+        else if (next == GameState.MainMenu) StopAllCoroutines();
     }
 
     private IEnumerator PlayIntro()
@@ -35,6 +35,6 @@ public class RunIntroPresenter : InitializableBehaviour
         yield return _arenaPresenter.BuildArena();
         _tileVisualizer.IndexTiles();
         _playerPresenter.SpawnPlayer(_playerService.GetPlayerGridPosition());
-        _runFlow.AllowMovement();
+        _gameStateService.FinishIntro();
     }
 }

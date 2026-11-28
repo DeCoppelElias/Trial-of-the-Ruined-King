@@ -1,42 +1,183 @@
 using Domain.Models;
-using Domain.Services;
 using NUnit.Framework;
+using System.Collections.Generic;
 
 namespace Domain.Tests
 {
     [TestFixture]
     public class GameStateServiceTests
     {
-        [Test]
-        public void StartsInMainMenu()
+        private TestRun _run;
+        private List<(GameState from, GameState to)> _changes;
+
+        [SetUp]
+        public void SetUp()
         {
-            Assert.AreEqual(GameState.MainMenu, new GameStateService().CurrentState);
+            _run = new TestRun();
+            _changes = new List<(GameState, GameState)>();
+            _run.State.OnStateChanged += (from, to) => _changes.Add((from, to));
         }
 
         [Test]
-        public void TransitionTo_ChangesState_AndReportsPreviousAndNew()
+        public void StartsInTheMainMenu()
         {
-            var service = new GameStateService();
-            GameState? previous = null, next = null;
-            service.OnStateChanged += (p, n) => { previous = p; next = n; };
-
-            service.TransitionTo(GameState.Gameplay);
-
-            Assert.AreEqual(GameState.Gameplay, service.CurrentState);
-            Assert.AreEqual(GameState.MainMenu, previous);
-            Assert.AreEqual(GameState.Gameplay, next);
+            Assert.AreEqual(GameState.MainMenu, _run.State.CurrentState);
         }
 
         [Test]
-        public void TransitionTo_CurrentState_DoesNothing()
+        public void StartRun_EntersTheIntro()
         {
-            var service = new GameStateService();
-            int changes = 0;
-            service.OnStateChanged += (p, n) => changes++;
+            _run.State.StartRun();
 
-            service.TransitionTo(GameState.MainMenu);
+            Assert.AreEqual(GameState.Intro, _run.State.CurrentState);
+            CollectionAssert.AreEqual(new[] { (GameState.MainMenu, GameState.Intro) }, _changes);
+        }
 
-            Assert.AreEqual(0, changes);
+        [Test]
+        public void FinishIntro_EntersPlaying()
+        {
+            _run.State.StartRun();
+
+            _run.State.FinishIntro();
+
+            Assert.AreEqual(GameState.Playing, _run.State.CurrentState);
+            Assert.AreEqual((GameState.Intro, GameState.Playing), _changes[1]);
+        }
+
+        [Test]
+        public void EndRun_DuringTheIntro_ReturnsToTheMenu()
+        {
+            _run.State.StartRun();
+
+            _run.State.EndRun();
+
+            Assert.AreEqual(GameState.MainMenu, _run.State.CurrentState);
+            Assert.AreEqual((GameState.Intro, GameState.MainMenu), _changes[1]);
+        }
+
+        [Test]
+        public void EndRun_WhilePlaying_ReturnsToTheMenu()
+        {
+            _run.StartPlaying();
+
+            _run.State.EndRun();
+
+            Assert.AreEqual(GameState.MainMenu, _run.State.CurrentState);
+            Assert.AreEqual((GameState.Playing, GameState.MainMenu), _changes[2]);
+        }
+
+        [Test]
+        public void StartRun_DuringARun_IsIgnored()
+        {
+            _run.State.StartRun();
+            _run.State.StartRun();
+            _run.State.FinishIntro();
+            _run.State.StartRun();
+
+            Assert.AreEqual(GameState.Playing, _run.State.CurrentState);
+            Assert.AreEqual(2, _changes.Count);
+        }
+
+        [Test]
+        public void FinishIntro_OutsideTheIntro_IsIgnored()
+        {
+            _run.State.FinishIntro();
+            Assert.AreEqual(GameState.MainMenu, _run.State.CurrentState);
+
+            _run.StartPlaying();
+            _run.State.FinishIntro();
+
+            Assert.AreEqual(GameState.Playing, _run.State.CurrentState);
+            Assert.AreEqual(2, _changes.Count);
+        }
+
+        [Test]
+        public void EndRun_InTheMenu_IsIgnored()
+        {
+            _run.State.EndRun();
+
+            Assert.AreEqual(GameState.MainMenu, _run.State.CurrentState);
+            CollectionAssert.IsEmpty(_changes);
+        }
+
+        [Test]
+        public void TheClock_RunsOnlyFromTheEndOfTheIntro_UntilTheRunEnds()
+        {
+            _run.Clock.Advance(1f);
+            Assert.AreEqual(0f, _run.Clock.TotalElapsedTime, "no run");
+
+            _run.State.StartRun();
+            _run.Clock.Advance(1f);
+            Assert.AreEqual(0f, _run.Clock.TotalElapsedTime, "no game time passes in the intro");
+
+            _run.State.FinishIntro();
+            _run.Clock.Advance(1f);
+            Assert.AreEqual(1f, _run.Clock.TotalElapsedTime);
+
+            _run.State.EndRun();
+            _run.Clock.Advance(1f);
+            Assert.AreEqual(1f, _run.Clock.TotalElapsedTime);
+        }
+
+        [Test]
+        public void StartRun_ReseedsTheRun()
+        {
+            _run.RunRandom.Range(0, 100);
+
+            _run.State.StartRun();
+
+            Assert.AreEqual(42, _run.RunRandom.Seed);
+        }
+
+        [Test]
+        public void StartRun_ResetsThePlayer()
+        {
+            _run.StartPlaying();
+            _run.Flow.Move(GridDirection.Up);
+            _run.Players.DamagePlayer(1);
+            _run.State.EndRun();
+
+            _run.State.StartRun();
+
+            Assert.IsTrue(_run.Players.IsPlayerAlive());
+            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
+        }
+
+        [Test]
+        public void EndRun_ClearsTheField()
+        {
+            _run.StartPlaying();
+            _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
+
+            _run.State.EndRun();
+
+            CollectionAssert.IsEmpty(_run.Attacks.GetActiveAttacks());
+        }
+
+        [Test]
+        public void EndRun_GivesNoScore_ForAttacksStillOnTheField()
+        {
+            _run.StartPlaying();
+            _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
+            _run.Attacks.SpawnAttack(_run.Hammer(2, 3));
+
+            _run.State.EndRun();
+
+            Assert.AreEqual(0, _run.Players.Score);
+            Assert.AreEqual(0, _run.Players.HighScore);
+        }
+
+        [Test]
+        public void EndRun_DropsTheCoin_AndSavesTheStats()
+        {
+            _run.StartPlaying();
+            _run.Coins.CreateCoinAtRandomPosition(0);
+            _run.Players.GivePlayerGold(3);
+
+            _run.State.EndRun();
+
+            Assert.AreEqual(0, _run.Coins.CoinCount);
+            Assert.AreEqual(3, _run.Storage.Load<int>(StorageKeys.Gold.ToString()));
         }
     }
 }

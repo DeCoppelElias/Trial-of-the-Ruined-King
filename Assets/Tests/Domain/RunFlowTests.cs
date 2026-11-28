@@ -15,68 +15,9 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void Start_EntersGameplay_AndEnd_ReturnsToTheMenu()
-        {
-            _run.Flow.Start();
-            Assert.AreEqual(GameState.Gameplay, _run.State.CurrentState);
-
-            _run.Flow.End();
-            Assert.AreEqual(GameState.MainMenu, _run.State.CurrentState);
-        }
-
-        [Test]
-        public void Start_ReseedsTheRun()
-        {
-            _run.RunRandom.Range(0, 100);
-
-            _run.Flow.Start();
-
-            Assert.AreEqual(42, _run.RunRandom.Seed);
-        }
-
-        [Test]
-        public void Start_ResetsThePlayer()
-        {
-            _run.Flow.Start();
-            _run.Flow.AllowMovement();
-            _run.Flow.Move(GridDirection.Up);
-            _run.Players.DamagePlayer(1);
-            _run.Flow.End();
-
-            _run.Flow.Start();
-
-            Assert.IsTrue(_run.Players.IsPlayerAlive());
-            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
-        }
-
-        [Test]
-        public void End_ClearsTheField()
-        {
-            _run.Flow.Start();
-            _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
-
-            _run.Flow.End();
-
-            CollectionAssert.IsEmpty(_run.Attacks.GetActiveAttacks());
-        }
-
-        [Test]
-        public void EndingARun_GivesNoScore_ForAttacksStillOnTheField()
-        {
-            _run.Flow.Start();
-            _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
-            _run.Attacks.SpawnAttack(_run.Hammer(2, 3));
-
-            _run.Flow.End();
-
-            Assert.AreEqual(0, _run.Players.Score);
-            Assert.AreEqual(0, _run.Players.HighScore);
-        }
-
-        [Test]
         public void AttackFinishingAfterDeath_GivesNoScore()
         {
-            _run.Flow.Start();
+            _run.StartPlaying();
             _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
             _run.Players.DamagePlayer(1);
 
@@ -86,23 +27,9 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void End_DropsTheCoin_AndSavesTheStats()
-        {
-            _run.Flow.Start();
-            _run.Coins.CreateCoinAtRandomPosition(0);
-            _run.Players.GivePlayerGold(3);
-
-            _run.Flow.End();
-
-            Assert.AreEqual(0, _run.Coins.CoinCount);
-            Assert.AreEqual(3, _run.Storage.Load<int>(StorageKeys.Gold.ToString()));
-        }
-
-        [Test]
         public void SteppingOntoACoin_CollectsIt_EvenWhenTheStepKills()
         {
-            _run.Flow.Start();
-            _run.Flow.AllowMovement();
+            _run.StartPlaying();
             _run.Coins.CreateCoinAtRandomPosition(0);
             GridPosition coinTile = _run.Coins.Coin.Position;
             bool fromLeft = coinTile.GridX > 0;
@@ -122,27 +49,12 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void TheClock_RunsOnlyDuringARun()
-        {
-            _run.Clock.Advance(1f);
-            Assert.AreEqual(0f, _run.Clock.TotalElapsedTime);
-
-            _run.Flow.Start();
-            _run.Clock.Advance(1f);
-            Assert.AreEqual(1f, _run.Clock.TotalElapsedTime);
-
-            _run.Flow.End();
-            _run.Clock.Advance(1f);
-            Assert.AreEqual(1f, _run.Clock.TotalElapsedTime);
-        }
-
-        [Test]
         public void StandingInAnImpact_HitsAndKills()
         {
             int hits = 0, deaths = 0;
             _run.Players.OnPlayerAttackHit += () => hits++;
             _run.Players.OnPlayerDied += () => deaths++;
-            _run.Flow.Start();
+            _run.StartPlaying();
             _run.Attacks.SpawnAttack(_run.Hammer(1, 1));
 
             _run.Clock.Advance(1f);
@@ -159,7 +71,7 @@ namespace Domain.Tests
         {
             int hits = 0;
             _run.Players.OnPlayerAttackHit += () => hits++;
-            _run.Flow.Start();
+            _run.StartPlaying();
             _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
 
             for (int i = 0; i < 4; i++) _run.Clock.Advance(1f);
@@ -171,7 +83,7 @@ namespace Domain.Tests
         [Test]
         public void AttackFinishingWhileAlive_GivesOnePoint()
         {
-            _run.Flow.Start();
+            _run.StartPlaying();
             _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
 
             for (int i = 0; i < 4; i++) _run.Clock.Advance(1f);
@@ -184,8 +96,7 @@ namespace Domain.Tests
         {
             int hits = 0;
             _run.Players.OnPlayerAttackHit += () => hits++;
-            _run.Flow.Start();
-            _run.Flow.AllowMovement();
+            _run.StartPlaying();
             _run.Attacks.SpawnAttack(_run.Hammer(1, 3));
             _run.Clock.Advance(1f);
             _run.Clock.Advance(1f);
@@ -198,7 +109,7 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void Move_OutsideARun_DoesNothing()
+        public void Move_InTheMenu_DoesNothing()
         {
             _run.Flow.Move(GridDirection.Up);
 
@@ -206,10 +117,53 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void Move_DuringTheIntro_DoesNothing()
+        {
+            _run.State.StartRun();
+
+            _run.Flow.Move(GridDirection.Up);
+
+            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
+        }
+
+        [Test]
+        public void Move_InANewRun_WaitsForItsIntro()
+        {
+            _run.StartPlaying();
+            _run.State.EndRun();
+            _run.State.StartRun();
+
+            _run.Flow.Move(GridDirection.Up);
+
+            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
+        }
+
+        [Test]
+        public void Move_WhilePaused_DoesNothing()
+        {
+            _run.StartPlaying();
+            _run.Clock.Pause();
+
+            _run.Flow.Move(GridDirection.Up);
+
+            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
+        }
+
+        [Test]
+        public void Move_AfterAPauseEnds_MovesThePlayer()
+        {
+            _run.StartPlaying();
+            _run.Clock.Pause().Release();
+
+            _run.Flow.Move(GridDirection.Up);
+
+            Assert.AreEqual(new GridPosition(1, 2), _run.Players.GetPlayerGridPosition());
+        }
+
+        [Test]
         public void Move_WhenDead_DoesNothing()
         {
-            _run.Flow.Start();
-            _run.Flow.AllowMovement();
+            _run.StartPlaying();
             _run.Players.DamagePlayer(1);
 
             _run.Flow.Move(GridDirection.Up);
@@ -218,48 +172,13 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void Move_DuringARun_MovesThePlayer()
+        public void Move_WhilePlaying_MovesThePlayer()
         {
-            _run.Flow.Start();
-            _run.Flow.AllowMovement();
+            _run.StartPlaying();
 
             _run.Flow.Move(GridDirection.Up);
 
             Assert.AreEqual(new GridPosition(1, 2), _run.Players.GetPlayerGridPosition());
-        }
-
-        [Test]
-        public void Move_BeforeMovementIsAllowed_DoesNothing()
-        {
-            _run.Flow.Start();
-
-            _run.Flow.Move(GridDirection.Up);
-
-            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
-        }
-
-        [Test]
-        public void Move_InANewRun_WaitsUntilMovementIsAllowed()
-        {
-            _run.Flow.Start();
-            _run.Flow.AllowMovement();
-            _run.Flow.End();
-            _run.Flow.Start();
-
-            _run.Flow.Move(GridDirection.Up);
-
-            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
-        }
-
-        [Test]
-        public void AllowMovement_OutsideARun_DoesNotLetTheNextRunMoveEarly()
-        {
-            _run.Flow.AllowMovement();
-            _run.Flow.Start();
-
-            _run.Flow.Move(GridDirection.Up);
-
-            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
         }
     }
 }
