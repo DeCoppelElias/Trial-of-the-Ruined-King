@@ -54,7 +54,7 @@ namespace Domain.Services
             _clock.EndRun();
             _attacks.ClearAllAttacks();
             _coins.ClearCoin();
-            _stats.HandleExitGameplay();
+            _stats.Save();
             Change(from, GameState.MainMenu);
         }
 

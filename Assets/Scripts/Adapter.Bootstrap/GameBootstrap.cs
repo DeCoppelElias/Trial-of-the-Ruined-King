@@ -71,7 +71,7 @@ public class GameBootstrap : MonoBehaviour
         if (!EveryFieldIsSet()) return;
 
         BuildServices();
-        _playerPersistence.HandleStartGame();
+        _playerPersistence.Load();
 
         WireGameplay();
         WirePresentation();
