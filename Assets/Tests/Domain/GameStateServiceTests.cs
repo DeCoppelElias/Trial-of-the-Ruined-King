@@ -1,5 +1,6 @@
 using Domain.Models;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 
 namespace Domain.Tests
@@ -98,6 +99,16 @@ namespace Domain.Tests
 
             Assert.AreEqual(GameState.MainMenu, _run.State.CurrentState);
             CollectionAssert.IsEmpty(_changes);
+        }
+
+        [Test]
+        public void EndRun_EnteredAgainDuringItsOwnSteps_FailsLoudly()
+        {
+            _run.StartPlaying();
+            _run.Attacks.SpawnAttack(_run.Hammer(0, 3));
+            _run.Attacks.OnAttackRemoved += attack => _run.State.EndRun();
+
+            Assert.Throws<InvalidOperationException>(() => _run.State.EndRun());
         }
 
         [Test]
