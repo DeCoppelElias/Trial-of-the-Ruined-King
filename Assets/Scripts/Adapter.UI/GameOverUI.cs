@@ -62,6 +62,8 @@ public class GameOverUI : UIElementBase
 
     public override void Hide()
     {
+        StopAllCoroutines();
+
         if (_canvasGroup != null)
         {
             _canvasGroup.alpha = 0f;
