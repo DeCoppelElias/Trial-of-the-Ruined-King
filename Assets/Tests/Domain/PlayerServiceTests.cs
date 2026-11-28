@@ -10,7 +10,6 @@ namespace Domain.Tests
     {
         private readonly GridPosition _start = new GridPosition(1, 1);
         private RectangleArena _arena;
-        private GameStateService _state;
         private AttackService _attacks;
         private PlayerService _player;
 
@@ -19,10 +18,8 @@ namespace Domain.Tests
         {
             // Same wiring order as GameBootstrap.Awake, same arena size as the scene.
             _arena = new RectangleArena(3, 4, new RandomSource(0));
-            _state = new GameStateService();
             _attacks = new AttackService();
             _player = new PlayerService(new Player(1, _start), _arena, _attacks);
-            _state.TransitionTo(GameState.Gameplay);
         }
 
         [Test]

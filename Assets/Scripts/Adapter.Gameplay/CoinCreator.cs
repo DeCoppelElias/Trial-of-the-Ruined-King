@@ -5,16 +5,16 @@ using UnityEngine;
 public class CoinCreator : InitializableBehaviour
 {
     private ICoinService _coinService;
-    private IGameStateService _gameStateService;
+    private IGameState _gameState;
 
     private float _timeSinceLastCoin;
     [SerializeField] private float _coinCreateCooldown = 5f;
     [SerializeField] private float _minManhattanDistanceFromPlayer = 3f;
 
-    public void Initialize(ICoinService coinService, IGameStateService gameStateService, ITimeService timeService)
+    public void Initialize(ICoinService coinService, IGameState gameState, ITimeService timeService)
     {
         _coinService = coinService;
-        _gameStateService = gameStateService;
+        _gameState = gameState;
 
         timeService.OnTick += HandleTick;
 
@@ -23,7 +23,7 @@ public class CoinCreator : InitializableBehaviour
 
     private void HandleTick(float deltaTime)
     {
-        if (_coinService.CoinCount == 0 && _gameStateService.CurrentState == GameState.Gameplay)
+        if (_coinService.CoinCount == 0 && _gameState.CurrentState == GameState.Playing)
         {
             _timeSinceLastCoin += deltaTime;
             

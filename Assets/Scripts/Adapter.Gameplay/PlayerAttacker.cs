@@ -10,7 +10,7 @@ public class PlayerAttacker : InitializableBehaviour
     [SerializeField] private float _timeBetweenAttacks = 3.0f;
     [SerializeField] private float _attackTimingMultiplier = 1f;
 
-    [SerializeField] private float _initialDelay = 2.0f;
+    [SerializeField] private float _initialDelay = 1.0f;
     [SerializeField] private int _minSimultaneousAttacks = 2;
     [SerializeField] private int _maxSimultaneousAttacks = 4;
     [SerializeField] private float _minAttackOffset = 0.1f;
@@ -45,7 +45,7 @@ public class PlayerAttacker : InitializableBehaviour
     private AttackFactoryRegistry _attackFactory;
     private RandomSource _runRandom;
 
-    public void Initialize(IAttackService attackService, IArena arena, ITimeService timeService, IGameStateService gameStateService, RandomSource runRandom)
+    public void Initialize(IAttackService attackService, IArena arena, ITimeService timeService, IGameState gameState, RandomSource runRandom)
     {
         _attackService = attackService;
         _arena = arena;
@@ -58,7 +58,7 @@ public class PlayerAttacker : InitializableBehaviour
         _timeService.OnTick += OnTimeTick;
         _attackService.OnAttackAdded += OnAttackAdded;
         _attackService.OnAttackRemoved += OnAttackRemoved;
-        gameStateService.OnStateChanged += OnGameStateChanged;
+        gameState.OnStateChanged += OnGameStateChanged;
 
         _baseTimeBetweenAttacks = _timeBetweenAttacks;
         _baseAttackTimingMultiplier = _attackTimingMultiplier;
@@ -287,7 +287,7 @@ public class PlayerAttacker : InitializableBehaviour
 
     private void OnGameStateChanged(GameState from, GameState to)
     {
-        if (to == GameState.Gameplay)
+        if (to == GameState.Playing)
         {
             StartSpawning();
         }

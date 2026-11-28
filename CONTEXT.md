@@ -26,6 +26,9 @@ _Avoid_: cell, square
 One attempt, from its start until the player dies or quits.
 _Avoid_: game, round, session
 
+**Intro**:
+The start of a run, before the player can move. No game time passes in it.
+
 **Seed**:
 The number a run's rolls come from. Two runs with the same seed get the same attacks and coins, given the same inputs.
 

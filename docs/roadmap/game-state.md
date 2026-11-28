@@ -1,8 +1,9 @@
 # Game state
 
-Status: not started.
+Status: done.
 
-Builds the [game state](../ideas/game-state.md) idea. Its grill settles the
-`game-state` decision, then the code changes to follow it fully. It depends on
-the [game clock](game-clock.md). It is bound by the decisions of every entry
-it depends on.
+Builds the game state idea. It brings the code in
+line with the [game state](../adr/game-state.md) decision, with the states
+`MainMenu`, `Intro` and `Playing`. It depends on the
+[game clock](game-clock.md). It is bound by the decisions of every entry it
+depends on.

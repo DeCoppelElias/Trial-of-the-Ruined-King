@@ -13,7 +13,7 @@ public class GameOverUI : UIElementBase
     [SerializeField] private TextMeshProUGUI _scoreText;
     [SerializeField] private TextMeshProUGUI _newHighscoreText;
 
-    private IRunFlow _runFlow;
+    private IGameStateService _gameStateService;
 
     [Header("Fade Settings")]
     [SerializeField] private float _fadeDuration = 1.0f;
@@ -33,16 +33,16 @@ public class GameOverUI : UIElementBase
     private int _targetScore;
     private bool _isNewHighscore;
 
-    public void Initialize(IRunFlow runFlow)
+    public void Initialize(IGameStateService gameStateService)
     {
-        _runFlow = runFlow;
+        _gameStateService = gameStateService;
         _mainMenuButton.onClick.AddListener(OnMainMenuButtonClicked);
         MarkInitialized();
     }
     
     private void OnMainMenuButtonClicked()
     {
-        _runFlow.End();
+        _gameStateService.EndRun();
     }
 
     public void SetStats(int collectedGold, int score, bool isNewHighscore)

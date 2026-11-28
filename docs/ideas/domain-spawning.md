@@ -19,6 +19,13 @@ Under the [events](../adr/events.md) decision, spawning is a step, since its
 rolls must come in a fixed order. It moves into `RunFlow.Step`, which the
 [events](../roadmap/events.md) entry adds.
 
+Starting and stopping spawning are steps as well. Today `PlayerAttacker`
+starts on the change to `Playing` and stops on the change to `MainMenu`,
+because the domain cannot call an adapter. Once spawning is in the domain,
+`GameStateService` starts it in `FinishIntro` and stops it in `EndRun`, as the
+[game state](../adr/game-state.md) decision has every transition call its
+steps.
+
 `CoinCreator` has the same problem. It places a coin from the `OnTick` event
 and rolls `runRandom` to do it, so placing coins is a step too and moves with
 the rest of spawning.

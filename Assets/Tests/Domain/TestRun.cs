@@ -20,13 +20,20 @@ namespace Domain.Tests
         public TestRun()
         {
             Arena = new RectangleArena(3, 4, new RandomSource(0));
-            State = new GameStateService();
             Clock = TestClock.Create();
             Attacks = new AttackService();
             Players = new PlayerService(new Player(1, Start), Arena, Attacks);
             Coins = new CoinService(Logger, Arena, Players, new RandomSource(0));
             var stats = new PlayerStatsPersistence(Players, Storage);
-            Flow = new RunFlow(State, new RunSeeder(RunRandom, Logger, 42), Clock, Attacks, Players, Coins, stats);
+            State = new GameStateService(new RunSeeder(RunRandom, Logger, 42), Clock, Attacks, Players, Coins, stats);
+            Flow = new RunFlow(State, Clock, Attacks, Players);
+        }
+
+        // Starts a run and finishes its intro, as the intro presenter does in the scene.
+        public void StartPlaying()
+        {
+            State.StartRun();
+            State.FinishIntro();
         }
 
         public HammerAttack Hammer(int x, int y)

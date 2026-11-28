@@ -11,7 +11,7 @@ public class UIManager : InitializableBehaviour
     private Dictionary<Type, UIElementBase> _uiElements;
     private ILogger _logger;
 
-    public void Initialize(ILogger logger, List<UIElementBase> uiElementList, IGameStateService gameStateService)
+    public void Initialize(ILogger logger, List<UIElementBase> uiElementList, IGameState gameState)
     {
         _logger = logger;
         _uiElements = new Dictionary<Type, UIElementBase>();
@@ -22,7 +22,7 @@ public class UIManager : InitializableBehaviour
             _uiElements[elementType] = element;
         }
 
-        gameStateService.OnStateChanged += OnGameStateChanged;
+        gameState.OnStateChanged += OnGameStateChanged;
         MarkInitialized();
     }
 
@@ -88,7 +88,7 @@ public class UIManager : InitializableBehaviour
         {
             ShowMainMenu();
         }
-        else if (newState == GameState.Gameplay)
+        else if (newState == GameState.Intro)
         {
             ShowGamePlay();
         }

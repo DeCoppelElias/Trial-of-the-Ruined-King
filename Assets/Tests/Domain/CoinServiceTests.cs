@@ -11,7 +11,6 @@ namespace Domain.Tests
     {
         private readonly GridPosition _start = new GridPosition(1, 1);
         private RectangleArena _arena;
-        private GameStateService _state;
         private PlayerService _player;
         private RecordingLogger _logger;
         private CoinService _coins;
@@ -21,13 +20,11 @@ namespace Domain.Tests
         public void SetUp()
         {
             _arena = new RectangleArena(3, 4, new RandomSource(0));
-            _state = new GameStateService();
             _player = new PlayerService(new Player(1, _start), _arena, new AttackService());
             _logger = new RecordingLogger();
             _coins = new CoinService(_logger, _arena, _player, new RandomSource(0));
             _created = new List<Coin>();
             _coins.OnCoinCreated += _created.Add;
-            _state.TransitionTo(GameState.Gameplay);
         }
 
         private static int ManhattanDistance(GridPosition a, GridPosition b)
@@ -110,13 +107,11 @@ namespace Domain.Tests
         {
             List<GridPosition> Positions(int seed)
             {
-                var state = new GameStateService();
                 var arena = new RectangleArena(3, 4, new RandomSource(seed));
                 var player = new PlayerService(new Player(1, _start), arena, new AttackService());
                 var coins = new CoinService(new RecordingLogger(), arena, player, new RandomSource(seed));
                 var created = new List<GridPosition>();
                 coins.OnCoinCreated += coin => created.Add(coin.Position);
-                state.TransitionTo(GameState.Gameplay);
                 for (int i = 0; i < 20; i++) coins.CreateCoinAtRandomPosition(0);
                 return created;
             }

@@ -98,7 +98,6 @@ public class GameBootstrap : MonoBehaviour
 
     private void BuildServices()
     {
-        _gameStateService = new GameStateService();
         _runSeeder = new RunSeeder(_runRandom, _logger, _useFixedSeed ? _fixedSeed : (int?)null);
         _arena = new RectangleArena(_arenaWidth, _arenaHeight, _runRandom);
         _player = new Player(1, GetMiddleGridPosition(), _logger);
@@ -107,7 +106,8 @@ public class GameBootstrap : MonoBehaviour
         _playerService = new PlayerService(_player, _arena, _attackService, _logger);
         _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
         _coinService = new CoinService(_logger, _arena, _playerService, _runRandom);
-        _runFlow = new RunFlow(_gameStateService, _runSeeder, _timeService, _attackService, _playerService, _coinService, _playerPersistence);
+        _gameStateService = new GameStateService(_runSeeder, _timeService, _attackService, _playerService, _coinService, _playerPersistence);
+        _runFlow = new RunFlow(_gameStateService, _timeService, _attackService, _playerService);
     }
 
     private void WireGameplay()
@@ -134,7 +134,7 @@ public class GameBootstrap : MonoBehaviour
         _playerHitPresenter.Initialize(_timeService, _playerService);
         _arenaShaker.Initialize(_timeService, _cosmeticRandom);
         _playerPresenter.Initialize(_player, _arenaSpace, _gameStateService, _timeService, _playerService);
-        _runIntroPresenter.Initialize(_gameStateService, _playerService, _runFlow, _arenaPresenter, _tileVisualizer, _playerPresenter);
+        _runIntroPresenter.Initialize(_gameStateService, _gameStateService, _playerService, _arenaPresenter, _tileVisualizer, _playerPresenter);
         _deathPresenter.Initialize(_playerService, _cameraEffectsPresenter, _timeService, _playerPresenter);
         _coinsPresenter.Initialize(_coinService, _arenaSpace, _audioPlayer, _cosmeticRandom);
         _debugAttackPresenter.Initialize(_attackService, _arenaSpace);
@@ -144,9 +144,9 @@ public class GameBootstrap : MonoBehaviour
 
     private void WireUI()
     {
-        _mainMenuUI.Initialize(_runFlow);
+        _mainMenuUI.Initialize(_gameStateService);
         _gamePlayUI.Initialize();
-        _gameOverUI.Initialize(_runFlow);
+        _gameOverUI.Initialize(_gameStateService);
         _scoreUI.Initialize(_playerService);
         _highscoreUI.Initialize(_playerService);
         _goldUI.Initialize(_playerService);

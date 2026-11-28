@@ -7,7 +7,7 @@ public class MainMenuUI : UIElementBase
     [SerializeField] private GameObject _container;
     [SerializeField] private Button _startButton;
 
-    private IRunFlow _runFlow;
+    private IGameStateService _gameStateService;
 
     private void Awake()
     {
@@ -17,9 +17,9 @@ public class MainMenuUI : UIElementBase
         }
     }
 
-    public void Initialize(IRunFlow runFlow)
+    public void Initialize(IGameStateService gameStateService)
     {
-        _runFlow = runFlow;
+        _gameStateService = gameStateService;
 
         if (_startButton != null)
         {
@@ -30,7 +30,7 @@ public class MainMenuUI : UIElementBase
 
     private void OnStartButtonClicked()
     {
-        _runFlow.Start();
+        _gameStateService.StartRun();
     }
 
     public override void Show()

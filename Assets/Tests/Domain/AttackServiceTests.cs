@@ -10,16 +10,13 @@ namespace Domain.Tests
     public class AttackServiceTests
     {
         private RectangleArena _arena;
-        private GameStateService _state;
         private AttackService _attacks;
 
         [SetUp]
         public void SetUp()
         {
             _arena = new RectangleArena(3, 4, new RandomSource(0));
-            _state = new GameStateService();
             _attacks = new AttackService();
-            _state.TransitionTo(GameState.Gameplay);
         }
 
         // Each stage lasts one second.

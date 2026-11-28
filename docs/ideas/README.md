@@ -25,6 +25,7 @@ The game:
 - [Demo scope](demo-scope.md): what the PC demo must prove, with the original vision document.
 - [Attack effects](attack-effects.md): trails, glows, particles and decals that sell each stage.
 - [Sword sweep](sword-sweep.md): a fast sword that sweeps three edge tiles.
+- [Pause menu](pause-menu.md): pause a run with Escape or a button, as a clock hold.
 
 From the attack system review:
 
@@ -39,10 +40,10 @@ From the attack system review:
 Architecture topics, each grilled on its own to settle a decision and bring the
 code in line. The [roadmap](../roadmap/README.md) holds the order.
 
-- [Game state](game-state.md): the states a run moves through.
 - [Grid arena](grid-arena.md): tiles, step movement and per-tile hits.
 - [Attack lifecycle](attack-lifecycle.md): stages and patterns of an attack.
 - [Application layer](application-layer.md): use cases split from the domain model, once services orchestrate.
+- [Player port setters](player-port-setters.md): adapters read the player's stats but cannot set them.
 
 Tooling:
 
