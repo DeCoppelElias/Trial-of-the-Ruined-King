@@ -31,7 +31,6 @@ The game:
 
 From the attack system review:
 
-- [Game over state](game-over-state.md): stop the run when the player dies.
 - [Spawning in the domain](domain-spawning.md): one clock for waves and attacks.
 - [Fairness guarantees](fairness-guarantees.md): free tiles and warning times the game enforces.
 - [Hitbox or graphic](hitbox-or-graphic.md): which one leads for the spear.

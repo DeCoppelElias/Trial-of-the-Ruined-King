@@ -20,8 +20,9 @@ everything.
     state and `RandomSource`, which every roll in the game goes through.
   - `Domain/Services` (`Domain.Services`): the services behind the driving
     ports, `RunSeeder`, which reseeds the run's `RandomSource`,
-    `GameStateService`, which holds the game state and starts, ends and
-    finishes the intro of a run, and `RunFlow`, which steps and moves a run.
+    `GameStateService`, which holds the game state and starts a run, finishes
+    its intro and its death and ends it, and `RunFlow`, which steps and moves
+    a run and reports the player's death.
     Adapters change the state through `IGameStateService`, read it through
     `IGameState` and move through `IRunFlow`. The game clock calls
     `RunFlow`'s step.
@@ -29,8 +30,7 @@ everything.
     adapters call. The services implement it.
   - `Domain/Ports/Driven` (`Domain.Ports.Driven`): `IStorage` and `ILogger`,
     which adapters implement.
-- `Adapter.Bootstrap`: `GameBootstrap`, which builds and wires everything. It
-  also bridges presentation to the UI for the game over screen.
+- `Adapter.Bootstrap`: `GameBootstrap`, which builds and wires everything.
 - `Adapter.Gameplay`: `DomainUpdater`, which feeds the game clock real time and
   copies its speed into `Time.timeScale`, plus spawning and the attack
   factories.
