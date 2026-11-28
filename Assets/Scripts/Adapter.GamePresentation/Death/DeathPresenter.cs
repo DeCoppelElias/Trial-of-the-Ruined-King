@@ -1,6 +1,7 @@
 using Domain.Models;
 using Domain.Ports.Driving;
 using UnityEngine;
+using UnityEngine.Serialization;
 using System.Collections;
 
 public class DeathPresenter : InitializableBehaviour
@@ -18,8 +19,9 @@ public class DeathPresenter : InitializableBehaviour
     [SerializeField] private float _zoomAmount = 10f;
     [SerializeField] private float _rotationAmount = 5f;
 
-    [Header("Game Over UI Settings")]
-    [SerializeField] private float _gameOverUIDelay = 2.5f;
+    [Header("Death Sequence Settings")]
+    [FormerlySerializedAs("_gameOverUIDelay")]
+    [SerializeField] private float _deathSequenceDuration = 2.5f;
 
     private ITimeService _timeService;
     private IGameStateService _gameStateService;
@@ -54,7 +56,7 @@ public class DeathPresenter : InitializableBehaviour
 
     private IEnumerator FinishDeathAfterDelay()
     {
-        yield return new WaitForSecondsRealtime(_gameOverUIDelay);
+        yield return new WaitForSecondsRealtime(_deathSequenceDuration);
         _gameStateService.FinishDeath();
     }
 }

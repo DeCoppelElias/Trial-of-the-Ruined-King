@@ -112,12 +112,9 @@ public class PlayerAttacker : InitializableBehaviour
     public void StopSpawning()
     {
         _isSpawning = false;
-        
-        if (_currentAttackWave != null)
-        {
-            StopCoroutine(_currentAttackWave);
-            _currentAttackWave = null;
-        }
+
+        StopAllCoroutines();
+        _currentAttackWave = null;
     }
 
     private void OnDestroy()
