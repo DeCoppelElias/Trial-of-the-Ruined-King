@@ -45,6 +45,7 @@ code in line. The [roadmap](../roadmap/README.md) holds the order.
 - [Attack lifecycle](attack-lifecycle.md): stages and patterns of an attack.
 - [Application layer](application-layer.md): use cases split from the domain model, once services orchestrate.
 - [Player port setters](player-port-setters.md): adapters read the player's stats but cannot set them.
+- [Small fixes](small-fixes.md): fixes too small for an entry, done together.
 
 Tooling:
 
