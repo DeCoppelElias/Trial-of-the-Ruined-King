@@ -10,7 +10,7 @@ public class PlayerAttacker : InitializableBehaviour
     [SerializeField] private float _timeBetweenAttacks = 3.0f;
     [SerializeField] private float _attackTimingMultiplier = 1f;
 
-    [SerializeField] private float _initialDelay = 2.0f;
+    [SerializeField] private float _initialDelay = 1.0f;
     [SerializeField] private int _minSimultaneousAttacks = 2;
     [SerializeField] private int _maxSimultaneousAttacks = 4;
     [SerializeField] private float _minAttackOffset = 0.1f;

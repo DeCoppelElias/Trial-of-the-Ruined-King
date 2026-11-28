@@ -795,7 +795,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: PlayerAttacker::PlayerAttacker
   _timeBetweenAttacks: 3
   _attackTimingMultiplier: 1
-  _initialDelay: 2
+  _initialDelay: 1
   _minSimultaneousAttacks: 1
   _maxSimultaneousAttacks: 4
   _minAttackOffset: 0.1
