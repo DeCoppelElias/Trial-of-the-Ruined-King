@@ -19,9 +19,9 @@ driven ports, as saving, [leaderboards](leaderboards.md) and
 [achievements](achievements.md) would, or when a use case fits awkwardly in
 any one service. Raise it again when either happens.
 
-The [events](../roadmap/events.md) entry adds `RunFlow` to `Domain/Services`,
-which owns starting, ending, stepping and moving in a run. It is the first
-plain use case, and the place this idea's grill starts from.
+The [game state](../adr/game-state.md) decision puts starting and ending a run
+in `GameStateService` and each step and move in `RunFlow`. They are the first
+plain use cases, and the place this idea's grill starts from.
 
 ## What it would touch
 
