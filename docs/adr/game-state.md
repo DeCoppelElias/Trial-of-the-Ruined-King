@@ -3,8 +3,13 @@
 A game state is a phase of the game with its own rules, such as whether game
 time passes, whether attacks spawn and whether the player can move. Two phases
 with the same rules are one state, whatever they show. The states form one
-flat list: `MainMenu`, `Intro` and `Playing`, with `Death` and `GameOver` added
-by the [game over state](../roadmap/game-over-state.md) entry.
+flat list: `MainMenu`, `Intro`, `Playing`, `Death` and `GameOver`.
+
+`Death` runs from the killing hit to the game over screen. Game time passes and
+attacks in flight keep moving, but nothing else happens: no hits, spawning,
+coins, moves or score. `GameOver` is the screen after it, still inside the run.
+Game time stops there, and the only way out is ending the run, back to
+`MainMenu`.
 
 `GameStateService` holds the state and every flow that changes it, each with
 all of its steps in order, as the [events](events.md) decision sets out. It
@@ -19,15 +24,19 @@ the state and its change through a port of their own, which cannot change it.
 `RunFlow` holds what happens between changes: each step of the game clock and
 each move, in order. It reads the state, drops a move outside `Playing` or
 during a pause, and calls an intent on `GameStateService` when a step or a move
-ends the run. The dependencies point one way, from `RunFlow` to
+ends the run, such as `PlayerDied` when a hit kills the player. The run's high
+score and gold are saved in that change, so closing the game on the game over
+screen loses nothing. The dependencies point one way, from `RunFlow` to
 `GameStateService` to the services, so the player's rules stay in
 `PlayerService` with no knowledge of states.
 
 The intro is a state in the domain, so whatever reacts to the start of a run
 reacts to it rather than to a presenter. Presentation reports when the intro is
-done, since only it knows when the arena is built. When a second thing must
-also finish first, such as a line from the King, the domain waits for every
-report or sets a length of its own. The [game clock](game-clock.md) starts when
+done, since only it knows when the arena is built, and when the death sequence
+is done. When a second thing must also finish first, such as a line from the
+King, the domain waits for every report or sets a length of its own. The
+domain pauses the clock on entering `GameOver`, so the rule holds whatever the
+death sequence does with game time. The [game clock](game-clock.md) starts when
 the intro ends, so game time is time spent playing, and nothing that runs on
 its ticks needs to know the intro exists.
 

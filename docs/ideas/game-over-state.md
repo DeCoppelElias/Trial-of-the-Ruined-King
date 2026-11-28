@@ -8,8 +8,8 @@ Adds the `Death` and `GameOver` states that the
 [game state](../adr/game-state.md) decision already names. Today death is
 purely visual and the run keeps simulating. `Death` stops hits and spawning the
 moment the player dies, and `GameOver` is the screen after the death sequence,
-still inside the run, which the player leaves with Retry or Menu. Retry ends
-the run and starts a new one at `Intro`, never passing through `MainMenu`.
+still inside the run, which the player leaves for the main menu. A quicker way
+to go again is the [quick restart](quick-restart.md) idea.
 
 ## Why it is interesting
 
@@ -41,4 +41,4 @@ spawning, the death presentation and the game over screen.
 
 ## Open questions
 
-- Does the death slow motion run inside `Death`, or start before it?
+None. The death slow motion runs inside `Death`.

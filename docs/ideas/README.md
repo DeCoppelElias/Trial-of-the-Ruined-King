@@ -26,6 +26,8 @@ The game:
 - [Attack effects](attack-effects.md): trails, glows, particles and decals that sell each stage.
 - [Sword sweep](sword-sweep.md): a fast sword that sweeps three edge tiles.
 - [Pause menu](pause-menu.md): pause a run with Escape or a button, as a clock hold.
+- [Quick restart](quick-restart.md): go again after a death in fewer steps.
+- [Revive](revive.md): a wounded recovery challenge instead of the game over screen.
 
 From the attack system review:
 
