@@ -60,7 +60,7 @@ as the [testing](docs/adr/testing.md) decision sets out. How to run them is in
   missing tiles.
 - `GamePresentation` (`GamePresentation.Tests`): EditMode tests of `ArenaSpace`.
 - `Gameplay` (`Gameplay.Tests`): EditMode tests that validate every attack
-  sequence asset and check that each attack factory builds the same attacks
+  sequence and attack definition asset and check that each attack factory builds the same attacks
   from the same seed.
 - `PlayMode` (`PlayMode.Tests`): the smoke test, which loads `MainScene` and
   starts a run.

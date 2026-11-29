@@ -64,7 +64,7 @@ Game time running slower than real time, such as during a death.
 ### Attacks
 
 **Attack**:
-One strike, such as a spear or a hammer, that moves through its attack stages and threatens a set of tiles.
+An enemy move, such as a spear or a hammer, that moves through its attack stages and strikes one or more times.
 
 **Attack stage**:
 One step of an attack's life, of one of five kinds: Telegraph, Warning, Commit, Impact or Recovery. Each attack has its own list of attack stages, and a kind can come more than once.

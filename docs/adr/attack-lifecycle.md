@@ -23,7 +23,9 @@ moved.
 
 The tile warning shows during Warning, Commit and Impact and is off during
 Telegraph and Recovery. It marks the tiles of the coming or current Impact, so
-the stage list alone decides whether the red stays on between strikes.
+the stage list alone decides whether the red stays on between strikes. The
+domain answers which tiles it shows, so presenters and fairness rules read the
+same answer.
 Warning is a stage with its own length, not a moment at the end of
 Telegraph, because that length is the player's time to react, and fairness
 rules need it in the domain.
