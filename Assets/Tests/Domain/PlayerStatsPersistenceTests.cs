@@ -14,7 +14,7 @@ namespace Domain.Tests
         [SetUp]
         public void SetUp()
         {
-            var arena = new RectangleArena(3, 4, new RandomSource(0));
+            var arena = new RectangleArena(3, 4);
             _player = new PlayerService(new Player(1, new GridPosition(1, 1)), arena, new AttackService());
             _storage = new MemoryStorage();
             _persistence = new PlayerStatsPersistence(_player, _storage);

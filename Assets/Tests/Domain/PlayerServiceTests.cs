@@ -17,7 +17,7 @@ namespace Domain.Tests
         public void SetUp()
         {
             // Same wiring order as GameBootstrap.Awake, same arena size as the scene.
-            _arena = new RectangleArena(3, 4, new RandomSource(0));
+            _arena = new RectangleArena(3, 4);
             _attacks = new AttackService();
             _player = new PlayerService(new Player(1, _start), _arena, _attacks);
         }

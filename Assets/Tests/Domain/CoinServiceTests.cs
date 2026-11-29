@@ -19,7 +19,7 @@ namespace Domain.Tests
         [SetUp]
         public void SetUp()
         {
-            _arena = new RectangleArena(3, 4, new RandomSource(0));
+            _arena = new RectangleArena(3, 4);
             _player = new PlayerService(new Player(1, _start), _arena, new AttackService());
             _logger = new RecordingLogger();
             _coins = new CoinService(_logger, _arena, _player, new RandomSource(0));
@@ -107,7 +107,7 @@ namespace Domain.Tests
         {
             List<GridPosition> Positions(int seed)
             {
-                var arena = new RectangleArena(3, 4, new RandomSource(seed));
+                var arena = new RectangleArena(3, 4);
                 var player = new PlayerService(new Player(1, _start), arena, new AttackService());
                 var coins = new CoinService(new RecordingLogger(), arena, player, new RandomSource(seed));
                 var created = new List<GridPosition>();

@@ -15,7 +15,7 @@ namespace Domain.Tests
         [SetUp]
         public void SetUp()
         {
-            _arena = new RectangleArena(3, 4, new RandomSource(0));
+            _arena = new RectangleArena(3, 4);
             _attacks = new AttackService();
         }
 

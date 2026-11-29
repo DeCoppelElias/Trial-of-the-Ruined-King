@@ -33,9 +33,6 @@ public class HammerAttackFactory : IAttackFactory
     {
         if (parameters is HammerParameters hammerParams)
         {
-            if (hammerParams.hammerPosition == null)
-                return null;
-
             return new HammerAttack(hammerParams.hammerPosition, hammerParams.hammerDirection, timing, _arena);
         }
 

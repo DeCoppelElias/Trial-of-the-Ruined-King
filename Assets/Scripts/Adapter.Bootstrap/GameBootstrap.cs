@@ -99,7 +99,7 @@ public class GameBootstrap : MonoBehaviour
     private void BuildServices()
     {
         _runSeeder = new RunSeeder(_runRandom, _logger, _useFixedSeed ? _fixedSeed : (int?)null);
-        _arena = new RectangleArena(_arenaWidth, _arenaHeight, _runRandom);
+        _arena = new RectangleArena(_arenaWidth, _arenaHeight);
         _player = new Player(1, GetMiddleGridPosition(), _logger);
         _timeService = new TimeService();
         _attackService = new AttackService();

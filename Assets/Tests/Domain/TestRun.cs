@@ -19,7 +19,7 @@ namespace Domain.Tests
 
         public TestRun()
         {
-            Arena = new RectangleArena(3, 4, new RandomSource(0));
+            Arena = new RectangleArena(3, 4);
             Clock = TestClock.Create();
             Attacks = new AttackService();
             Players = new PlayerService(new Player(1, Start), Arena, Attacks);
