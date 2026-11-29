@@ -4,8 +4,8 @@ Status: idea.
 
 ## What it does
 
-Gives every attack effects that sell its stages. A swoosh trail behind fast
-weapons. Warnings that pulse and danger tiles that glow. A glint on the weapon
+Gives every attack effects that sell its attack stages. A swoosh trail behind fast
+weapons. Tile warnings that pulse and danger tiles that glow. A glint on the weapon
 at the end of the telegraph. Dust and a shockwave ring when the hammer lands.
 Slash marks and cracks that fade from the tiles after impact. A short screen
 flash on impact, on top of the arena shake and hit stop the game has already.
@@ -21,8 +21,8 @@ A browser prototype shows the look for the spears, the hammer and a
 ## Why it is interesting
 
 How an attack feels comes mostly from motion and what lights up when it lands,
-less from the model. Clear stages also help the fairness goal: a glint or a
-warning that lights in sweep order tells the player when and where before the
+less from the model. Clear attack stages also help the fairness goal: a glint or a
+tile warning that lights in sweep order tells the player when and where before the
 attack can hurt.
 
 ## What it would touch

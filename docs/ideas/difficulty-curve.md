@@ -13,8 +13,7 @@ can appear are one option.
 The original vision asks for a ramp that starts forgiving and becomes intense
 without feeling unfair. Today sequences ignore difficulty apart from timing,
 `difficultyRating` is unused, and at the 0.7 second minimum interval a new
-wave starts before longer sequences finish, cutting them off. See the
-[attack system review](../attack-system-review.md), topic 6.
+wave starts before longer sequences finish, cutting them off.
 
 ## What it would touch
 

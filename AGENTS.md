@@ -2,27 +2,46 @@
 
 A survival dodging game where the player dodges endless waves of escalating attacks on a grid arena, chasing high scores and gold.
 
+This file holds how agents work in this project and when they ask. Past its
+first line, it never holds what the project is for or what it decided,
+which have documents of their own.
+
 ## Documents
 
 - `DESIGN.md` what Trial of the Ruined King is for. Read it before proposing a feature.
 - `CONTEXT.md` the glossary. Use its words.
-- `ARCHITECTURE.md` the map of the code as it is. Read it before changing code.
-- `docs/adr/` the decisions, one file per topic. Its README maps them by area.
-  Read the ones that bear on a change before making it.
-- `docs/ideas/` what is wanted and not decided. A new idea goes here without
-  asking, in the format its README gives.
+- `docs/adr/` the decisions, one file per decision topic. Its README maps them
+  by decision area. Read the ones that bear on a change before making it.
+- `docs/ideas/` what is wanted and not decided, and bugs found along the way.
+  A new idea goes here without asking, in the format its README gives.
 - `docs/roadmap/` the committed build order, listed in its README.
-- `.plans/` implementation plans for an entry, one file each. It is gitignored,
-  so a plan is working material and never a document. A plan draws every flow
-  it changes as a text diagram, before and after.
+- `README.md` for people who will not read the code: what the project is,
+  how to install and run it, and what it can do once built. Never how it is
+  built. Agent information never goes there.
+- `ARCHITECTURE.md` the map of the code as it is: its assemblies, what each
+  one holds, and where the tests live. Read it before changing code. It never
+  holds why the code is shaped this way or what the game is for.
 
-`README.md` is for players and visitors to the repo. Agent information never
-goes there. Each document says at its top what it holds and never holds. When you are not
+Each document says at its top what it holds and never holds. When you are not
 sure where something belongs, ask EliasDeCoppel rather than picking. Link a
-decision or an entry rather than restating it.
+decision or a roadmap entry rather than restating it.
+
+A document EliasDeCoppel keeps beyond these gets a line in the list above, saying
+what it holds and never holds, the way `README.md` has one.
+
+A document holds what its reader cannot get from the code. It repeats the
+code only for a reader who will not read it, and only at the level a user
+sees: what the project does and how to run it, never how it is built.
 
 `groundwork-docs-check` checks links, indexes and status lines. Run it after
 changing any document.
+
+To review the documents, or when EliasDeCoppel asks to check them for document
+drift, use `groundwork:reviewing-the-documents`.
+
+After the groundwork plugin updates, or when EliasDeCoppel asks whether the
+documents still follow groundwork, bring them in line with
+`groundwork:setting-up`.
 
 ## Asking
 
@@ -31,8 +50,9 @@ decision, adding or reordering roadmap entries, and before any push, merge,
 pull request or tag. Asking means giving the options with a recommendation and
 waiting, not deciding and asking for confirmation afterwards.
 
-When a document has drifted or holds something outside its lane, report it
-with the fix you propose, and change it only after EliasDeCoppel says go.
+When a document has drifted or holds something outside its document scope,
+report it with the fix you propose, and change it only after EliasDeCoppel says
+go.
 
 A grill writes nothing to the documents until it ends. Then it sends a summary
 of every choice and the changes it makes, and applies them on a branch after
@@ -40,12 +60,26 @@ EliasDeCoppel says go.
 
 ## Roadmap entries
 
-An entry is built on its own branch, `entry-<slug>`. Grill the details it
-leaves open before planning. It is finished when the tests pass, the code is
-reviewed, its status reads `done`, `ARCHITECTURE.md` describes any code it
-moved or added, any idea it built is deleted, any choice made on the
-way is in its decision, and `groundwork-docs-check` is clean. Then it merges
-on EliasDeCoppel's go.
+A roadmap entry is built on its own branch, `entry-<slug>`. A review covers
+what the branch changed, and a finding it did not cause goes into
+`docs/ideas/`. Grill the details it leaves open before planning. Its
+implementation plan goes in `plans/`, whatever a planning skill's default is,
+and is never committed.
+
+When a roadmap entry's code is written, or EliasDeCoppel asks to wrap it up,
+finish it with `groundwork:finishing-a-roadmap-entry` before any general
+finishing skill. Steps this project adds go after this line.
+
+- `ARCHITECTURE.md` describes any code the entry moved or added.
+
+## Owner overrides
+
+Rules of EliasDeCoppel's that change or remove a groundwork rule, one line each.
+They win over groundwork's text and skills, and document alignment and the
+document review read them first.
+
+- `ARCHITECTURE.md` maps the code, although a document otherwise never repeats it.
+- A plan draws every flow it changes as a text diagram, before and after.
 
 ## Build and run
 

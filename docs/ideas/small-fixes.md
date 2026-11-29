@@ -11,6 +11,22 @@ together in one pass. Each one goes in the list below until it is fixed.
   unsubscribes, and other presenters likely do the same. The
   [events](../adr/events.md) decision says a subscription ends with whichever
   side goes first.
+- `SpearPresentationBase` fades the spear trail from the gradient it changed
+  last frame, so the fade speeds up the longer it runs. Cache the original
+  gradient at spawn.
+- The spear, hammer and arena presentations read `Renderer.material`, which
+  copies the material, and never destroy the copies.
+- A presentation's `Destroy` never releases its tile warning, and
+  `DisableCommitWarning` runs on Recovery even when a long frame skipped
+  `EnableCommitWarning`, which can hide another attack's tile warning early.
+- `HammerPresentation` calls `_animator.SetTrigger` in Telegraph without a null
+  check, and `ChangeAnimatorSpeed` uses a clip looked up by name without
+  checking it exists.
+- Dead code: `AttackPresenter._commitAudioEvent` and `RegisterVisualBehavior`,
+  `AttackSequenceDefinition.GetTotalDuration`, and the `DebugAttackPresenter`
+  `IArena` field, which Unity cannot serialize. Its toggle input is also
+  enabled in builds.
+- An unused `using NUnit.Framework` in `GameBootstrap`.
 
 ## Why it is interesting
 

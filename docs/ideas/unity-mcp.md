@@ -30,7 +30,6 @@ terminal runs.
   The official one is installed, the community ones may offer more tools.
 - How it lives beside batchmode runs, which need the editor closed.
 - Screenshot comparison outside the editor. Batchmode with `-nographics`
-  renders nothing, so a capture there needs graphics (and a way past the
-  Version Control login dialog) or a built player.
+  renders nothing, so a capture there needs graphics or a built player.
 - Comparison by eye from saved PNGs, or pixel checks against reference images
   with `com.unity.testframework.graphics`?

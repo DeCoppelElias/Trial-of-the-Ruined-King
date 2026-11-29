@@ -32,7 +32,4 @@ what it builds itself, such as the arena size and the fixed seed.
 
 A listener subscribes to an event inside its own `Initialize`, so a component
 shows what it reacts to, and unsubscribes from the same reference it was given.
-The root subscribes nothing. Until the
-[game over state](../roadmap/game-over-state.md) entry is built, the root still
-routes the end of the death sequence to the game over screen, the one place the
-code breaks this rule.
+The root subscribes nothing.

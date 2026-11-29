@@ -17,28 +17,3 @@ Your goals:
 <p align="center">
   <img src="demo.gif" alt="Gameplay Demo" width="200"/>
 </p>
-
-## 🛠️ Technical Overview
-
-Built with **Domain-Driven Design** and **Clean Architecture**.
-
-**Project Structure:**
-
-The project is split into a **domain core** and multiple **adapter layers**, following Clean Architecture principles. This keeps the game logic independent from Unity and easy to test.
-
-- `Domain/`  
-  Contains the core game logic and rules.  
-  This includes entities such as the Player, Arena, and Attacks, as well as domain services and events.  
-  This layer has **no dependencies on Unity** and can be tested in isolation.
-
-- `Adapter.Gameplay/`  
-  Acts as the bridge between the domain and the gameplay layer in Unity.  
-  It translates domain concepts into something Unity can execute (e.g., triggering actions, updating state based on input).
-
-- `Adapter.GamePresentation/`  
-  Responsible for visuals and feedback.  
-  This includes rendering, animations, UI, and playing effects based on domain events.
-
-- `Adapter.Bootstrap/`  
-  Handles application startup and wiring.  
-  This layer is responsible for initializing the system, connecting dependencies, and setting up communication between the domain and adapters.
