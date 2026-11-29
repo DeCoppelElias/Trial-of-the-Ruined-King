@@ -56,7 +56,8 @@ as the [testing](docs/adr/testing.md) decision sets out. How to run them is in
 `AGENTS.md`.
 
 - `Domain` (`Domain.Tests`): EditMode tests of the domain models and services.
-  `Fakes` holds in-memory stand-ins for the driven ports.
+  `Fakes` holds in-memory stand-ins for the driven ports, and an arena with
+  missing tiles.
 - `GamePresentation` (`GamePresentation.Tests`): EditMode tests of `ArenaSpace`.
 - `Gameplay` (`Gameplay.Tests`): EditMode tests that validate every attack
   sequence asset and check that each attack factory builds the same attacks
