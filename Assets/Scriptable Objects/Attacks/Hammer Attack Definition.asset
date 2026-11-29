@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Hammer Attack Definition
   m_EditorClassIdentifier: GamePresentation::HammerAttackDefinition
   attackTiming:
-    TelegraphDuration: 2.5
+    TelegraphDuration: 2.25
+    WarningDuration: 0.25
     CommitDuration: 0.2
     ImpactDuration: 0.1
     RecoveryDuration: 1

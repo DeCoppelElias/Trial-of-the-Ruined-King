@@ -38,6 +38,31 @@ namespace Gameplay.Tests
             Assert.IsTrue(sequence.Validate(arena, out string error), error);
         }
 
+        private static IEnumerable<TestCaseData> AllDefinitions()
+        {
+            return AssetDatabase.FindAssets("t:" + nameof(AttackDefinitionBase))
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Select(path => new TestCaseData(path).SetName(System.IO.Path.GetFileNameWithoutExtension(path)));
+        }
+
+        [TestCaseSource(nameof(AllSequences))]
+        public void SequenceTiming_BuildsValidStages(string path)
+        {
+            var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(path);
+
+            Assert.DoesNotThrow(() => sequence.baseAttackTiming.ToStages());
+            foreach (var step in sequence.steps.Where(step => step.overrideTiming))
+                Assert.DoesNotThrow(() => step.timingOverride.ToStages());
+        }
+
+        [TestCaseSource(nameof(AllDefinitions))]
+        public void DefinitionTiming_BuildsValidStages(string path)
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<AttackDefinitionBase>(path);
+
+            Assert.DoesNotThrow(() => definition.attackTiming.ToStages());
+        }
+
         // Grid positions are serialized by field name inside the step parameters.
         [Test]
         public void HammerPositions_LoadFromTheAsset()

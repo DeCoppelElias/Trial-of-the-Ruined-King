@@ -76,9 +76,10 @@ MonoBehaviour:
       ImpactDuration: 0
       RecoveryDuration: 0
   baseAttackTiming:
-    TelegraphDuration: 1
-    CommitDuration: 0.4
-    ImpactDuration: 0
+    TelegraphDuration: 0.75
+    WarningDuration: 0.25
+    CommitDuration: 0
+    ImpactDuration: 0.4
     RecoveryDuration: 0
   difficultyRating: 1
   references:
