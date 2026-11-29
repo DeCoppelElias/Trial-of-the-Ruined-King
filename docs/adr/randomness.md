@@ -13,9 +13,9 @@ one library for both sides keeps every roll owned by whoever holds it.
 swap, and tests get repeatable rolls from a fixed seed. If a test ever needs to
 script an exact roll, an interface can be extracted then.
 
-`Bootstrap` builds two instances. `runRandom` makes every gameplay roll: the
-arena, coins, which attacks spawn, where, and when. `cosmeticRandom` makes
-every roll that cannot change what happens in a run, such as shake, audio
+`Bootstrap` builds two instances. `runRandom` makes every gameplay roll:
+coins, which attacks spawn, where, and when. `cosmeticRandom` makes every
+roll that cannot change what happens in a run, such as shake, audio
 pitch and clip, and coin rotation and scale. Adapters may hold either, since
 `RandomSource` is a domain model. Each new roll picks its instance on purpose,
 because a cosmetic roll on `runRandom` would shift every gameplay roll after
