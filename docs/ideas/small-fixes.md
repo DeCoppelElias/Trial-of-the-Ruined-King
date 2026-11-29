@@ -24,7 +24,7 @@ together in one pass. Each one goes in the list below until it is fixed.
 - Dead code: `AttackPresenter._commitAudioEvent` and `RegisterVisualBehavior`,
   `AttackSequenceDefinition.GetTotalDuration`, and the `DebugAttackPresenter`
   `IArena` field, which Unity cannot serialize. Its toggle input is also
-  enabled in builds. `SpearPresentationBase._warningIndicator` is never used.
+  enabled in builds.
 - An unused `using NUnit.Framework` in `GameBootstrap`.
 - `Assets/Scripts/Domain/Models/Attack/README.md` shows setup code that no
   longer compiles, such as `RectangleArena` built from a `Vector3`. AGENTS.md
