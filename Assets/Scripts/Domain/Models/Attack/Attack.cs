@@ -6,6 +6,8 @@ namespace Domain.Models
     // An attack moves through its own list of attack stages. See docs/adr/attack-lifecycle.md.
     public abstract class Attack
     {
+        private const float Tolerance = 1e-5f;
+
         private int _stageIndex = -1;
         private bool _complete;
         private bool _spent;
@@ -54,9 +56,9 @@ namespace Domain.Models
             ElapsedTime += deltaTime;
             ElapsedTimeInStage += deltaTime;
 
-            while (InAStage && ElapsedTimeInStage >= CurrentStageDuration)
+            while (InAStage && ElapsedTimeInStage >= CurrentStageDuration - Tolerance)
             {
-                ElapsedTimeInStage -= CurrentStageDuration;
+                ElapsedTimeInStage = Math.Max(0f, ElapsedTimeInStage - CurrentStageDuration);
                 AdvanceToNextStage();
             }
         }
@@ -85,7 +87,7 @@ namespace Domain.Models
         {
             float duration = CurrentStageDuration;
             if (duration <= 0f) return 1f;
-            return ElapsedTimeInStage / duration;
+            return Math.Min(1f, ElapsedTimeInStage / duration);
         }
 
         // Only an Impact hurts, whatever the pattern says.

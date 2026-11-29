@@ -24,17 +24,34 @@ namespace Domain.Tests
             public IEnumerable<GridPosition> GetDangerTiles(int impactIndex, float progress) => Tiles;
         }
 
+        private sealed class RecordingPattern : IAttackPattern
+        {
+            private static readonly GridPosition[] Tiles = { new GridPosition(0, 0), new GridPosition(1, 0) };
+            public int LastImpactIndex { get; private set; } = -1;
+            public float LastProgress { get; private set; } = -1f;
+            public IEnumerable<GridPosition> GetAffectedArea() => Tiles;
+            public IEnumerable<GridPosition> GetImpactTiles(int impactIndex) => Tiles;
+
+            public IEnumerable<GridPosition> GetDangerTiles(int impactIndex, float progress)
+            {
+                LastImpactIndex = impactIndex;
+                LastProgress = progress;
+                return Tiles;
+            }
+        }
+
         private sealed class ListedAttack : Attack
         {
             public ListedAttack(params TimedStage[] stages) : base(new AttackStages(stages), new EverywherePattern()) { }
+            public ListedAttack(IAttackPattern pattern, params TimedStage[] stages) : base(new AttackStages(stages), pattern) { }
         }
 
         private static TimedStage S(AttackStage stage, float duration) => new TimedStage(stage, duration);
 
         // Telegraph, Warning, then three one-second strikes with a one-second Commit before each.
-        private static ListedAttack TripleStrike()
+        private static ListedAttack TripleStrike(IAttackPattern pattern = null)
         {
-            return new ListedAttack(
+            return new ListedAttack(pattern ?? new EverywherePattern(),
                 S(AttackStage.Telegraph, 1f), S(AttackStage.Warning, 1f),
                 S(AttackStage.Commit, 1f), S(AttackStage.Impact, 1f),
                 S(AttackStage.Commit, 1f), S(AttackStage.Impact, 1f),
@@ -315,6 +332,57 @@ namespace Domain.Tests
             CollectionAssert.AreEquivalent(
                 new[] { new GridPosition(2, 0), new GridPosition(2, 1) },
                 attack.Pattern.GetAffectedArea().ToList());
+        }
+
+        [Test]
+        public void StagesSplitDifferently_EndOnTheSameStep_AtSixtySteps()
+        {
+            var whole = new ListedAttack(S(AttackStage.Telegraph, 1f), S(AttackStage.Warning, 0f),
+                S(AttackStage.Impact, 0.5f), S(AttackStage.Recovery, 0.5f));
+            var split = new ListedAttack(S(AttackStage.Telegraph, 0.5f), S(AttackStage.Warning, 0.5f),
+                S(AttackStage.Impact, 0.5f), S(AttackStage.Recovery, 0.5f));
+            whole.Start();
+            split.Start();
+
+            int wholeSteps = 0, splitSteps = 0;
+            for (int step = 1; step <= 200; step++)
+            {
+                whole.OnTick(1f / 60f);
+                split.OnTick(1f / 60f);
+                if (wholeSteps == 0 && whole.IsComplete()) wholeSteps = step;
+                if (splitSteps == 0 && split.IsComplete()) splitSteps = step;
+            }
+
+            Assert.AreEqual(120, wholeSteps);
+            Assert.AreEqual(120, splitSteps);
+        }
+
+        [Test]
+        public void ThePattern_IsAskedWithTheCurrentImpactAndItsProgress()
+        {
+            var pattern = new RecordingPattern();
+            var attack = TripleStrike(pattern);
+            attack.Start();
+
+            attack.OnTick(5.5f);
+            attack.IsPositionUnderAttack(new GridPosition(0, 0));
+
+            Assert.AreEqual(1, pattern.LastImpactIndex);
+            Assert.AreEqual(0.5f, pattern.LastProgress, 1e-5f);
+        }
+
+        [Test]
+        public void SpearRow_CrossesItsRow_DuringTheImpact()
+        {
+            var spear = new SpearRowAttack(0, HorizontalDirection.LeftToRight, new AttackTiming(1f, 0f, 0f, 1f, 1f), _arena);
+            spear.Start();
+
+            spear.OnTick(1f);
+            Assert.IsTrue(spear.IsPositionUnderAttack(new GridPosition(0, 0)), "the first tile as the Impact starts");
+
+            spear.OnTick(0.9f);
+            Assert.IsTrue(spear.IsPositionUnderAttack(new GridPosition(2, 0)), "the last tile near its end");
+            Assert.IsFalse(spear.IsPositionUnderAttack(new GridPosition(0, 0)));
         }
 
         [Test]

@@ -66,7 +66,7 @@ namespace Domain.Services
             return false;
         }
 
-        // A move ends every spend, so stepping back onto a danger tile hits again.
+        // Any move re-arms every attack. See docs/adr/attack-lifecycle.md.
         public void Rearm()
         {
             foreach (var attack in _activeAttacks) attack.Rearm();
