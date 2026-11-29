@@ -40,6 +40,13 @@ namespace Domain.Tests
             }
         }
 
+        private sealed class PerImpactPattern : IAttackPattern
+        {
+            public IEnumerable<GridPosition> GetAffectedArea() => new[] { new GridPosition(0, 0), new GridPosition(1, 0) };
+            public IEnumerable<GridPosition> GetImpactTiles(int impactIndex) => new[] { new GridPosition(impactIndex, 0) };
+            public IEnumerable<GridPosition> GetDangerTiles(int impactIndex, float progress) => new[] { new GridPosition(impactIndex, 0) };
+        }
+
         private sealed class ListedAttack : Attack
         {
             public ListedAttack(params TimedStage[] stages) : base(new AttackStages(stages), new EverywherePattern()) { }
@@ -369,6 +376,31 @@ namespace Domain.Tests
 
             Assert.AreEqual(1, pattern.LastImpactIndex);
             Assert.AreEqual(0.5f, pattern.LastProgress, 1e-5f);
+        }
+
+        [Test]
+        public void WarnedTiles_ShowTheComingOrCurrentImpact_OnlyInWarningCommitAndImpact()
+        {
+            var attack = new ListedAttack(new PerImpactPattern(),
+                S(AttackStage.Telegraph, 1f), S(AttackStage.Warning, 1f), S(AttackStage.Commit, 1f),
+                S(AttackStage.Impact, 1f), S(AttackStage.Recovery, 1f), S(AttackStage.Warning, 1f),
+                S(AttackStage.Impact, 1f), S(AttackStage.Recovery, 1f));
+            attack.Start();
+
+            var warned = new List<List<GridPosition>>();
+            for (int i = 0; i < 8; i++)
+            {
+                warned.Add(attack.WarnedTiles.ToList());
+                attack.OnTick(1f);
+            }
+
+            var none = new GridPosition[0];
+            var first = new[] { new GridPosition(0, 0) };
+            var second = new[] { new GridPosition(1, 0) };
+            var expected = new[] { none, first, first, first, none, second, second, none };
+            Assert.AreEqual(expected.Length, warned.Count);
+            for (int i = 0; i < expected.Length; i++)
+                CollectionAssert.AreEqual(expected[i], warned[i], $"before tick {i}");
         }
 
         [Test]

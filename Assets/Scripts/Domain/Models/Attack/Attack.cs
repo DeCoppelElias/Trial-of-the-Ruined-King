@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Domain.Models
@@ -26,6 +27,12 @@ namespace Domain.Models
 
         // The Impact the current stage belongs to, counted from 0.
         public int CurrentImpactIndex => InAStage ? Stages.ImpactIndexAt(_stageIndex) : 0;
+
+        // The tiles the tile warning shows right now. See docs/adr/attack-lifecycle.md.
+        public IEnumerable<GridPosition> WarnedTiles =>
+            CurrentStage == AttackStage.Warning || CurrentStage == AttackStage.Commit || CurrentStage == AttackStage.Impact
+                ? Pattern.GetImpactTiles(CurrentImpactIndex)
+                : Enumerable.Empty<GridPosition>();
 
         private bool InAStage => _stageIndex >= 0 && !_complete;
 

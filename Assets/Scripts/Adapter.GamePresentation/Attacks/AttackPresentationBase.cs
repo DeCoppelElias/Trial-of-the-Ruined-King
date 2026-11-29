@@ -31,7 +31,7 @@ public abstract class AttackPresentationBase : IAttackPresentation
 
     public void OnStageChanged(AttackStage newStage)
     {
-        UpdateTileWarning(newStage);
+        UpdateTileWarning();
         OnStageEntered(newStage);
     }
 
@@ -47,17 +47,15 @@ public abstract class AttackPresentationBase : IAttackPresentation
 
     public abstract void UpdatePresentation(Attack attack);
 
-    // See docs/adr/attack-lifecycle.md for when the tile warning shows.
-    private void UpdateTileWarning(AttackStage stage)
+    private void UpdateTileWarning()
     {
-        bool shows = stage == AttackStage.Warning || stage == AttackStage.Commit || stage == AttackStage.Impact;
-        if (!shows)
+        List<GridPosition> tiles = _attack.WarnedTiles.ToList();
+        if (tiles.Count == 0)
         {
             HideTileWarning();
             return;
         }
 
-        List<GridPosition> tiles = _attack.Pattern.GetImpactTiles(_attack.CurrentImpactIndex).ToList();
         if (_tileWarningShown && tiles.SequenceEqual(_warnedTiles)) return;
 
         if (_tileVisualizer != null)
