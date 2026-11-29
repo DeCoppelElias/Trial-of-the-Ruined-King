@@ -37,6 +37,21 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void MovePlayer_OntoAMissingTile_StaysPut()
+        {
+            var arena = new ArenaWithMissingTiles(3, 4, new GridPosition(1, 2));
+            var player = new PlayerService(new Player(1, _start), arena, new AttackService());
+            int moves = 0;
+            player.OnPlayerMove += (from, to) => moves++;
+
+            bool moved = player.MovePlayer(GridDirection.Up);
+
+            Assert.IsFalse(moved);
+            Assert.AreEqual(_start, player.GetPlayerGridPosition());
+            Assert.AreEqual(0, moves);
+        }
+
+        [Test]
         public void MovePlayer_OffTheArena_StaysPut()
         {
             int moves = 0;
