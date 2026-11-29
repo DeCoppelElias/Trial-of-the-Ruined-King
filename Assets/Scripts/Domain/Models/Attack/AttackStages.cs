@@ -3,18 +3,6 @@ using System.Collections.Generic;
 
 namespace Domain.Models
 {
-    public readonly struct TimedStage
-    {
-        public AttackStage Stage { get; }
-        public float Duration { get; }
-
-        public TimedStage(AttackStage stage, float duration)
-        {
-            Stage = stage;
-            Duration = duration;
-        }
-    }
-
     // An attack's own list of attack stages, checked against the rules in
     // docs/adr/attack-lifecycle.md when it is built.
     public sealed class AttackStages
@@ -51,8 +39,8 @@ namespace Domain.Models
 
                 if (stage.Stage == AttackStage.None || stage.Stage == AttackStage.Complete)
                     throw new ArgumentException($"Stage {i} is {stage.Stage}, which is not an attack stage");
-                if (stage.Duration < 0f)
-                    throw new ArgumentException($"Stage {i} ({stage.Stage}) has a negative length");
+                if (float.IsNaN(stage.Duration) || float.IsInfinity(stage.Duration) || stage.Duration < 0f)
+                    throw new ArgumentException($"Stage {i} ({stage.Stage}) has a length that is negative or not a number");
                 if (i == 0 && stage.Stage != AttackStage.Telegraph)
                     throw new ArgumentException("The first stage must be a Telegraph");
                 if (i > 0 && stage.Stage == AttackStage.Telegraph)

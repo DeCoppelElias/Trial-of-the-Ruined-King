@@ -73,10 +73,12 @@ namespace Domain.Tests
             Assert.Throws<ArgumentException>(() => new AttackStages(new[] { T(), W(), I(), R(), I(), R() }));
         }
 
-        [Test]
-        public void NegativeLength_IsRejected()
+        [TestCase(-1f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void InvalidLength_IsRejected(float length)
         {
-            Assert.Throws<ArgumentException>(() => new AttackStages(new[] { T(), W(-1f), I(), R() }));
+            Assert.Throws<ArgumentException>(() => new AttackStages(new[] { T(), W(length), I(), R() }));
         }
 
         [TestCase(AttackStage.None)]
@@ -96,6 +98,24 @@ namespace Domain.Tests
             var expected = new[] { 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2 };
             for (int i = 0; i < expected.Length; i++)
                 Assert.AreEqual(expected[i], stages.ImpactIndexAt(i), $"stage {i} ({stages[i].Stage})");
+        }
+
+        [Test]
+        public void StagesAfterTheLastImpact_BelongToIt()
+        {
+            var stages = new AttackStages(new[] { T(), W(), I(), R(), W(), C(), R() });
+
+            for (int i = 0; i < stages.Count; i++)
+                Assert.AreEqual(0, stages.ImpactIndexAt(i), $"stage {i} ({stages[i].Stage})");
+        }
+
+        [Test]
+        public void TimeUntilFirst_OfAnAbsentKind_IsTheWholeAttack()
+        {
+            var stages = new AttackStages(new[] { T(), W(), I(), R() });
+
+            Assert.AreEqual(4f, stages.TimeUntilFirst(AttackStage.Commit), 1e-6f);
+            Assert.AreEqual(stages.TotalDuration, stages.TimeUntilFirst(AttackStage.Commit), 1e-6f);
         }
 
         [Test]
