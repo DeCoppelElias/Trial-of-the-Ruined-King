@@ -20,11 +20,11 @@ Mapping tiles to world space is not part of the domain arena. It lives in
 
 ## What it would touch
 
-`RectangleArena`, player movement, and hit checks.
+`RectangleArena`, `IArena`, `TileType`, `GridPosition`, player movement, and
+hit checks.
 
 ## Open questions
 
-- Is the arena always a rectangle, or do realms need other shapes or blocked
-  tiles?
-- Does a step move happen at once in the domain, with the graphic catching
-  up?
+None. The [grid arena](../adr/grid-arena.md) decision settles the arena's
+shape and the per-tile rules, and the [movement](movement.md) idea holds how a
+move feels.
