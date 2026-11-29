@@ -50,26 +50,21 @@ public class HammerPresentation : AttackPresentationBase
         _visualConfig = visualConfig;
         _audioConfig = audioConfig;
 
-        _telegraphDuration = attack.Timing.GetDurationForStage(AttackStage.Telegraph);
+        _telegraphDuration = attack.Stages.TimeUntilFirst(AttackStage.Commit);
         _direction = attack.Direction;
 
         CalculateTelegraphPositions(attack);
     }
 
-    public override void OnStageChanged(AttackStage newStage)
+    protected override void OnStageEntered(AttackStage newStage)
     {
         switch (newStage)
         {
             case AttackStage.Telegraph:
                 SpawnHammer();
                 break;
-            case AttackStage.Commit:
-                break;
             case AttackStage.Impact:
                 HandleImpactParticles();
-                break;
-            case AttackStage.Recovery:
-                DisableCommitWarning();
                 break;
         }
     }
@@ -79,23 +74,21 @@ public class HammerPresentation : AttackPresentationBase
         if (_instance == null)
             return;
 
-        float elapsed = attack.ElapsedTimeInStage;
-
-        if (attack.CurrentStage == AttackStage.Telegraph)
+        if (attack.CurrentStage == AttackStage.Telegraph || attack.CurrentStage == AttackStage.Warning)
         {
-            UpdateTelegraphStage(elapsed);
+            UpdateTelegraphStage(attack.ElapsedTime);
         }
         else if (attack.CurrentStage == AttackStage.Commit)
         {
-            UpdateCommitStage(attack, elapsed);
+            UpdateCommitStage(attack);
         }
         else if (attack.CurrentStage == AttackStage.Impact)
         {
-            UpdateImpactStage();
+            UpdateImpactStage(attack);
         }
     }
 
-    public override void Destroy()
+    protected override void DestroyVisuals()
     {
         if (_instance != null)
             Object.Destroy(_instance);
@@ -168,14 +161,10 @@ public class HammerPresentation : AttackPresentationBase
 
         if (!telegraphAnimationTriggered)
         {
-            ChangeAnimatorSpeed(telegraphAnimationName, _attack.Timing.TelegraphDuration);
+            ChangeAnimatorSpeed(telegraphAnimationName, _telegraphDuration);
             _animator.SetTrigger(attackAnimationTrigger);
             telegraphAnimationTriggered = true;
         }
-
-        float progress = elapsed / _telegraphDuration;
-        if (!_commitWarningTriggered && progress > 0.9f)
-            EnableCommitWarning();
     }
 
     private void FadeInHammer(float elapsed)
@@ -216,14 +205,14 @@ public class HammerPresentation : AttackPresentationBase
         }
     }
 
-    private void UpdateCommitStage(Attack attack, float elapsed)
+    private void UpdateCommitStage(Attack attack)
     {
         if (_animator == null)
             return;
 
         if (!commitAnimationTriggered)
         {
-            ChangeAnimatorSpeed(commitAnimationName, _attack.Timing.CommitDuration);
+            ChangeAnimatorSpeed(commitAnimationName, attack.CurrentStageDuration);
             commitAnimationTriggered = true;
         }
     }
@@ -241,7 +230,7 @@ public class HammerPresentation : AttackPresentationBase
         return _animator.runtimeAnimatorController.animationClips.FirstOrDefault(c => c.name == clipName);
     }
 
-    private void UpdateImpactStage()
+    private void UpdateImpactStage(Attack attack)
     {
         if (!arenaShook)
         {
@@ -252,7 +241,7 @@ public class HammerPresentation : AttackPresentationBase
 
         if (!impactAnimationTriggered)
         {
-            ChangeAnimatorSpeed(impactAnimationName, _attack.Timing.ImpactDuration);
+            ChangeAnimatorSpeed(impactAnimationName, attack.CurrentStageDuration);
             impactAnimationTriggered = true;
         }
     }

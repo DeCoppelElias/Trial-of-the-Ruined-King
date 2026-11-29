@@ -1,6 +1,5 @@
 using Domain.Models;
 using Domain.Ports.Driving;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -56,17 +55,13 @@ public class DebugAttackPresenter : InitializableBehaviour
 
         foreach (Attack attack in _attackService.GetActiveAttacks())
         {
-            if (attack.CurrentStage == AttackStage.Commit || attack.CurrentStage == AttackStage.Impact)
-            {
-                AttackState state = attack.GetCurrentState();
-                IEnumerable<GridPosition> activeDangerPositions = attack.Pattern.GetActiveDangerPositions(state);
+            if (attack.CurrentStage != AttackStage.Impact) continue;
 
-                foreach (GridPosition pos in activeDangerPositions)
-                {
-                    Vector3 worldPos = _arenaSpace.GridToWorld(pos);
-                    worldPos.y = _indicatorHeight;
-                    Gizmos.DrawCube(worldPos, _indicatorSize);
-                }
+            foreach (GridPosition pos in attack.Pattern.GetDangerTiles(attack.CurrentImpactIndex, attack.GetStageProgress()))
+            {
+                Vector3 worldPos = _arenaSpace.GridToWorld(pos);
+                worldPos.y = _indicatorHeight;
+                Gizmos.DrawCube(worldPos, _indicatorSize);
             }
         }
     }
