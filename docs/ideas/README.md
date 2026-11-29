@@ -33,6 +33,7 @@ The game:
 - [Quick restart](quick-restart.md): go again after a death in fewer steps.
 - [Revive](revive.md): a wounded recovery challenge instead of the game over screen.
 - [Scoring](scoring.md): what a run's score counts.
+- [Invulnerability](invulnerability.md): a short window after a hit in which the player cannot be hurt.
 
 Attack system:
 

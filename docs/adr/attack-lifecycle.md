@@ -1,0 +1,60 @@
+# Attack lifecycle
+
+An attack lives through a list of attack stages that the attack sets itself.
+Each stage has a kind and a length. There are five kinds. Telegraph shows the
+attack coming, Warning marks its tiles, Commit is the wind-up, Impact is the
+strike, and Recovery is the wind-down. A kind can appear more than once, so
+one attack can strike several times. The attack stage says when, the pattern
+says where.
+
+The kinds are names with meanings, not behavior, except for one rule the
+domain enforces: only an Impact can hurt. Outside an Impact no tile is under
+attack, whatever the pattern says. Shared behavior for the other kinds waits
+until two attacks want the same thing.
+
+An Impact is one strike, the single movement of an attack that can hurt. The
+author splits an attack into Impacts by asking whether a player would call it
+one hit or two. A pause inside an Impact is allowed, so a spear crossing a
+missing tile is still one strike. An Impact hits the player at most once per
+tile while they stay on it. Any move re-arms it, and a new Impact starts
+unspent. Standing in a lingering Impact therefore costs one hit, walking
+through it costs one per tile, and a second strike hits a player who never
+moved.
+
+The tile warning shows during Warning, Commit and Impact and is off during
+Telegraph and Recovery. It marks the tiles of the coming or current Impact, so
+the stage list alone decides whether the red stays on between strikes.
+Warning is a stage with its own length, not a moment at the end of
+Telegraph, because that length is the player's time to react, and fairness
+rules need it in the domain.
+
+A stage list is valid only when it starts with one Telegraph and has no other,
+ends with Recovery, has a Warning before every Impact since the start or the
+last Recovery, and gives every Impact at least one step of length after the
+difficulty multiplier. Commit is optional. Other stages may last 0. The domain
+rejects an invalid list when the attack is built, so a bad asset fails loudly.
+
+Leftover time carries into the next stage, and one step can cross several
+stages, each firing its stage change in order. An attack then lasts exactly
+the sum of its stages, and two attacks with the same total end on the same
+step however their stages are split, which sequences need.
+
+A pattern answers three things: the tiles an Impact can hurt, which the tile
+warning shows, the danger tiles of an Impact at a point in it, and the area
+of all its Impacts together, a coarse check for spawning. A stage change tells
+presenters the stage kind, the Impact it belongs to and its progress. A
+Warning or Commit belongs to the Impact after it, a Recovery to the one
+before.
+
+Hits are checked once per step, so an Impact shorter than one step could pass
+between two checks and never hurt. The one-step minimum prevents it, at the
+cost of strikes faster than 17 ms, which a player could not read anyway. It is
+a known limitation, revisable if an attack needs it, and the one domain rule
+with no test of its own, against the [testing](testing.md) decision. A pattern
+that crosses several tiles within one step is a separate question, open in
+the [hitbox or graphic](../ideas/hitbox-or-graphic.md) idea.
+
+A fixed chain of stages for every attack was rejected because it cannot
+express a strike that repeats. A free timeline of danger windows with no
+stages was rejected because presenters, the tile warning and fairness all
+hang on the stage kinds.

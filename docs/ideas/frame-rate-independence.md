@@ -4,21 +4,23 @@ Status: planned, see the [roadmap entry](../roadmap/frame-rate-independence.md).
 
 ## What it does
 
-Makes attacks last exactly their configured time at any frame rate, by
-carrying leftover time into the next attack stage. Fast spears would also check
-every tile they crossed since the last tick, since below about 15 fps a spear
-can skip a tile.
+Makes fast patterns hurt every tile they cross, even when they cross more than
+one tile within a single step. The [game clock](../adr/game-clock.md) decision
+gives the domain fixed steps, and the
+[attack lifecycle](../adr/attack-lifecycle.md) decision carries leftover time
+between attack stages, so attacks already last their configured time at any
+frame rate.
 
 ## Why it is interesting
 
 Mobile is the main target, and phones vary in frame rate far more than a PC
-does. Today a 1.40 second spear lasts 1.47 seconds at 30 fps.
+does. A step is 1/60 of a second, so a spear crossing a row faster than one
+tile per step skips the tiles between two checks.
 
 ## What it would touch
 
-The attack stage timing, and the spear pattern.
+The patterns and the hit check.
 
 ## Open questions
 
-- It shifts every attack's timing slightly. Retune afterwards, or accept it?
-- The [game clock](../adr/game-clock.md) decision gives the domain fixed steps. Leftover time between attack stages is an attack stage question. Grill after the [attack lifecycle](attack-lifecycle.md).
+- Is this still worth an entry, or does it fold into [hitbox or graphic](hitbox-or-graphic.md), which asks the same question?
