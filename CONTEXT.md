@@ -2,10 +2,13 @@
 
 A survival dodging game where the player dodges endless waves of escalating attacks on a grid arena, chasing high scores and gold.
 
-This file is the glossary and nothing else: each word the project uses for its
-own concepts, defined in a sentence or two, with the words to avoid. No
-implementation, no decisions, no code. A general programming term does not
-belong here.
+After a line on what the project is, this file is the glossary and nothing
+else: each word the project uses for its own concepts, defined in a sentence
+or two. Name each term specifically, with two words when the second says what
+kind of thing it is, so it cannot be taken for something else. It lists no
+words to avoid, whatever another skill's format says. A term that gets
+confused is renamed to something more specific instead. No implementation, no
+decisions, no code. A general programming term does not belong here.
 
 ## Language
 
@@ -16,15 +19,12 @@ The giant ruined figure overlooking the arena. He sends the attacks and comments
 
 **Arena**:
 The grid of tiles where a run takes place.
-_Avoid_: board, level
 
 **Tile**:
 One square of the arena. The player stands on exactly one tile at a time.
-_Avoid_: cell, square
 
 **Run**:
 One attempt, from its start until the player leaves it after dying, or quits.
-_Avoid_: game, round, session
 
 **Intro**:
 The start of a run, before the player can move. No game time passes in it.
@@ -43,21 +43,17 @@ How hard the run is at the moment. It rises over the course of a run.
 
 **Realm**:
 A phase of a run with its own environment and set of attacks, unlocked by reaching a high enough score.
-_Avoid_: stage, level, zone, biome
 
 ### Time
 
 **Game time**:
 Time as the run experiences it. It slows in slow motion and stops in a pause.
-_Avoid_: scaled time
 
 **Real time**:
 Time as the player experiences it. It never slows or stops.
-_Avoid_: unscaled time
 
 **Pause**:
 A run frozen mid-play, such as hit stop or a pause menu. The main menu is never a pause, since no run exists there.
-_Avoid_: freeze
 
 **Hit stop**:
 The short pause when the player is hit.
@@ -68,48 +64,39 @@ Game time running slower than real time, such as during a death.
 ### Attacks
 
 **Attack**:
-One strike, such as a spear or a hammer, that moves through its stages and threatens a set of tiles.
+One strike, such as a spear or a hammer, that moves through its attack stages and threatens a set of tiles.
 
-**Stage**:
-One step of an attack's life: Telegraph, Commit, Impact or Recovery. Stage never means a phase of a run; that is a realm.
-_Avoid_: phase, state
+**Attack stage**:
+One step of an attack's life: Telegraph, Commit, Impact or Recovery.
 
 **Telegraph**:
-The first stage of an attack, where it shows itself coming and cannot hurt yet.
+The first attack stage, where it shows itself coming and cannot hurt yet.
 
-**Warning**:
+**Tile warning**:
 Tiles marked red to show where an attack is about to hit.
-_Avoid_: telegraph, highlight
 
 **Danger tile**:
 A tile that hurts the player right now.
-_Avoid_: warning tile, red tile
 
 **Pattern**:
-The set of tiles an attack threatens, and how that set moves over its stages. The stage says when, the pattern says where.
+The set of tiles an attack threatens, and how that set moves over its attack stages. The attack stage says when, the pattern says where.
 
 **Wave**:
 Whatever spawns each time the spawn timer fires: either a sequence or a burst of random attacks.
-_Avoid_: round
 
 **Sequence**:
 A hand-authored wave: a timed list of attacks designed to be learned.
-_Avoid_: combo
 
 ### Rewards
 
 **Score**:
 What a run earns, shown while it runs.
-_Avoid_: points
 
 **High score**:
 The best score across all runs, kept between sessions.
-_Avoid_: best, record
 
 **Coin**:
 A pickup on the arena during a run, worth gold.
-_Avoid_: gold (for the pickup)
 
 **Gold**:
 The total collected across runs, spent outside a run. Any pickup can be worth gold, whatever it looks like.
-_Avoid_: coins, money, currency

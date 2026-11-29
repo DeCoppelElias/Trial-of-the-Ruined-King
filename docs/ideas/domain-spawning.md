@@ -10,10 +10,13 @@ spawning does not.
 
 ## Why it is interesting
 
-It fixes B3 (wave coroutines cannot be stopped) and B5 (spawning runs on Unity
-time) together, makes the spawner testable without PlayMode, and gives one
-clock for everything. It also covers splitting `PlayerAttacker` (A1). See the
-[attack system review](../attack-system-review.md), topic 2.
+Waves wait on Unity time while attacks run on game time, so spawning carries
+on through hit stop and the slow motion of a death, and sequence steps drift
+from the attacks they should line up with. Moving it gives one clock for
+everything and makes the spawner testable without PlayMode. `PlayerAttacker`
+holds the difficulty curve, wave cadence, sequence playback, placement rules
+and tile tracking. It would split into those parts and be left as a thin
+adapter passing inspector settings in.
 
 Under the [events](../adr/events.md) decision, spawning is a step, since its
 rolls must come in a fixed order. It moves into `RunFlow.Step`, which the
@@ -36,6 +39,6 @@ the rest of spawning.
 
 ## Open questions
 
-- Does a new wave cancel the one still playing? Today it tries to and fails
-  (B3). This ties into the [difficulty curve](difficulty-curve.md).
+- Does a new wave cancel the one still playing? This ties into the
+  [difficulty curve](difficulty-curve.md).
 - Which clock does spawning run on? Settled by the [game clock](../adr/game-clock.md), grilled first.

@@ -33,8 +33,8 @@ if any become checkable.
 
 ## Open questions
 
-- Does `ARCHITECTURE.md` stay, and if so, does it hold only the shape
-  (assemblies and what may reference what) and no class names?
+- What may `ARCHITECTURE.md` hold: only the shape (assemblies and what may
+  reference what), or class names too?
 - May a decision name a type or a folder when the rule is about it, such as
   `noEngineReferences` on the domain assembly?
 - May an idea's "What it would touch" name files, or only areas of the game?

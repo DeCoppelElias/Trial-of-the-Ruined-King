@@ -5,19 +5,19 @@ Status: idea.
 ## What it does
 
 A new attack. A sword appears beside one edge of the arena and sweeps across
-three tiles of that edge very fast. In the telegraph the warnings light one by
+three tiles of that edge very fast. In the telegraph the tile warnings light one by
 one in sweep order, so the player reads the direction. In the commit the blade
 winds back and glints. In the impact it crosses the three tiles in about 130 ms,
 and each tile is a danger tile only while the blade is over it. In the recovery
 it follows through and fades.
 
 The [Attack Animation Lab](https://claude.ai/artifact/PVdV7Yqd2TVW1CUGrLUZf9)
-prototypes it with adjustable stage durations.
+prototypes it with adjustable attack stage durations.
 
 ## Why it is interesting
 
 It is faster than any current attack and its pattern moves through a single
-stage, which asks a different read from the player than the spear or the
+attack stage, which asks a different read from the player than the spear or the
 hammer.
 
 ## What it would touch

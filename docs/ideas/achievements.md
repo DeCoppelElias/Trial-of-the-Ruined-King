@@ -5,7 +5,7 @@ Status: idea.
 ## What it does
 
 Milestones to reach across runs: a score, an amount of gold, or a run where
-every tile of the arena carried a warning at once.
+every tile of the arena carried a tile warning at once.
 
 ## Why it is interesting
 

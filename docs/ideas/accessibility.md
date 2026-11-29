@@ -14,7 +14,7 @@ colours or motion equally well.
 
 ## What it would touch
 
-Settings, warning and telegraph visuals, camera effects, and time scaling.
+Settings, tile warning and telegraph visuals, camera effects, and time scaling.
 
 ## Open questions
 
