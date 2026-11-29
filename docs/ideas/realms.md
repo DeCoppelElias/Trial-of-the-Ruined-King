@@ -22,3 +22,5 @@ The arena's look, which attacks can spawn, and what the player has unlocked.
 - Do realms bring mechanical twists such as slippery floors, destructible
   tiles, hazards or obstacles?
 - Is a realm chosen at the start of a run, or reached during it?
+- `GameBootstrap` puts the player on the middle tile without checking it is
+  floor. A realm with missing tiles needs a start tile that is.

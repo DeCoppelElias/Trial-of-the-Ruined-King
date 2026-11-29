@@ -13,11 +13,11 @@ namespace Domain.Tests
         [SetUp]
         public void SetUp()
         {
-            _arena = new RectangleArena(3, 4, new RandomSource(0));
+            _arena = new RectangleArena(3, 4);
         }
 
         // Each stage lasts one second, so one tick of one second moves to the next stage.
-        private HammerAttack OneSecondStages(GridPosition middle = null)
+        private HammerAttack OneSecondStages(GridPosition? middle = null)
         {
             return new HammerAttack(middle ?? new GridPosition(1, 1), HorizontalDirection.LeftToRight,
                 new AttackTiming(1f, 1f, 1f, 1f), _arena);

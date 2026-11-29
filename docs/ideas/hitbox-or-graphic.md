@@ -20,4 +20,4 @@ The spear pattern, the spear presentation, and hit checks.
 ## Open questions
 
 - Should a fast attack check every tile it crossed since the last tick?
-- Builds on the [grid arena](grid-arena.md) and the [attack lifecycle](attack-lifecycle.md), grilled first.
+- Builds on the [grid arena](../adr/grid-arena.md) decision and the [attack lifecycle](attack-lifecycle.md), grilled first.

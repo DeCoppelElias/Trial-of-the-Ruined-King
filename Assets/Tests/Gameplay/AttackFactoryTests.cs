@@ -32,7 +32,7 @@ namespace Gameplay.Tests
 
         private static List<string> Build(Func<IArena, RandomSource, IAttackFactory> make, int seed)
         {
-            var arena = new RectangleArena(3, 4, new RandomSource(0));
+            var arena = new RectangleArena(3, 4);
             var factory = make(arena, new RandomSource(seed));
             var definition = ScriptableObject.CreateInstance<TestDefinition>();
             definition.attackTiming = new AttackTiming(1, 1, 1, 1);

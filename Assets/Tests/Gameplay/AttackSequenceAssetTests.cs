@@ -33,9 +33,27 @@ namespace Gameplay.Tests
         public void Sequence_IsValid(string path)
         {
             var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(path);
-            var arena = new RectangleArena(ArenaWidth, ArenaHeight, new RandomSource(0));
+            var arena = new RectangleArena(ArenaWidth, ArenaHeight);
 
             Assert.IsTrue(sequence.Validate(arena, out string error), error);
+        }
+
+        // Grid positions are serialized by field name inside the step parameters.
+        [Test]
+        public void HammerPositions_LoadFromTheAsset()
+        {
+            var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(
+                "Assets/Scriptable Objects/Attacks/Attack Sequences/Hammer Corner Top Right Easy.asset");
+
+            var positions = sequence.steps
+                .Select(step => step.parameters)
+                .OfType<HammerParameters>()
+                .Select(hammer => hammer.hammerPosition)
+                .ToList();
+
+            CollectionAssert.AreEqual(
+                new[] { new GridPosition(0, 0), new GridPosition(2, 1), new GridPosition(0, 2) },
+                positions);
         }
     }
 }

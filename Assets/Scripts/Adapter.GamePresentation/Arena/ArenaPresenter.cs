@@ -26,7 +26,6 @@ public class ArenaPresenter : InitializableBehaviour
         _arenaSpace = arenaSpace;
         _tileInstances = new Dictionary<GridPosition, GameObject>();
         _arena = arena;
-        _arena.OnArenaChanged += Visualize;
 
         gameState.OnStateChanged += OnStateChange;
         MarkInitialized();
@@ -34,37 +33,7 @@ public class ArenaPresenter : InitializableBehaviour
 
     private void OnDestroy()
     {
-        if (_arena != null)
-        {
-            _arena.OnArenaChanged -= Visualize;
-        }
-
         ClearAllTiles();
-    }
-
-    private void Visualize()
-    {
-        if (_lightTilePrefab == null || _darkTilePrefab == null) return;
-
-        ClearAllTiles();
-
-        foreach (var (position, tileType) in _arena.GetAllTiles())
-        {
-            if (tileType == TileType.Empty)
-            {
-                continue;
-            }
-
-            Vector3 worldPosition = _arenaSpace.GridToWorld(position);
-
-            int i = position.GridX + position.GridY;
-            GameObject prefabToUse = (i % 2 == 0) ? _lightTilePrefab : _darkTilePrefab;
-            GameObject tileInstance = Instantiate(prefabToUse, worldPosition, Quaternion.identity, _arenaParent);
-            tileInstance.name = $"Tile_{position.GridX}_{position.GridY}";
-            
-            _tileInstances[position] = tileInstance;
-        }
-
     }
 
     private void ClearAllTiles()
@@ -92,7 +61,7 @@ public class ArenaPresenter : InitializableBehaviour
         ClearAllTiles();
 
         var tiles = _arena.GetAllTiles()
-            .Where(t => t.tileType != TileType.Empty)
+            .Where(t => t.tileType != TileType.None)
             .Select(t => t.position)
             .ToList();
 

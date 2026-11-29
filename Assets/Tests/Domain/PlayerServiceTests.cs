@@ -17,7 +17,7 @@ namespace Domain.Tests
         public void SetUp()
         {
             // Same wiring order as GameBootstrap.Awake, same arena size as the scene.
-            _arena = new RectangleArena(3, 4, new RandomSource(0));
+            _arena = new RectangleArena(3, 4);
             _attacks = new AttackService();
             _player = new PlayerService(new Player(1, _start), _arena, _attacks);
         }
@@ -34,6 +34,21 @@ namespace Domain.Tests
             Assert.AreEqual(1, moves.Count);
             Assert.AreEqual(_start, moves[0].from);
             Assert.AreEqual(new GridPosition(1, 2), moves[0].to);
+        }
+
+        [Test]
+        public void MovePlayer_OntoAMissingTile_StaysPut()
+        {
+            var arena = new ArenaWithMissingTiles(3, 4, new GridPosition(1, 2));
+            var player = new PlayerService(new Player(1, _start), arena, new AttackService());
+            int moves = 0;
+            player.OnPlayerMove += (from, to) => moves++;
+
+            bool moved = player.MovePlayer(GridDirection.Up);
+
+            Assert.IsFalse(moved);
+            Assert.AreEqual(_start, player.GetPlayerGridPosition());
+            Assert.AreEqual(0, moves);
         }
 
         [Test]

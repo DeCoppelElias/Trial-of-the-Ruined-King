@@ -29,6 +29,7 @@ The game:
 - [Attack effects](attack-effects.md): trails, glows, particles and decals that sell each attack stage.
 - [Sword sweep](sword-sweep.md): a fast sword that sweeps three edge tiles.
 - [Pause menu](pause-menu.md): pause a run with Escape or a button, as a clock hold.
+- [Movement](movement.md): how a move feels and how much leeway a dodge gets.
 - [Quick restart](quick-restart.md): go again after a death in fewer steps.
 - [Revive](revive.md): a wounded recovery challenge instead of the game over screen.
 - [Scoring](scoring.md): what a run's score counts.
@@ -45,7 +46,6 @@ Attack system:
 Architecture topics, each grilled on its own to settle a decision and bring the
 code in line. The [roadmap](../roadmap/README.md) holds the order.
 
-- [Grid arena](grid-arena.md): tiles, step movement and per-tile hits.
 - [Attack lifecycle](attack-lifecycle.md): attack stages and patterns of an attack.
 - [Application layer](application-layer.md): use cases split from the domain model, once services orchestrate.
 - [Player port setters](player-port-setters.md): adapters read the player's stats but cannot set them.

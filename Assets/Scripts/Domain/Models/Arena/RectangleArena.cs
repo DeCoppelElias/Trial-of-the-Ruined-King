@@ -1,28 +1,18 @@
-using System;
 using System.Collections.Generic;
 
 namespace Domain.Models
 {
     public class RectangleArena : IArena
     {
-        public int Width { get; private set; }
-        public int Height { get; private set; }
+        public int Width { get; }
+        public int Height { get; }
 
-        public event Action OnArenaChanged;
+        private readonly TileType[,] _tiles;
 
-        private TileType[,] _tiles;
-        private readonly RandomSource _random;
-
-        public RectangleArena(int width, int height, RandomSource random)
+        public RectangleArena(int width, int height)
         {
             Width = width;
             Height = height;
-            _random = random ?? throw new ArgumentNullException(nameof(random));
-            InitializeTiles();
-        }
-
-        private void InitializeTiles()
-        {
             _tiles = new TileType[Width, Height];
 
             for (int x = 0; x < Width; x++)
@@ -38,7 +28,7 @@ namespace Domain.Models
         {
             if (!IsInBounds(position))
             {
-                return TileType.Empty;
+                return TileType.None;
             }
 
             return _tiles[position.GridX, position.GridY];
@@ -50,39 +40,15 @@ namespace Domain.Models
             {
                 for (int y = 0; y < Height; y++)
                 {
-                    GridPosition position = new GridPosition(x, y);
-                    yield return (position, _tiles[x, y]);
+                    yield return (new GridPosition(x, y), _tiles[x, y]);
                 }
             }
         }
 
         public bool IsInBounds(GridPosition position)
         {
-            return position.GridX >= 0 && position.GridX < Width && 
+            return position.GridX >= 0 && position.GridX < Width &&
                    position.GridY >= 0 && position.GridY < Height;
-        }
-
-        public GridPosition GetRandomEmptyGridPosition()
-        {
-            List<GridPosition> emptyPositions = new List<GridPosition>();
-            for (int x = 0; x < Width; x++)
-            {
-                for (int y = 0; y < Height; y++)
-                {
-                    GridPosition position = new GridPosition(x, y);
-                    if (GetTileType(position) == TileType.Floor)
-                    {
-                        emptyPositions.Add(position);
-                    }
-                }
-            }
-
-            if (emptyPositions.Count == 0)
-            {
-                return null;
-            }
-
-            return _random.Pick(emptyPositions);
         }
     }
 }

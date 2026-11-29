@@ -95,11 +95,6 @@ public class AttackSequenceDefinition : ScriptableObject
                         errorMessage = $"Step {i} (Hammer) has wrong parameter type: {step.parameters?.GetType().Name}";
                         return false;
                     }
-                    if (hammerParams.hammerPosition == null)
-                    {
-                        errorMessage = $"Step {i} (Hammer) missing position";
-                        return false;
-                    }
                     if (!arena.IsInBounds(hammerParams.hammerPosition))
                     {
                         errorMessage = $"Step {i} (Hammer) position {hammerParams.hammerPosition} out of bounds";
