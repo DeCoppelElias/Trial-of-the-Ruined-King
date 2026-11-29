@@ -1,103 +1,112 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace Domain.Models
 {
+    // An attack moves through its own list of attack stages. See docs/adr/attack-lifecycle.md.
     public abstract class Attack
     {
-        public AttackStage CurrentStage { get; private set; }
+        private int _stageIndex = -1;
+        private bool _complete;
+        private bool _spent;
+
+        public AttackStages Stages { get; }
+        public IAttackPattern Pattern { get; }
         public float ElapsedTimeInStage { get; private set; }
-        public AttackTiming Timing { get; private set; }
-        public IAttackPattern Pattern { get; private set; }
-        public bool HasDealtDamage { get; private set; }
+        public float ElapsedTime { get; private set; }
+
+        public AttackStage CurrentStage =>
+            _complete ? AttackStage.Complete
+            : _stageIndex < 0 ? AttackStage.None
+            : Stages[_stageIndex].Stage;
+
+        public float CurrentStageDuration => InAStage ? Stages[_stageIndex].Duration : 0f;
+
+        // The Impact the current stage belongs to, counted from 0.
+        public int CurrentImpactIndex => InAStage ? Stages.ImpactIndexAt(_stageIndex) : 0;
+
+        private bool InAStage => _stageIndex >= 0 && !_complete;
 
         public event Action<Attack, AttackStage> OnStageChanged;
         public event Action OnAttackComplete;
 
-        protected Attack(AttackTiming timing, IAttackPattern pattern)
+        protected Attack(AttackStages stages, IAttackPattern pattern)
         {
-            Timing = timing;
+            Stages = stages;
             Pattern = pattern;
-            CurrentStage = AttackStage.None;
-            ElapsedTimeInStage = 0f;
-            HasDealtDamage = false;
-        }
-
-        public void MarkDamageDealt()
-        {
-            HasDealtDamage = true;
-        }
-
-        public virtual bool IsPositionUnderAttack(GridPosition position)
-        {
-            var state = GetCurrentState();
-            return Pattern.GetActiveDangerPositions(state).Any(pos => pos.Equals(position));
-        }
-
-        public AttackState GetCurrentState()
-        {
-            float progress = GetStageProgress();
-            return new AttackState(CurrentStage, progress);
         }
 
         public void Start()
         {
-            if (CurrentStage != AttackStage.None) return;
+            if (_stageIndex >= 0) return;
 
-            CurrentStage = AttackStage.Telegraph;
+            _stageIndex = 0;
             ElapsedTimeInStage = 0f;
+            ElapsedTime = 0f;
             OnStageChanged?.Invoke(this, CurrentStage);
         }
 
-        public virtual void OnTick(float deltaTime)
+        // Leftover time carries into the next stage, so one tick can cross several.
+        public void OnTick(float deltaTime)
         {
-            if (CurrentStage == AttackStage.None || CurrentStage == AttackStage.Complete) return;
+            if (!InAStage) return;
 
+            ElapsedTime += deltaTime;
             ElapsedTimeInStage += deltaTime;
 
-            float stageDuration = Timing.GetDurationForStage(CurrentStage);
-
-            if (ElapsedTimeInStage >= stageDuration)
+            while (InAStage && ElapsedTimeInStage >= CurrentStageDuration)
             {
+                ElapsedTimeInStage -= CurrentStageDuration;
                 AdvanceToNextStage();
             }
         }
 
         private void AdvanceToNextStage()
         {
-            ElapsedTimeInStage = 0f;
-
-            switch (CurrentStage)
+            if (_stageIndex == Stages.Count - 1)
             {
-                case AttackStage.Telegraph:
-                    CurrentStage = AttackStage.Commit;
-                    break;
-                case AttackStage.Commit:
-                    CurrentStage = AttackStage.Impact;
-                    break;
-                case AttackStage.Impact:
-                    CurrentStage = AttackStage.Recovery;
-                    break;
-                case AttackStage.Recovery:
-                    CurrentStage = AttackStage.Complete;
-                    OnAttackComplete?.Invoke();
-                    return;
+                _complete = true;
+                ElapsedTimeInStage = 0f;
+                OnAttackComplete?.Invoke();
+                return;
             }
 
+            _stageIndex++;
+            if (CurrentStage == AttackStage.Impact) _spent = false;
             OnStageChanged?.Invoke(this, CurrentStage);
         }
 
         public bool IsComplete()
         {
-            return CurrentStage == AttackStage.Complete;
+            return _complete;
         }
 
         public float GetStageProgress()
         {
-            float stageDuration = Timing.GetDurationForStage(CurrentStage);
-            if (stageDuration <= 0f) return 1f;
-            return ElapsedTimeInStage / stageDuration;
+            float duration = CurrentStageDuration;
+            if (duration <= 0f) return 1f;
+            return ElapsedTimeInStage / duration;
+        }
+
+        // Only an Impact hurts, whatever the pattern says.
+        public bool IsPositionUnderAttack(GridPosition position)
+        {
+            if (CurrentStage != AttackStage.Impact) return false;
+            return Pattern.GetDangerTiles(CurrentImpactIndex, GetStageProgress()).Contains(position);
+        }
+
+        // Hits once, then stays spent until the player moves or the next Impact starts.
+        public bool TryHit(GridPosition playerPosition)
+        {
+            if (_spent || !IsPositionUnderAttack(playerPosition)) return false;
+
+            _spent = true;
+            return true;
+        }
+
+        public void Rearm()
+        {
+            _spent = false;
         }
     }
 }

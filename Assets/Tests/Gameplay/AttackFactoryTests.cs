@@ -35,7 +35,7 @@ namespace Gameplay.Tests
             var arena = new RectangleArena(3, 4);
             var factory = make(arena, new RandomSource(seed));
             var definition = ScriptableObject.CreateInstance<TestDefinition>();
-            definition.attackTiming = new AttackTiming(1, 1, 1, 1);
+            definition.attackTiming = new AttackTiming(1, 0, 1, 1, 1);
 
             var built = new List<string>();
             for (int i = 0; i < 20; i++)

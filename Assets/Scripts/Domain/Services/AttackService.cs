@@ -56,27 +56,20 @@ namespace Domain.Services
             }
         }
 
-        /// <summary>
-        /// Checks if player position is currently being attacked.
-        /// Returns true if damage was dealt (once per attack).
-        /// </summary>
         public bool CheckPlayerHit(GridPosition playerPosition)
         {
             foreach (var attack in _activeAttacks)
             {
-                // Skip if already dealt damage
-                if (attack.HasDealtDamage)
-                    continue;
-
-                // Let each attack determine its own hit logic
-                if (attack.IsPositionUnderAttack(playerPosition))
-                {
-                    attack.MarkDamageDealt();
-                    return true;
-                }
+                if (attack.TryHit(playerPosition)) return true;
             }
 
             return false;
+        }
+
+        // A move ends every spend, so stepping back onto a danger tile hits again.
+        public void Rearm()
+        {
+            foreach (var attack in _activeAttacks) attack.Rearm();
         }
     }
 }

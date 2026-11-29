@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Domain.Models
 {
@@ -33,11 +32,14 @@ namespace Domain.Models
             return _affectedPositions;
         }
 
-        public IEnumerable<GridPosition> GetActiveDangerPositions(AttackState state)
+        public IEnumerable<GridPosition> GetImpactTiles(int impactIndex)
         {
-            return state.Stage == AttackStage.Impact 
-                ? _affectedPositions 
-                : Enumerable.Empty<GridPosition>();
+            return _affectedPositions;
+        }
+
+        public IEnumerable<GridPosition> GetDangerTiles(int impactIndex, float progress)
+        {
+            return _affectedPositions;
         }
     }
 }

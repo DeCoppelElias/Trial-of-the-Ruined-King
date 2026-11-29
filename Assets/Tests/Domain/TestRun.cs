@@ -17,12 +17,12 @@ namespace Domain.Tests
         public readonly RandomSource RunRandom = new RandomSource(1);
         public readonly RecordingLogger Logger = new RecordingLogger();
 
-        public TestRun()
+        public TestRun(int health = 1)
         {
             Arena = new RectangleArena(3, 4);
             Clock = TestClock.Create();
             Attacks = new AttackService();
-            Players = new PlayerService(new Player(1, Start), Arena, Attacks);
+            Players = new PlayerService(new Player(health, Start), Arena, Attacks);
             Coins = new CoinService(Logger, Arena, Players, new RandomSource(0));
             var stats = new PlayerStatsPersistence(Players, Storage);
             State = new GameStateService(new RunSeeder(RunRandom, Logger, 42), Clock, Attacks, Players, Coins, stats);
@@ -49,7 +49,7 @@ namespace Domain.Tests
         public HammerAttack Hammer(int x, int y)
         {
             return new HammerAttack(new GridPosition(x, y), HorizontalDirection.LeftToRight,
-                new AttackTiming(1f, 1f, 1f, 1f), Arena);
+                new AttackTiming(1f, 0f, 1f, 1f, 1f), Arena);
         }
     }
 }

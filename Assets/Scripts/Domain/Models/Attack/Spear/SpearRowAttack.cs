@@ -6,7 +6,7 @@ namespace Domain.Models
         public HorizontalDirection Direction { get; private set; }
 
         public SpearRowAttack(int targetRow, HorizontalDirection direction, AttackTiming timing, IArena arena) 
-            : base(timing, new LinearProgressivePattern(targetRow, direction, arena))
+            : base(timing.ToStages(), new LinearProgressivePattern(targetRow, direction, arena))
         {
             TargetRow = targetRow;
             Direction = direction;
