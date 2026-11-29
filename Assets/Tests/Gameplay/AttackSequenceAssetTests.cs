@@ -12,6 +12,9 @@ namespace Gameplay.Tests
     [TestFixture]
     public class AttackSequenceAssetTests
     {
+        // The lowest default of PlayerAttacker's attack timing multiplier.
+        private const float FastestMultiplier = 0.3f;
+
         // The arena size GameBootstrap uses in the scene.
         private const int ArenaWidth = 3;
         private const int ArenaHeight = 4;
@@ -51,8 +54,12 @@ namespace Gameplay.Tests
             var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(path);
 
             Assert.DoesNotThrow(() => sequence.baseAttackTiming.ToStages());
+            Assert.DoesNotThrow(() => sequence.baseAttackTiming.Multiply(FastestMultiplier).ToStages());
             foreach (var step in sequence.steps.Where(step => step.overrideTiming))
+            {
                 Assert.DoesNotThrow(() => step.timingOverride.ToStages());
+                Assert.DoesNotThrow(() => step.timingOverride.Multiply(FastestMultiplier).ToStages());
+            }
         }
 
         [TestCaseSource(nameof(AllDefinitions))]
@@ -61,6 +68,7 @@ namespace Gameplay.Tests
             var definition = AssetDatabase.LoadAssetAtPath<AttackDefinitionBase>(path);
 
             Assert.DoesNotThrow(() => definition.attackTiming.ToStages());
+            Assert.DoesNotThrow(() => definition.attackTiming.Multiply(FastestMultiplier).ToStages());
         }
 
         // Grid positions are serialized by field name inside the step parameters.

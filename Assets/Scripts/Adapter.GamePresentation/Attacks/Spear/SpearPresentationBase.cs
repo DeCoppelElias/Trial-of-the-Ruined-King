@@ -19,8 +19,6 @@ public abstract class SpearPresentationBase : AttackPresentationBase
     private TrailRenderer _trailRenderer;
     private Renderer _renderer;
 
-    private FlashIndicator _warningIndicator;
-
     private const float ChargeBackDistance = 0.3f;
 
     protected SpearPresentationBase(
@@ -247,7 +245,7 @@ public abstract class SpearPresentationBase : AttackPresentationBase
             _renderer.material.color = color;
         }
 
-        InitializeCommitFlashIndicator();
+        InitializeWarningFlashIndicator();
         InitializeTrailRenderer();
         NotifyAttackSpawned();
     }

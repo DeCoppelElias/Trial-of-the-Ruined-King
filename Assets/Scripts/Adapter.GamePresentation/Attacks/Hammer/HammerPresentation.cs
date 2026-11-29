@@ -20,7 +20,7 @@ public class HammerPresentation : AttackPresentationBase
     private Vector3 _telegraphStartPosition;
     private Vector3 _telegraphEndPosition;
 
-    private float _telegraphDuration;
+    private float _leadInDuration;
 
     private bool telegraphAnimationTriggered = false;
     private bool commitAnimationTriggered = false;
@@ -50,7 +50,7 @@ public class HammerPresentation : AttackPresentationBase
         _visualConfig = visualConfig;
         _audioConfig = audioConfig;
 
-        _telegraphDuration = attack.Stages.TimeUntilFirst(AttackStage.Commit);
+        _leadInDuration = attack.Stages.TimeUntilFirst(AttackStage.Commit);
         _direction = attack.Direction;
 
         CalculateTelegraphPositions(attack);
@@ -118,7 +118,7 @@ public class HammerPresentation : AttackPresentationBase
         InstantiateHammer();
         CacheHammerComponents();
         InitializeHammerAppearance();
-        InitializeCommitFlashIndicator();
+        InitializeWarningFlashIndicator();
         NotifyAttackSpawned();
     }
 
@@ -161,7 +161,7 @@ public class HammerPresentation : AttackPresentationBase
 
         if (!telegraphAnimationTriggered)
         {
-            ChangeAnimatorSpeed(telegraphAnimationName, _telegraphDuration);
+            ChangeAnimatorSpeed(telegraphAnimationName, _leadInDuration);
             _animator.SetTrigger(attackAnimationTrigger);
             telegraphAnimationTriggered = true;
         }
@@ -172,7 +172,7 @@ public class HammerPresentation : AttackPresentationBase
         if (_renderer == null || _renderer.material == null)
             return;
 
-        float fadeInDuration = _telegraphDuration * 0.1f;
+        float fadeInDuration = _leadInDuration * 0.1f;
         float fadeInProgress = Mathf.Clamp01(elapsed / fadeInDuration);
         Color color = _renderer.material.color;
         color.a = Mathf.Lerp(0f, 1f, fadeInProgress);
@@ -181,7 +181,7 @@ public class HammerPresentation : AttackPresentationBase
 
     private void MoveHammerToStrikePosition(float elapsed)
     {
-        float movementEndTime = 0.6f * _telegraphDuration;
+        float movementEndTime = 0.6f * _leadInDuration;
         if (elapsed < movementEndTime)
         {
             float t = elapsed / movementEndTime;
@@ -191,8 +191,8 @@ public class HammerPresentation : AttackPresentationBase
 
     private void GrowHammer(float elapsed)
     {
-        float growStartTime = 0.6f * _telegraphDuration;
-        float growEndTime = 0.8f * _telegraphDuration;
+        float growStartTime = 0.6f * _leadInDuration;
+        float growEndTime = 0.8f * _leadInDuration;
 
         if (elapsed >= growStartTime && elapsed <= growEndTime)
         {

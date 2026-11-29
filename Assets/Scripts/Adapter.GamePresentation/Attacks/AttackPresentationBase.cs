@@ -13,20 +13,20 @@ public abstract class AttackPresentationBase : IAttackPresentation
     protected readonly AudioPlayer _audioPlayer;
     protected readonly Attack _attack;
 
-    protected FlashIndicator _commitIndicator;
-    protected AudioEvent _commitAudioEvent;
+    protected FlashIndicator _warningIndicator;
+    protected AudioEvent _warningAudioEvent;
 
     private readonly List<GridPosition> _warnedTiles = new();
     private bool _tileWarningShown;
 
     public event Action<GameObject> OnAttackSpawned;
 
-    protected AttackPresentationBase(Attack attack, TileVisualizer tileVisualizer, AudioPlayer audioPlayer, AudioEvent commitAudioEvent)
+    protected AttackPresentationBase(Attack attack, TileVisualizer tileVisualizer, AudioPlayer audioPlayer, AudioEvent warningAudioEvent)
     {
         _attack = attack;
         _tileVisualizer = tileVisualizer;
         _audioPlayer = audioPlayer;
-        _commitAudioEvent = commitAudioEvent;
+        _warningAudioEvent = warningAudioEvent;
     }
 
     public void OnStageChanged(AttackStage newStage)
@@ -85,23 +85,23 @@ public abstract class AttackPresentationBase : IAttackPresentation
 
     protected virtual void OnTileWarningShown()
     {
-        if (_commitIndicator != null) _commitIndicator.Flash();
-        if (_audioPlayer != null) _audioPlayer.Play(_commitAudioEvent);
+        if (_warningIndicator != null) _warningIndicator.Flash();
+        if (_audioPlayer != null) _audioPlayer.Play(_warningAudioEvent);
     }
 
     protected virtual void OnTileWarningHidden()
     {
     }
 
-    protected void InitializeCommitFlashIndicator()
+    protected void InitializeWarningFlashIndicator()
     {
         if (_instance == null) return;
         Transform commitTransform = _instance.transform.Find("Commit Indicator");
 
         if (commitTransform != null)
         {
-            _commitIndicator = commitTransform.GetComponent<FlashIndicator>();
-            if (_commitIndicator != null)
+            _warningIndicator = commitTransform.GetComponent<FlashIndicator>();
+            if (_warningIndicator != null)
             {
                 commitTransform.gameObject.SetActive(false);
             }
