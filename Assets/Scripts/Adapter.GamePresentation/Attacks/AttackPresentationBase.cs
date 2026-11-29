@@ -62,8 +62,8 @@ public abstract class AttackPresentationBase : IAttackPresentation
 
         if (_tileVisualizer != null)
         {
-            if (_tileWarningShown) _tileVisualizer.DisableDangerIndicators(_warnedTiles);
             _tileVisualizer.EnableDangerIndicators(tiles);
+            if (_tileWarningShown) _tileVisualizer.DisableDangerIndicators(_warnedTiles);
         }
         _warnedTiles.Clear();
         _warnedTiles.AddRange(tiles);

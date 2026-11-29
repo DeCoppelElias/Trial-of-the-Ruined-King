@@ -135,7 +135,7 @@ public abstract class SpearPresentationBase : AttackPresentationBase
             _instance.transform.position = _spearChargeBackPosition;
         }
 
-        // Fade in spear during the first 10% of Telegraph phase
+        // Fade in spear during the first 10% of the lead-in (Telegraph and Warning)
         if (_renderer != null && _renderer.material != null)
         {
             float fadeInDuration = _leadInDuration * 0.1f;
