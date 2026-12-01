@@ -108,7 +108,7 @@ public class GameBootstrap : MonoBehaviour
         _attackService = new AttackService();
         _playerService = new PlayerService(_player, _arena, _attackService, _logger);
         _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
-        _coinService = new CoinService(_logger, _arena, _playerService, _runRandom);
+        _coinService = new CoinService(_logger, _arena, _playerService, _runRandom, _runSettings.BuildCoinSettings());
         _gameStateService = new GameStateService(_runSeeder, _timeService, _attackService, _playerService, _coinService, _playerPersistence);
         _runFlow = new RunFlow(_gameStateService, _timeService, _attackService, _playerService);
     }

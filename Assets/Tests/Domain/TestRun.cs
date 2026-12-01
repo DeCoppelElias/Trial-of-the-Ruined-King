@@ -23,7 +23,7 @@ namespace Domain.Tests
             Clock = TestClock.Create();
             Attacks = new AttackService();
             Players = new PlayerService(new Player(health, Start), Arena, Attacks);
-            Coins = new CoinService(Logger, Arena, Players, new RandomSource(0));
+            Coins = new CoinService(Logger, Arena, Players, new RandomSource(0), TestSettings.QuietCoins);
             var stats = new PlayerStatsPersistence(Players, Storage);
             State = new GameStateService(new RunSeeder(RunRandom, Logger, 42), Clock, Attacks, Players, Coins, stats);
             Flow = new RunFlow(State, Clock, Attacks, Players);
