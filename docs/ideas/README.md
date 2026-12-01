@@ -56,3 +56,4 @@ Tooling:
 - [Unity MCP](unity-mcp.md): an agent drives the open editor, scenes and screenshots.
 - [Documentation and comment rules](documentation-rules.md): what documents and code comments may say, never what the code does.
 - [Naming rules](naming-rules.md): a method's name says what it does, not when it is called.
+- [Roadmap pane](roadmap-pane.md): a pane beside the chat showing the roadmap, ideas and decisions of any groundwork project.
