@@ -34,11 +34,21 @@ namespace Domain.Services
             }
         }
 
-        public void SpawnAttack(Attack attack)
+        // An attack spawned partway into a step starts already advanced by the time since its
+        // scheduled moment, so it is exactly as old as its schedule says. See docs/adr/domain-spawning.md.
+        public void SpawnAttack(Attack attack, float elapsed = 0f)
         {
             _activeAttacks.Add(attack);
             OnAttackAdded?.Invoke(attack);
             attack.Start();
+            if (elapsed > 0f) attack.OnTick(elapsed);
+
+            if (attack.IsComplete())
+            {
+                _activeAttacks.Remove(attack);
+                OnAttackCompleted?.Invoke(attack);
+                OnAttackRemoved?.Invoke(attack);
+            }
         }
 
         public IEnumerable<Attack> GetActiveAttacks()
