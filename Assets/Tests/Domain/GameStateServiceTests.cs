@@ -297,5 +297,35 @@ namespace Domain.Tests
 
             Assert.AreEqual(1f, _run.Clock.TotalElapsedTime);
         }
+
+        [Test]
+        public void FinishIntro_StartsSpawningAndCoins()
+        {
+            _run.StartPlaying();
+
+            Assert.IsTrue(_run.Spawner.IsRunning);
+            Assert.IsTrue(_run.Coins.IsPlacing);
+        }
+
+        [Test]
+        public void PlayerDied_StopsSpawningAndCoins()
+        {
+            _run.PlayUntilDeath();
+            Assume.That(_run.State.CurrentState, Is.EqualTo(GameState.Death));
+
+            Assert.IsFalse(_run.Spawner.IsRunning);
+            Assert.IsFalse(_run.Coins.IsPlacing);
+        }
+
+        [Test]
+        public void EndRun_FromPlaying_StopsSpawningAndCoins()
+        {
+            _run.StartPlaying();
+
+            _run.State.EndRun();
+
+            Assert.IsFalse(_run.Spawner.IsRunning);
+            Assert.IsFalse(_run.Coins.IsPlacing);
+        }
     }
 }

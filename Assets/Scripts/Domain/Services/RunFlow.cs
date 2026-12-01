@@ -8,21 +8,31 @@ namespace Domain.Services
         private readonly GameStateService _state;
         private readonly TimeService _clock;
         private readonly AttackService _attacks;
+        private readonly AttackSpawner _spawner;
+        private readonly CoinService _coins;
         private readonly PlayerService _players;
 
-        public RunFlow(GameStateService state, TimeService clock, AttackService attacks, PlayerService players)
+        public RunFlow(GameStateService state, TimeService clock, AttackService attacks, AttackSpawner spawner,
+            CoinService coins, PlayerService players)
         {
             _state = state;
             _clock = clock;
             _attacks = attacks;
+            _spawner = spawner;
+            _coins = coins;
             _players = players;
             clock.SetStep(Step);
         }
 
-        // Attacks move first, so a hit is checked against the stages they just reached.
+        // Existing attacks move first. New attacks spawn after, each advanced only by the time
+        // since its scheduled moment. A coin follows, so its rolls come after the attacks'.
+        // Hits come last, so a new attack is checked in the step it spawns.
+        // See docs/adr/domain-spawning.md.
         public void Step(float gameDelta)
         {
             _attacks.Advance(gameDelta);
+            _spawner.Step(gameDelta);
+            _coins.Step(gameDelta);
             if (_state.CurrentState == GameState.Playing) CheckForHits();
         }
 

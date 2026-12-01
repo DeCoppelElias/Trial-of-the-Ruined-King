@@ -1,5 +1,6 @@
 using Domain.Models;
 using Domain.Services;
+using System;
 
 namespace Domain.Tests
 {
@@ -10,6 +11,7 @@ namespace Domain.Tests
         public readonly GameStateService State;
         public readonly TimeService Clock;
         public readonly AttackService Attacks;
+        public readonly AttackSpawner Spawner;
         public readonly PlayerService Players;
         public readonly CoinService Coins;
         public readonly MemoryStorage Storage = new MemoryStorage();
@@ -17,16 +19,20 @@ namespace Domain.Tests
         public readonly RandomSource RunRandom = new RandomSource(1);
         public readonly RecordingLogger Logger = new RecordingLogger();
 
-        public TestRun(int health = 1)
+        // Spawning and coins stay quiet unless a test hands in its own settings. Coins roll
+        // runRandom, as GameBootstrap wires them.
+        public TestRun(int health = 1, int seed = 42, Func<IArena, SpawnSettings> spawn = null, CoinSettings coins = null)
         {
             Arena = new RectangleArena(3, 4);
             Clock = TestClock.Create();
             Attacks = new AttackService();
             Players = new PlayerService(new Player(health, Start), Arena, Attacks);
-            Coins = new CoinService(Logger, Arena, Players, new RandomSource(0), TestSettings.QuietCoins);
+            Coins = new CoinService(Logger, Arena, Players, RunRandom, coins ?? TestSettings.QuietCoins);
+            Spawner = new AttackSpawner((spawn ?? new Func<IArena, SpawnSettings>(TestSettings.QuietSpawn))(Arena), Attacks,
+                AttackFactoryRegistry.Standard(Arena, RunRandom), RunRandom);
             var stats = new PlayerStatsPersistence(Players, Storage);
-            State = new GameStateService(new RunSeeder(RunRandom, Logger, 42), Clock, Attacks, Players, Coins, stats);
-            Flow = new RunFlow(State, Clock, Attacks, Players);
+            State = new GameStateService(new RunSeeder(RunRandom, Logger, seed), Clock, Attacks, Spawner, Players, Coins, stats);
+            Flow = new RunFlow(State, Clock, Attacks, Spawner, Coins, Players);
         }
 
         // Starts a run and finishes its intro, as the intro presenter does in the scene.
