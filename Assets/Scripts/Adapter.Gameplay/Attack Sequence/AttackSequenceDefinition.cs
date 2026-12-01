@@ -1,4 +1,5 @@
 using Domain.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -112,6 +113,35 @@ public class AttackSequenceDefinition : ScriptableObject
 
         errorMessage = null;
         return true;
+    }
+
+    // Builds the domain sequence, which throws when the asset is broken. See docs/adr/domain-spawning.md.
+    public AttackSequence ToAttackSequence(IArena arena)
+    {
+        if (steps == null) throw new ArgumentException($"Sequence '{sequenceName}' has no steps");
+        return new AttackSequence(sequenceName, steps.Select(ToSequenceStep), arena);
+    }
+
+    private SequenceStep ToSequenceStep(AttackSequenceStep step, int index)
+    {
+        if (step == null) throw new ArgumentException($"Sequence '{sequenceName}' step {index} is empty");
+
+        AttackTiming timing = step.overrideTiming ? step.timingOverride : baseAttackTiming;
+        if (timing == null) throw new ArgumentException($"Sequence '{sequenceName}' step {index} has no timing");
+
+        return new SequenceStep(step.delayFromStart, ToSpec(step, index), timing);
+    }
+
+    private AttackSpec ToSpec(AttackSequenceStep step, int index)
+    {
+        return (step.attackType, step.parameters) switch
+        {
+            (AttackType.SpearRow, SpearRowParameters row) => new SpearRowSpec(row.row, row.rowDirection),
+            (AttackType.SpearColumn, SpearColumnParameters column) => new SpearColumnSpec(column.column, column.columnDirection),
+            (AttackType.Hammer, HammerParameters hammer) => new HammerSpec(hammer.hammerPosition, hammer.hammerDirection),
+            _ => throw new ArgumentException(
+                $"Sequence '{sequenceName}' step {index} ({step.attackType}) has parameters of type {step.parameters?.GetType().Name ?? "none"}")
+        };
     }
 
     private void OnValidate()

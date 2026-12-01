@@ -40,6 +40,9 @@ public class GameBootstrap : MonoBehaviour
     [Header("Shakers")]
     [SerializeField] private ArenaShaker _arenaShaker;
 
+    [Header("Run")]
+    [SerializeField] private RunSettings _runSettings;
+
     [Header("Arena")]
     [SerializeField] private int _arenaWidth = 3;
     [SerializeField] private int _arenaHeight = 4;
