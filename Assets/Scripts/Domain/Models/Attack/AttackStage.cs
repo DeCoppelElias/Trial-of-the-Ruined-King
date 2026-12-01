@@ -4,6 +4,7 @@ namespace Domain.Models
     {
         None,
         Telegraph,
+        Warning,
         Commit,
         Impact,
         Recovery,

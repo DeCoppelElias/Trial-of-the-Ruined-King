@@ -64,22 +64,34 @@ Game time running slower than real time, such as during a death.
 ### Attacks
 
 **Attack**:
-One strike, such as a spear or a hammer, that moves through its attack stages and threatens a set of tiles.
+An enemy move, such as a spear or a hammer, that moves through its attack stages and strikes one or more times.
 
 **Attack stage**:
-One step of an attack's life: Telegraph, Commit, Impact or Recovery.
+One step of an attack's life, of one of five kinds: Telegraph, Warning, Commit, Impact or Recovery. Each attack has its own list of attack stages, and a kind can come more than once.
 
 **Telegraph**:
-The first attack stage, where it shows itself coming and cannot hurt yet.
+The first attack stage, where the attack shows itself coming and cannot hurt yet.
+
+**Warning**:
+The attack stage where the tile warning first marks the tiles of the coming Impact. Its length is the player's time to react.
+
+**Commit**:
+The attack stage where the attack winds up for a strike and cannot hurt yet.
+
+**Impact**:
+The attack stage of one strike, the single movement of an attack that can hurt. It is the only attack stage that hurts.
+
+**Recovery**:
+The attack stage where the attack winds down after a strike and cannot hurt.
 
 **Tile warning**:
-Tiles marked red to show where an attack is about to hit.
+Tiles marked red to show where an attack's coming or current Impact hits. It shows during Warning, Commit and Impact.
 
 **Danger tile**:
 A tile that hurts the player right now.
 
 **Pattern**:
-The set of tiles an attack threatens, and how that set moves over its attack stages. The attack stage says when, the pattern says where.
+The set of tiles an attack threatens, and how that set moves over each of its Impacts. The attack stage says when, the pattern says where.
 
 **Wave**:
 Whatever spawns each time the spawn timer fires: either a sequence or a burst of random attacks.

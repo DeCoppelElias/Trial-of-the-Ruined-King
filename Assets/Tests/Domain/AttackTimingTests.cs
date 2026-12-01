@@ -6,23 +6,25 @@ namespace Domain.Tests
     [TestFixture]
     public class AttackTimingTests
     {
-        private readonly AttackTiming _timing = new AttackTiming(1f, 2f, 3f, 4f);
+        private readonly AttackTiming _timing = new AttackTiming(1f, 2f, 3f, 4f, 5f);
 
         [Test]
         public void GetTotalDuration_SumsEveryStage()
         {
-            Assert.AreEqual(10f, _timing.GetTotalDuration());
+            Assert.AreEqual(15f, _timing.GetTotalDuration());
         }
 
-        [TestCase(AttackStage.Telegraph, 1f)]
-        [TestCase(AttackStage.Commit, 2f)]
-        [TestCase(AttackStage.Impact, 3f)]
-        [TestCase(AttackStage.Recovery, 4f)]
-        [TestCase(AttackStage.None, 0f)]
-        [TestCase(AttackStage.Complete, 0f)]
-        public void GetDurationForStage_ReturnsThatStagesDuration(AttackStage stage, float expected)
+        [Test]
+        public void ToStages_ListsOneStrikeInOrder()
         {
-            Assert.AreEqual(expected, _timing.GetDurationForStage(stage));
+            var stages = _timing.ToStages();
+
+            Assert.AreEqual(5, stages.Count);
+            Assert.AreEqual(new TimedStage(AttackStage.Telegraph, 1f), stages[0]);
+            Assert.AreEqual(new TimedStage(AttackStage.Warning, 2f), stages[1]);
+            Assert.AreEqual(new TimedStage(AttackStage.Commit, 3f), stages[2]);
+            Assert.AreEqual(new TimedStage(AttackStage.Impact, 4f), stages[3]);
+            Assert.AreEqual(new TimedStage(AttackStage.Recovery, 5f), stages[4]);
         }
 
         [Test]
@@ -31,10 +33,11 @@ namespace Domain.Tests
             var scaled = _timing.Multiply(0.5f);
 
             Assert.AreEqual(0.5f, scaled.TelegraphDuration);
-            Assert.AreEqual(1f, scaled.CommitDuration);
-            Assert.AreEqual(1.5f, scaled.ImpactDuration);
-            Assert.AreEqual(2f, scaled.RecoveryDuration);
-            Assert.AreEqual(10f, _timing.GetTotalDuration());
+            Assert.AreEqual(1f, scaled.WarningDuration);
+            Assert.AreEqual(1.5f, scaled.CommitDuration);
+            Assert.AreEqual(2f, scaled.ImpactDuration);
+            Assert.AreEqual(2.5f, scaled.RecoveryDuration);
+            Assert.AreEqual(15f, _timing.GetTotalDuration());
         }
     }
 }

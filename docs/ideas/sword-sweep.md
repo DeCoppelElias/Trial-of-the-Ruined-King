@@ -5,7 +5,7 @@ Status: idea.
 ## What it does
 
 A new attack. A sword appears beside one edge of the arena and sweeps across
-three tiles of that edge very fast. In the telegraph the tile warnings light one by
+three tiles of that edge very fast. In the Warning the tile warnings light one by
 one in sweep order, so the player reads the direction. In the commit the blade
 winds back and glints. In the impact it crosses the three tiles in about 130 ms,
 and each tile is a danger tile only while the blade is over it. In the recovery

@@ -1,10 +1,9 @@
 using System.Collections.Generic;
-using System.Linq;
 using System;
 
 namespace Domain.Models
 {
-    public class LinearProgressivePattern : IProgressivePattern
+    public class LinearProgressivePattern : IAttackPattern
     {
         private readonly int _rowOrColumn;
         private readonly bool _isRow;
@@ -54,23 +53,13 @@ namespace Domain.Models
             return _affectedPositions;
         }
 
-        public float GetProgress(AttackState state)
+        public IEnumerable<GridPosition> GetImpactTiles(int impactIndex)
         {
-            if (state.Stage == AttackStage.Commit)
-                return state.ProgressInStage;
-
-            if (state.Stage == AttackStage.Impact)
-                return 1.0f;
-
-            return 0f;
+            return _affectedPositions;
         }
 
-        public IEnumerable<GridPosition> GetActiveDangerPositions(AttackState state)
+        public IEnumerable<GridPosition> GetDangerTiles(int impactIndex, float progress)
         {
-            if (state.Stage != AttackStage.Commit && state.Stage != AttackStage.Impact)
-                return Enumerable.Empty<GridPosition>();
-
-            float progress = GetProgress(state);
             int tileCount = _isRow ? _arena.Width : _arena.Height;
             int currentTileIndex = (int)Math.Floor(progress * tileCount);
             currentTileIndex = Math.Clamp(currentTileIndex, 0, tileCount - 1);

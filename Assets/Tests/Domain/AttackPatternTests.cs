@@ -16,60 +16,37 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void InstantPattern_ReturnsAllPositions_DuringImpactStage()
-        {
-            var pattern = new InstantAreaPattern(new GridPosition(2, 2), _arena);
-            var state = new AttackState(AttackStage.Impact, 0.5f);
-
-            var dangerous = pattern.GetActiveDangerPositions(state).ToList();
-
-            Assert.AreEqual(1, dangerous.Count);
-            Assert.AreEqual(new GridPosition(2, 2), dangerous[0]);
-        }
-
-        [Test]
-        public void InstantPattern_ReturnsEmpty_DuringNonImpactStages()
+        public void InstantPattern_HurtsAllItsTiles_ThroughoutTheImpact()
         {
             var pattern = new InstantAreaPattern(new GridPosition(2, 2), _arena);
 
-            Assert.IsEmpty(pattern.GetActiveDangerPositions(new AttackState(AttackStage.Telegraph, 0.5f)));
-            Assert.IsEmpty(pattern.GetActiveDangerPositions(new AttackState(AttackStage.Commit, 0.5f)));
-            Assert.IsEmpty(pattern.GetActiveDangerPositions(new AttackState(AttackStage.Recovery, 0.5f)));
+            CollectionAssert.AreEqual(new[] { new GridPosition(2, 2) }, pattern.GetDangerTiles(0, 0f).ToList());
+            CollectionAssert.AreEqual(new[] { new GridPosition(2, 2) }, pattern.GetDangerTiles(0, 1f).ToList());
         }
 
         [Test]
-        public void InstantPattern_GetAffectedArea_ReturnsAllPositions()
+        public void InstantPattern_ImpactTilesAndArea_AreItsTiles()
         {
             var pattern = new InstantAreaPattern(new GridPosition(2, 2), _arena);
 
-            var affected = pattern.GetAffectedArea().ToList();
-
-            Assert.AreEqual(1, affected.Count);
-            Assert.AreEqual(new GridPosition(2, 2), affected[0]);
+            CollectionAssert.AreEqual(new[] { new GridPosition(2, 2) }, pattern.GetImpactTiles(0).ToList());
+            CollectionAssert.AreEqual(new[] { new GridPosition(2, 2) }, pattern.GetAffectedArea().ToList());
         }
 
         [Test]
-        public void ProgressivePattern_ReturnsFirstPosition_AtCommitStart()
+        public void ProgressivePattern_StartsOnTheFirstTile()
         {
             var pattern = new LinearProgressivePattern(0, HorizontalDirection.LeftToRight, _arena);
-            var state = new AttackState(AttackStage.Commit, 0f);
 
-            var dangerous = pattern.GetActiveDangerPositions(state).ToList();
-
-            Assert.AreEqual(1, dangerous.Count);
-            Assert.AreEqual(new GridPosition(0, 0), dangerous[0]);
+            CollectionAssert.AreEqual(new[] { new GridPosition(0, 0) }, pattern.GetDangerTiles(0, 0f).ToList());
         }
 
         [Test]
-        public void ProgressivePattern_ReturnsLastPosition_AtCommitEnd()
+        public void ProgressivePattern_EndsOnTheLastTile()
         {
             var pattern = new LinearProgressivePattern(0, HorizontalDirection.LeftToRight, _arena);
-            var state = new AttackState(AttackStage.Commit, 1f);
 
-            var dangerous = pattern.GetActiveDangerPositions(state).ToList();
-
-            Assert.AreEqual(1, dangerous.Count);
-            Assert.AreEqual(new GridPosition(4, 0), dangerous[0]);
+            CollectionAssert.AreEqual(new[] { new GridPosition(4, 0) }, pattern.GetDangerTiles(0, 1f).ToList());
         }
 
         [Test]
@@ -77,40 +54,10 @@ namespace Domain.Tests
         {
             var pattern = new LinearProgressivePattern(0, HorizontalDirection.LeftToRight, _arena);
 
-            var pos1 = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Commit, 0.25f)).First();
-            var pos2 = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Commit, 0.5f)).First();
-            var pos3 = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Commit, 0.75f)).First();
-            var pos4 = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Commit, 1f)).First();
-
-            Assert.AreEqual(new GridPosition(1, 0), pos1);
-            Assert.AreEqual(new GridPosition(2, 0), pos2);
-            Assert.AreEqual(new GridPosition(3, 0), pos3);
-            Assert.AreEqual(new GridPosition(4, 0), pos4);
-        }
-
-        [Test]
-        public void ProgressivePattern_ReturnsEmpty_DuringRecovery()
-        {
-            var pattern = new LinearProgressivePattern(0, HorizontalDirection.LeftToRight, _arena);
-            var state = new AttackState(AttackStage.Recovery, 0.5f);
-
-            var dangerous = pattern.GetActiveDangerPositions(state).ToList();
-
-            Assert.IsEmpty(dangerous);
-        }
-
-        [Test]
-        public void ProgressivePattern_HoldsAtFinalPosition_DuringImpact()
-        {
-            var pattern = new LinearProgressivePattern(0, HorizontalDirection.LeftToRight, _arena);
-
-            var posAtStart = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Impact, 0f)).First();
-            var posAtMid = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Impact, 0.5f)).First();
-            var posAtEnd = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Impact, 1f)).First();
-
-            Assert.AreEqual(new GridPosition(4, 0), posAtStart);
-            Assert.AreEqual(new GridPosition(4, 0), posAtMid);
-            Assert.AreEqual(new GridPosition(4, 0), posAtEnd);
+            Assert.AreEqual(new GridPosition(1, 0), pattern.GetDangerTiles(0, 0.25f).First());
+            Assert.AreEqual(new GridPosition(2, 0), pattern.GetDangerTiles(0, 0.5f).First());
+            Assert.AreEqual(new GridPosition(3, 0), pattern.GetDangerTiles(0, 0.75f).First());
+            Assert.AreEqual(new GridPosition(4, 0), pattern.GetDangerTiles(0, 1f).First());
         }
 
         [Test]
@@ -118,11 +65,8 @@ namespace Domain.Tests
         {
             var pattern = new LinearProgressivePattern(0, HorizontalDirection.RightToLeft, _arena);
 
-            var firstPos = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Commit, 0f)).First();
-            var lastPos = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Commit, 1f)).First();
-
-            Assert.AreEqual(new GridPosition(4, 0), firstPos);
-            Assert.AreEqual(new GridPosition(0, 0), lastPos);
+            Assert.AreEqual(new GridPosition(4, 0), pattern.GetDangerTiles(0, 0f).First());
+            Assert.AreEqual(new GridPosition(0, 0), pattern.GetDangerTiles(0, 1f).First());
         }
 
         [Test]
@@ -130,11 +74,8 @@ namespace Domain.Tests
         {
             var pattern = new LinearProgressivePattern(0, VerticalDirection.BottomToTop, _arena);
 
-            var firstPos = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Commit, 0f)).First();
-            var lastPos = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Commit, 1f)).First();
-
-            Assert.AreEqual(new GridPosition(0, 0), firstPos);
-            Assert.AreEqual(new GridPosition(0, 4), lastPos);
+            Assert.AreEqual(new GridPosition(0, 0), pattern.GetDangerTiles(0, 0f).First());
+            Assert.AreEqual(new GridPosition(0, 4), pattern.GetDangerTiles(0, 1f).First());
         }
 
         [Test]
@@ -142,25 +83,18 @@ namespace Domain.Tests
         {
             var pattern = new LinearProgressivePattern(0, VerticalDirection.TopToBottom, _arena);
 
-            var firstPos = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Commit, 0f)).First();
-            var lastPos = pattern.GetActiveDangerPositions(new AttackState(AttackStage.Commit, 1f)).First();
-
-            Assert.AreEqual(new GridPosition(0, 4), firstPos);
-            Assert.AreEqual(new GridPosition(0, 0), lastPos);
+            Assert.AreEqual(new GridPosition(0, 4), pattern.GetDangerTiles(0, 0f).First());
+            Assert.AreEqual(new GridPosition(0, 0), pattern.GetDangerTiles(0, 1f).First());
         }
 
         [Test]
-        public void ProgressivePattern_GetAffectedArea_ReturnsEntireRow()
+        public void ProgressivePattern_ImpactTilesAndArea_AreTheWholeRow()
         {
             var pattern = new LinearProgressivePattern(0, HorizontalDirection.LeftToRight, _arena);
+            var row = Enumerable.Range(0, 5).Select(x => new GridPosition(x, 0)).ToList();
 
-            var affected = pattern.GetAffectedArea().ToList();
-
-            Assert.AreEqual(5, affected.Count);
-            for (int x = 0; x < 5; x++)
-            {
-                Assert.IsTrue(affected.Contains(new GridPosition(x, 0)));
-            }
+            CollectionAssert.AreEquivalent(row, pattern.GetImpactTiles(0).ToList());
+            CollectionAssert.AreEquivalent(row, pattern.GetAffectedArea().ToList());
         }
     }
 }

@@ -15,11 +15,9 @@ public abstract class SpearPresentationBase : AttackPresentationBase
     private Vector3 _spearEndPosition;
     private Vector3 _spearChargeBackPosition;
 
-    private float _telegraphDuration;
+    private float _leadInDuration;
     private TrailRenderer _trailRenderer;
     private Renderer _renderer;
-
-    private FlashIndicator _warningIndicator;
 
     private const float ChargeBackDistance = 0.3f;
 
@@ -38,7 +36,7 @@ public abstract class SpearPresentationBase : AttackPresentationBase
         _audioConfig = audioConfig;
 
         _telegraphIndicators = new List<GameObject>();
-        _telegraphDuration = attack.Timing.GetDurationForStage(AttackStage.Telegraph);
+        _leadInDuration = attack.Stages.TimeUntilFirst(AttackStage.Commit);
     }
 
     protected abstract void SortPositions(List<GridPosition> positions);
@@ -74,7 +72,7 @@ public abstract class SpearPresentationBase : AttackPresentationBase
         _spearEndPosition.y = _visualConfig.SpearChargeY;
     }
 
-    public override void OnStageChanged(AttackStage newStage)
+    protected override void OnStageEntered(AttackStage newStage)
     {
         switch (newStage)
         {
@@ -82,16 +80,9 @@ public abstract class SpearPresentationBase : AttackPresentationBase
                 SpawnSpear();
                 break;
 
-            case AttackStage.Commit:
+            case AttackStage.Impact:
                 ClearTelegraphIndicators();
                 _audioPlayer.Play(_audioConfig.SpearWhooshAudioEvent);
-                break;
-
-            case AttackStage.Impact:
-                break;
-
-            case AttackStage.Recovery:
-                DisableCommitWarning();
                 break;
         }
     }
@@ -100,21 +91,21 @@ public abstract class SpearPresentationBase : AttackPresentationBase
     {
         if (_instance == null) return;
 
-        if (attack.CurrentStage == AttackStage.Telegraph)
+        if (attack.CurrentStage == AttackStage.Telegraph || attack.CurrentStage == AttackStage.Warning)
         {
             HandleTelegraph(attack);
         }
-        else if (attack.CurrentStage == AttackStage.Commit)
+        else if (attack.CurrentStage == AttackStage.Impact)
         {
-            HandleCommit(attack);
+            HandleImpact(attack);
         }
     }
 
     private void HandleTelegraph(Attack attack)
     {
-        float elapsed = attack.ElapsedTimeInStage;
+        float elapsed = attack.ElapsedTime;
 
-        float riseEndTime = _telegraphDuration * 0.4f;
+        float riseEndTime = _leadInDuration * 0.4f;
         if (elapsed <= riseEndTime)
         {
             float riseProgress = elapsed / riseEndTime;
@@ -124,10 +115,10 @@ public abstract class SpearPresentationBase : AttackPresentationBase
             position.y = currentY;
             _instance.transform.position = position;
         }
-        else if (elapsed <= _telegraphDuration * 0.6f)
+        else if (elapsed <= _leadInDuration * 0.6f)
         {
-            float chargeStartTime = _telegraphDuration * 0.4f;
-            float chargeEndTime = _telegraphDuration * 0.6f;
+            float chargeStartTime = _leadInDuration * 0.4f;
+            float chargeEndTime = _leadInDuration * 0.6f;
             float chargeProgress = (elapsed - chargeStartTime) / (chargeEndTime - chargeStartTime);
 
             Vector3 currentPosition = Vector3.Lerp(
@@ -142,13 +133,10 @@ public abstract class SpearPresentationBase : AttackPresentationBase
             _instance.transform.position = _spearChargeBackPosition;
         }
 
-        float commitStartTime = _telegraphDuration * 0.75f;
-        if (elapsed >= commitStartTime && !_commitWarningTriggered) EnableCommitWarning();
-
-        // Fade in spear during the first 10% of Telegraph phase
+        // Fade in spear during the first 10% of the lead-in (Telegraph and Warning)
         if (_renderer != null && _renderer.material != null)
         {
-            float fadeInDuration = _telegraphDuration * 0.1f;
+            float fadeInDuration = _leadInDuration * 0.1f;
             float fadeInProgress = Mathf.Clamp01(elapsed / fadeInDuration);
             Color color = _renderer.material.color;
             color.a = Mathf.Lerp(0f, 1f, fadeInProgress);
@@ -156,38 +144,26 @@ public abstract class SpearPresentationBase : AttackPresentationBase
         }
     }
 
-    protected override void EnableCommitWarning()
+    protected override void OnTileWarningShown()
     {
-        base.EnableCommitWarning();
+        base.OnTileWarningShown();
         if (_trailRenderer != null)
         {
             _trailRenderer.enabled = true;
         }
     }
 
-    protected override void DisableCommitWarning()
+    protected override void OnTileWarningHidden()
     {
-        base.DisableCommitWarning();
         if (_trailRenderer != null)
         {
             _trailRenderer.enabled = false;
         }
     }
 
-    private void HandleCommit(Attack attack)
+    private void HandleImpact(Attack attack)
     {
-        float movementProgress;
-        
-        if (attack.Pattern is IProgressivePattern progressive)
-        {
-            var state = attack.GetCurrentState();
-            movementProgress = progressive.GetProgress(state);
-        }
-        else
-        {
-            float commitDuration = attack.Timing.GetDurationForStage(AttackStage.Commit);
-            movementProgress = commitDuration > 0 ? attack.ElapsedTimeInStage / commitDuration : 1f;
-        }
+        float movementProgress = attack.GetStageProgress();
 
         _instance.transform.position = Vector3.Lerp(
             _spearChargeBackPosition,
@@ -232,7 +208,7 @@ public abstract class SpearPresentationBase : AttackPresentationBase
         }
     }
 
-    public override void Destroy()
+    protected override void DestroyVisuals()
     {
         ClearTelegraphIndicators();
 
@@ -269,7 +245,7 @@ public abstract class SpearPresentationBase : AttackPresentationBase
             _renderer.material.color = color;
         }
 
-        InitializeCommitFlashIndicator();
+        InitializeWarningFlashIndicator();
         InitializeTrailRenderer();
         NotifyAttackSpawned();
     }

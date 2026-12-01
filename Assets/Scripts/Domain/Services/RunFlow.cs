@@ -32,7 +32,10 @@ namespace Domain.Services
         {
             if (_state.CurrentState != GameState.Playing || _clock.IsPaused) return;
 
-            if (_players.MovePlayer(direction)) CheckForHits();
+            if (!_players.MovePlayer(direction)) return;
+
+            _attacks.Rearm();
+            CheckForHits();
         }
 
         private void CheckForHits()

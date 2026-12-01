@@ -9,7 +9,7 @@ namespace Domain.Models
         public VerticalDirection Direction { get; private set; }
 
         public SpearColumnAttack(int targetColumn, VerticalDirection direction, AttackTiming timing, IArena arena)
-            : base(timing, new LinearProgressivePattern(targetColumn, direction, arena))
+            : base(timing.ToStages(), new LinearProgressivePattern(targetColumn, direction, arena))
         {
             TargetColumn = targetColumn;
             Direction = direction;

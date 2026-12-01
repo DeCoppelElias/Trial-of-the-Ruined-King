@@ -33,6 +33,7 @@ The game:
 - [Quick restart](quick-restart.md): go again after a death in fewer steps.
 - [Revive](revive.md): a wounded recovery challenge instead of the game over screen.
 - [Scoring](scoring.md): what a run's score counts.
+- [Invulnerability](invulnerability.md): a short window after a hit in which the player cannot be hurt.
 
 Attack system:
 
@@ -46,7 +47,6 @@ Attack system:
 Architecture topics, each grilled on its own to settle a decision and bring the
 code in line. The [roadmap](../roadmap/README.md) holds the order.
 
-- [Attack lifecycle](attack-lifecycle.md): attack stages and patterns of an attack.
 - [Application layer](application-layer.md): use cases split from the domain model, once services orchestrate.
 - [Player port setters](player-port-setters.md): adapters read the player's stats but cannot set them.
 - [Small fixes](small-fixes.md): fixes too small for an entry, done together.
@@ -56,3 +56,4 @@ Tooling:
 - [Unity MCP](unity-mcp.md): an agent drives the open editor, scenes and screenshots.
 - [Documentation and comment rules](documentation-rules.md): what documents and code comments may say, never what the code does.
 - [Naming rules](naming-rules.md): a method's name says what it does, not when it is called.
+- [Roadmap pane](roadmap-pane.md): a pane beside the chat showing the roadmap, ideas and decisions of any groundwork project.

@@ -23,7 +23,7 @@ namespace Domain.Tests
         private HammerAttack Hammer(int x = 1, int y = 1)
         {
             return new HammerAttack(new GridPosition(x, y), HorizontalDirection.LeftToRight,
-                new AttackTiming(1f, 1f, 1f, 1f), _arena);
+                new AttackTiming(1f, 0f, 1f, 1f, 1f), _arena);
         }
 
         [Test]
@@ -92,16 +92,27 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void CheckPlayerHit_HitsOncePerAttack()
+        public void CheckPlayerHit_HitsOnce_WhileThePlayerStays()
         {
-            var hammer = Hammer();
-            _attacks.SpawnAttack(hammer);
+            _attacks.SpawnAttack(Hammer());
             _attacks.Advance(1f);
             _attacks.Advance(1f);
 
             Assert.IsTrue(_attacks.CheckPlayerHit(new GridPosition(1, 1)));
-            Assert.IsTrue(hammer.HasDealtDamage);
             Assert.IsFalse(_attacks.CheckPlayerHit(new GridPosition(1, 1)));
+        }
+
+        [Test]
+        public void Rearm_LetsEveryAttackHitAgain()
+        {
+            _attacks.SpawnAttack(Hammer());
+            _attacks.Advance(1f);
+            _attacks.Advance(1f);
+            _attacks.CheckPlayerHit(new GridPosition(1, 1));
+
+            _attacks.Rearm();
+
+            Assert.IsTrue(_attacks.CheckPlayerHit(new GridPosition(1, 1)));
         }
 
         [Test]

@@ -26,6 +26,7 @@ Architecture:
 - [Randomness](randomness.md): one `RandomSource` class, a seeded instance for gameplay reseeded each run, a separate one for cosmetics, no `UnityEngine.Random`.
 - [Events](events.md): side effects fan out as plain C# events one level deep, ordered steps are calls in the flow that owns them, presenters react only to the domain, a subscription ends with whichever side goes first.
 - [Game state](game-state.md): one flat list of states, changed only through intents on `GameStateService`, steps and moves in `RunFlow`, the clock starting after the intro.
+- [Attack lifecycle](attack-lifecycle.md): a stage list per attack from five kinds, only Impact hurts, a spend per tile per Impact, leftover time carried over.
 - [Composition root](composition-root.md): hand wiring in one ordered `Awake`, a loud check for any component never initialized, settings on the component that uses them, listeners subscribing themselves.
 - [Testing](testing.md): EditMode tests for every domain rule, one PlayMode smoke test, test assemblies that mirror the code.
 
