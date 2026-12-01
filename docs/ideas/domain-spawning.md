@@ -15,17 +15,17 @@ on through hit stop and the slow motion of a death, and sequence steps drift
 from the attacks they should line up with. Moving it gives one clock for
 everything and makes the spawner testable without PlayMode. `PlayerAttacker`
 holds the difficulty curve, wave cadence, sequence playback, placement rules
-and tile tracking. It would split into those parts and be left as a thin
-adapter passing inspector settings in.
+and tile tracking. It splits into those parts in the domain and is deleted,
+its settings moving to the root's `RunSettings` asset.
 
 Under the [events](../adr/events.md) decision, spawning is a step, since its
 rolls must come in a fixed order. It moves into `RunFlow.Step`, which the
 [events](../roadmap/events.md) entry adds.
 
 Starting and stopping spawning are steps as well. Today `PlayerAttacker`
-starts on the change to `Playing` and stops on the change to `MainMenu`,
-because the domain cannot call an adapter. Once spawning is in the domain,
-`GameStateService` starts it in `FinishIntro` and stops it in `EndRun`, as the
+reacts to state changes, because the domain cannot call an adapter. Once
+spawning is in the domain, `GameStateService` starts it in `FinishIntro` and
+stops it in `PlayerDied` and `EndRun`, as the
 [game state](../adr/game-state.md) decision has every transition call its
 steps.
 
@@ -35,10 +35,10 @@ the rest of spawning.
 
 ## What it would touch
 
-`PlayerAttacker`, the domain services, the sequence definitions, and the tests.
+`PlayerAttacker`, `CoinCreator`, the attack factories, the domain services,
+the sequence definitions, `GameBootstrap`, and the tests.
 
 ## Open questions
 
-- Does a new wave cancel the one still playing? This ties into the
-  [difficulty curve](difficulty-curve.md).
-- Which clock does spawning run on? Settled by the [game clock](../adr/game-clock.md), grilled first.
+None. The grill settled them in the
+[spawning in the domain](../adr/domain-spawning.md) decision.
