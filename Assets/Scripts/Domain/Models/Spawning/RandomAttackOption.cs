@@ -11,7 +11,14 @@ namespace Domain.Models
         public RandomAttackOption(Type attackType, AttackTiming timing)
         {
             AttackType = attackType ?? throw new ArgumentNullException(nameof(attackType));
-            Timing = timing ?? throw new ArgumentNullException(nameof(timing));
+            // A copy, so the asset it came from cannot change it after it was checked.
+            Timing = Copy(timing ?? throw new ArgumentNullException(nameof(timing)));
+        }
+
+        internal static AttackTiming Copy(AttackTiming timing)
+        {
+            return new AttackTiming(timing.TelegraphDuration, timing.WarningDuration, timing.CommitDuration,
+                timing.ImpactDuration, timing.RecoveryDuration);
         }
     }
 }

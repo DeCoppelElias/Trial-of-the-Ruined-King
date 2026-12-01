@@ -14,9 +14,11 @@ namespace Domain.Models
 
         public DifficultyCurve(float rampDuration, float startGap, float endGap, float startMultiplier, float endMultiplier)
         {
-            // A gap of 0 would start waves forever within one step.
-            if (!(startGap > 0f) || !(endGap > 0f))
-                throw new ArgumentException("The time between waves must be above 0");
+            // A gap shorter than a step could round away against the run's elapsed time and
+            // start waves forever within one step.
+            float step = 1f / ClockSettings.Default.StepsPerSecond;
+            if (!(startGap >= step) || !(endGap >= step))
+                throw new ArgumentException($"The time between waves must be at least one step ({step} s)");
             if (!(startMultiplier > 0f) || !(endMultiplier > 0f))
                 throw new ArgumentException("The attack timing multiplier must be above 0");
             if (float.IsNaN(rampDuration) || rampDuration < 0f)

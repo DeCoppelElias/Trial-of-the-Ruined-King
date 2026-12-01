@@ -14,7 +14,8 @@ namespace Domain.Models
         {
             Delay = delay;
             Spec = spec ?? throw new ArgumentNullException(nameof(spec));
-            Timing = timing ?? throw new ArgumentNullException(nameof(timing));
+            // A copy, so the asset it came from cannot change it after it was checked.
+            Timing = RandomAttackOption.Copy(timing ?? throw new ArgumentNullException(nameof(timing)));
         }
     }
 
@@ -30,13 +31,13 @@ namespace Domain.Models
             Name = name;
             if (steps == null) throw new ArgumentException($"Sequence '{name}' has no steps");
 
-            // OrderBy is stable, so steps with the same delay keep their authored order.
-            var ordered = steps.OrderBy(step => step?.Delay ?? 0f).ToList();
-            if (ordered.Count == 0) throw new ArgumentException($"Sequence '{name}' has no steps");
+            var authored = steps.ToList();
+            if (authored.Count == 0) throw new ArgumentException($"Sequence '{name}' has no steps");
 
-            for (int i = 0; i < ordered.Count; i++)
+            // Checked in authored order, so an error names the step as the author numbered it.
+            for (int i = 0; i < authored.Count; i++)
             {
-                SequenceStep step = ordered[i];
+                SequenceStep step = authored[i];
                 if (step == null)
                     throw new ArgumentException($"Sequence '{name}' step {i} is empty");
                 if (float.IsNaN(step.Delay) || step.Delay < 0f)
@@ -45,7 +46,8 @@ namespace Domain.Models
                     throw new ArgumentException($"Sequence '{name}' step {i} ({step.Spec}) is outside the arena");
             }
 
-            Steps = ordered;
+            // OrderBy is stable, so steps with the same delay keep their authored order.
+            Steps = authored.OrderBy(step => step.Delay).ToList();
         }
     }
 }

@@ -43,7 +43,33 @@ namespace Gameplay.Tests
             var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(path);
             var arena = new RectangleArena(settings.arenaWidth, settings.arenaHeight);
 
-            Assert.DoesNotThrow(() => sequence.ToAttackSequence(arena));
+            AttackSequence built = null;
+            Assert.DoesNotThrow(() => built = sequence.ToAttackSequence(arena));
+            foreach (SequenceStep step in built.Steps)
+                AssertTimingHoldsAcrossTheRun(settings, step.Timing);
+        }
+
+        private static IEnumerable<TestCaseData> AllDefinitions()
+        {
+            return AssetDatabase.FindAssets("t:" + nameof(AttackDefinitionBase))
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Select(path => new TestCaseData(path).SetName(System.IO.Path.GetFileNameWithoutExtension(path)));
+        }
+
+        // Also covers definitions the Run Settings asset does not list yet.
+        [TestCaseSource(nameof(AllDefinitions))]
+        public void Definition_TimingHoldsAcrossTheRun(string path)
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<AttackDefinitionBase>(path);
+
+            AssertTimingHoldsAcrossTheRun(LoadRunSettings(), definition.attackTiming);
+        }
+
+        // At both ends of the run's difficulty, as building the run checks for listed assets.
+        private static void AssertTimingHoldsAcrossTheRun(RunSettings settings, AttackTiming timing)
+        {
+            Assert.DoesNotThrow(() => timing.Multiply(settings.attackTimingMultiplier).ToStages());
+            Assert.DoesNotThrow(() => timing.Multiply(settings.minAttackTimingMultiplier).ToStages());
         }
 
         [Test]

@@ -12,7 +12,7 @@ namespace Domain.Models
         public CoinSettings(float cooldown, float minDistanceFromPlayer, int goldValue)
         {
             if (!(cooldown > 0f)) throw new ArgumentException("The coin cooldown must be above 0");
-            if (minDistanceFromPlayer < 0f) throw new ArgumentException("The coin distance cannot be negative");
+            if (!(minDistanceFromPlayer >= 0f)) throw new ArgumentException("The coin distance cannot be negative");
             if (goldValue < 0) throw new ArgumentException("A coin cannot be worth less than 0 gold");
 
             Cooldown = cooldown;

@@ -109,5 +109,42 @@ namespace Domain.Tests
             Assert.IsTrue(new PlacementRule(new Attack[] { column }, 0.6f).Fits(row));
             Assert.IsFalse(new PlacementRule(new Attack[] { column }, 0.7f).Fits(row));
         }
+
+        [Test]
+        public void Difficulty_WithAGapShorterThanAStep_Throws()
+        {
+            Assert.Throws<ArgumentException>(() => new DifficultyCurve(10f, 3f, 0.001f, 1f, 1f));
+        }
+
+        [Test]
+        public void SpawnSettings_WithANaNSetting_Throws()
+        {
+            Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, minOffset: float.NaN));
+            Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, minFreeShare: float.NaN));
+            Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, randomAttackWeight: float.NaN));
+            Assert.Throws<ArgumentException>(() => new CoinSettings(1f, float.NaN, 1));
+        }
+
+        [Test]
+        public void Timings_AreCopied_SoTheAssetCannotChangeThemLater()
+        {
+            var timing = TestSettings.Timing;
+            var option = new RandomAttackOption(typeof(HammerAttack), timing);
+            var step = new SequenceStep(0f, TestSettings.Hammer(0, 0), timing);
+
+            timing.ImpactDuration = 0f;
+
+            Assert.AreEqual(0.25f, option.Timing.ImpactDuration);
+            Assert.AreEqual(0.25f, step.Timing.ImpactDuration);
+        }
+
+        [Test]
+        public void Sequence_Error_NamesTheStepAsAuthored()
+        {
+            var error = Assert.Throws<ArgumentException>(() =>
+                TestSettings.Sequence(_arena, (2f, TestSettings.Hammer(5, 0)), (1f, TestSettings.Hammer(0, 0))));
+
+            StringAssert.Contains("step 0", error.Message);
+        }
     }
 }

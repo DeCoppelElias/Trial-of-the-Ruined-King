@@ -15,7 +15,7 @@ public class RunSettings : ScriptableObject
     [Header("Player")]
     [Tooltip("Must be a floor tile of the arena, or the game refuses to start.")]
     public GridPosition playerStart = new GridPosition(1, 1);
-    public int playerHealth = 1;
+    [Min(1)] public int playerHealth = 1;
 
     [Header("Randomness")]
     [Tooltip("Replay a run: copy its seed from the console, tick this and paste the seed below.")]

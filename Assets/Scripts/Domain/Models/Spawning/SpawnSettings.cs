@@ -29,11 +29,11 @@ namespace Domain.Models
                 throw new ArgumentException("The initial delay cannot be negative");
             if (minBurst < 1 || maxBurst < minBurst)
                 throw new ArgumentException($"A burst needs 1 or more attacks and a maximum of at least {minBurst}");
-            if (minOffset < 0f || maxOffset < minOffset)
+            if (!(minOffset >= 0f) || !(maxOffset >= minOffset))
                 throw new ArgumentException("Burst offsets cannot be negative, and the maximum is at least the minimum");
-            if (minFreeShare < 0f || minFreeShare > 1f)
+            if (!(minFreeShare >= 0f && minFreeShare <= 1f))
                 throw new ArgumentException("The free share is between 0 and 1");
-            if (randomAttackWeight < 0f || randomAttackWeight > 1f)
+            if (!(randomAttackWeight >= 0f && randomAttackWeight <= 1f))
                 throw new ArgumentException("The random attack weight is between 0 and 1");
 
             RandomAttacks = randomAttacks?.ToList() ?? new List<RandomAttackOption>();
