@@ -19,18 +19,18 @@ doing before adding a fourth attack.
 Adding an attack today touches these places:
 
 1. A domain `Attack` subclass, plus a pattern if the existing ones do not fit.
-2. An `IAttackFactory` implementation.
-3. A registration line in `PlayerAttacker.InitializeAttackFactories`.
-4. The `AttackType` enum and both mapping switches in `AttackFactoryRegistry`.
-5. A parameters class for sequence steps.
-6. A case in the `AttackSequenceDefinition.Validate` switch.
-7. An `AttackDefinitionBase` ScriptableObject subclass.
-8. A presentation class, its factory, and visual and audio config assets.
-9. A case in the `AttackPresentationFactoryBuilder` switch.
-10. The definition asset added to the lists on both `PlayerAttacker` and
-    `AttackPresenter` in the scene.
+2. An `IAttackFactory` implementation and its line in
+   `AttackFactoryRegistry.Standard`.
+3. An `AttackSpec` subclass and a case in the registry's `AttackTypeOf` switch.
+4. A parameters class for sequence steps, a value in the `AttackType` enum, and
+   a case in the `AttackSequenceDefinition.ToSpec` switch.
+5. An `AttackDefinitionBase` ScriptableObject subclass.
+6. A presentation class, its factory, and visual and audio config assets.
+7. A case in the `AttackPresentationFactoryBuilder` switch.
+8. The definition asset added to the lists in `Run Settings` and on
+   `AttackPresenter` in the scene.
 
-Step 10 fails quietly. An attack missing from the `AttackPresenter` list is
+Step 8 fails quietly. An attack missing from the `AttackPresenter` list is
 invisible but still deals damage, and the only sign is a log warning.
 
 Random spawns and sequences also describe `spawn this attack here` in
@@ -39,8 +39,7 @@ code that picks a placement, sequences through the `AttackType` enum and the
 step parameters. If each factory listed every valid placement as parameters
 objects, a shared selector could filter them by the
 [fairness guarantees](fairness-guarantees.md) and both paths would end in the
-same build step. `MeetsFreePercentageRequirement`, copied into all three
-factories, would go.
+same build step.
 
 Moving the sequence step parameters to another assembly or a namespace
 empties every stored step unless the assets are rewritten too, as the
@@ -53,8 +52,8 @@ and the scene setup.
 
 These cuts go with it:
 
-- The `AttackType` enum, both mapping switches in `AttackFactoryRegistry`, and
-  the unused overload `CreateSpecificAttack(parameters, timing)`.
+- The `AttackType` enum, the `AttackTypeOf` switch in `AttackFactoryRegistry`
+  and the `ToSpec` switch in `AttackSequenceDefinition`.
 - `IAttackPresentationFactoryBuilder` and its one implementation.
 - `SpearPresentationBaseFactory` and its two subclasses, three classes that
   each call one constructor.
@@ -69,5 +68,6 @@ definition creates its own factories.
 
 ## Open questions
 
-- Do this before or after [spawning moves into the domain](domain-spawning.md)?
+- Builds on the [spawning in the domain](../adr/domain-spawning.md) decision,
+  which moved the factories into the domain in their old shape.
 - Keep attacks and sequences as ScriptableObject assets? Keep sequence steps in `[SerializeReference]`? This grill ends in an `attack-content` decision.

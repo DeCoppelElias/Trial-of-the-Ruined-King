@@ -26,6 +26,9 @@ together in one pass. Each one goes in the list below until it is fixed.
   `IArena` field, which Unity cannot serialize. Its toggle input is also
   enabled in builds.
 - An unused `using NUnit.Framework` in `GameBootstrap`.
+- `Assets/_Recovery` holds editor crash-recovery scenes tracked in Git, two of
+  them still holding a `PlayerAttacker`, which no longer exists. They are
+  likely safe to delete.
 - `Assets/Scripts/Domain/Models/Attack/README.md` shows setup code that no
   longer compiles, such as `RectangleArena` built from a `Vector3`. AGENTS.md
   does not list it as a document, so it either gets a line there or goes.

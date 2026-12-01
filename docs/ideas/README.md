@@ -37,7 +37,6 @@ The game:
 
 Attack system:
 
-- [Spawning in the domain](domain-spawning.md): one clock for waves and attacks.
 - [Fairness guarantees](fairness-guarantees.md): free tiles and tile warning times the game enforces.
 - [Hitbox or graphic](hitbox-or-graphic.md): which one leads for the spear.
 - [Difficulty curve](difficulty-curve.md): how difficulty rises.
