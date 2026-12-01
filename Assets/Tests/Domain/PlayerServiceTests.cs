@@ -1,6 +1,7 @@
 using Domain.Models;
 using Domain.Services;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 
 namespace Domain.Tests
@@ -168,6 +169,21 @@ namespace Domain.Tests
 
             _player.GivePlayerScore(1);
             Assert.IsTrue(_player.IsNewHighScore);
+        }
+
+        [Test]
+        public void StartOnAMissingTile_Throws()
+        {
+            var arena = new ArenaWithMissingTiles(3, 4, new GridPosition(1, 1));
+
+            Assert.Throws<ArgumentException>(() => new PlayerService(new Player(1, new GridPosition(1, 1)), arena, new AttackService()));
+        }
+
+        [Test]
+        public void StartOutsideTheArena_Throws()
+        {
+            Assert.Throws<ArgumentException>(() =>
+                new PlayerService(new Player(1, new GridPosition(5, 0)), new RectangleArena(3, 4), new AttackService()));
         }
     }
 }
