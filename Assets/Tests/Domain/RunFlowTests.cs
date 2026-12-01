@@ -270,5 +270,46 @@ namespace Domain.Tests
 
             CollectionAssert.IsEmpty(_run.Attacks.GetActiveAttacks());
         }
+
+        [Test]
+        public void ANewAttack_IsNotAdvancedTwiceInItsFirstStep()
+        {
+            var run = new TestRun(health: 5, spawn: arena => TestSettings.Spawn(arena, initialDelay: 0.1f));
+            var spawned = new System.Collections.Generic.List<Attack>();
+            run.Attacks.OnAttackAdded += spawned.Add;
+            run.StartPlaying();
+
+            run.Clock.Advance(0.125f);
+
+            Assert.AreEqual(1, spawned.Count);
+            Assert.AreEqual(0.025f, spawned[0].ElapsedTime, 1e-5f, "only the time since its scheduled moment");
+        }
+
+        [Test]
+        public void ACoin_IsPlacedDuringPlay()
+        {
+            var run = new TestRun(coins: TestSettings.Coins(cooldown: 1f));
+            run.StartPlaying();
+
+            run.Clock.Advance(1f);
+
+            Assert.AreEqual(1, run.Coins.CoinCount);
+        }
+
+        [Test]
+        public void TheCoinTimer_StartsFromZeroEachRun()
+        {
+            var run = new TestRun(coins: TestSettings.Coins(cooldown: 1f));
+            run.StartPlaying();
+            run.Clock.Advance(0.5f);
+            run.State.EndRun();
+            run.StartPlaying();
+
+            run.Clock.Advance(0.5f);
+            Assert.AreEqual(0, run.Coins.CoinCount);
+
+            run.Clock.Advance(0.5f);
+            Assert.AreEqual(1, run.Coins.CoinCount);
+        }
     }
 }

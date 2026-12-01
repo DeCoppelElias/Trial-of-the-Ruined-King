@@ -8,8 +8,6 @@ using UnityEngine;
 public class GameBootstrap : MonoBehaviour
 {
     [Header("Gameplay")]
-    [SerializeField] private PlayerAttacker _playerAttacker;
-    [SerializeField] private CoinCreator _coinCreator;
     [SerializeField] private DomainUpdater _domainUpdater;
     [SerializeField] private PlayerMovement _playerMovement;
 
@@ -40,15 +38,11 @@ public class GameBootstrap : MonoBehaviour
     [Header("Shakers")]
     [SerializeField] private ArenaShaker _arenaShaker;
 
-    [Header("Arena")]
-    [SerializeField] private int _arenaWidth = 3;
-    [SerializeField] private int _arenaHeight = 4;
-    [SerializeField] private Vector3 _arenaPosition = new (-1, 0, -2);
+    [Header("Run")]
+    [SerializeField] private RunSettings _runSettings;
 
-    [Header("Randomness")]
-    [Tooltip("Replay a run: copy its seed from the console, tick this and paste the seed below.")]
-    [SerializeField] private bool _useFixedSeed;
-    [SerializeField] private int _fixedSeed;
+    [Header("Arena")]
+    [SerializeField] private Vector3 _arenaPosition = new (-1, 0, -2);
 
     private readonly RandomSource _runRandom = new RandomSource(RandomSource.NewSeed());
     private readonly RandomSource _cosmeticRandom = new RandomSource(RandomSource.NewSeed());
@@ -62,6 +56,7 @@ public class GameBootstrap : MonoBehaviour
     private PlayerService _playerService;
     private PlayerStatsPersistence _playerPersistence;
     private CoinService _coinService;
+    private AttackSpawner _attackSpawner;
     private RunFlow _runFlow;
     private ArenaSpace _arenaSpace;
 
@@ -96,26 +91,28 @@ public class GameBootstrap : MonoBehaviour
         return allSet;
     }
 
+    // RunSettings throws on a broken attack, sequence or player start, so the game refuses
+    // to start rather than play without it. See docs/adr/domain-spawning.md.
     private void BuildServices()
     {
-        _runSeeder = new RunSeeder(_runRandom, _logger, _useFixedSeed ? _fixedSeed : (int?)null);
-        _arena = new RectangleArena(_arenaWidth, _arenaHeight);
-        _player = new Player(1, GetMiddleGridPosition(), _logger);
+        _runSeeder = new RunSeeder(_runRandom, _logger, _runSettings.useFixedSeed ? _runSettings.fixedSeed : (int?)null);
+        _arena = new RectangleArena(_runSettings.arenaWidth, _runSettings.arenaHeight);
+        _player = new Player(_runSettings.playerHealth, _runSettings.playerStart, _logger);
         _timeService = new TimeService();
         _attackService = new AttackService();
         _playerService = new PlayerService(_player, _arena, _attackService, _logger);
         _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
-        _coinService = new CoinService(_logger, _arena, _playerService, _runRandom);
-        _gameStateService = new GameStateService(_runSeeder, _timeService, _attackService, _playerService, _coinService, _playerPersistence);
-        _runFlow = new RunFlow(_gameStateService, _timeService, _attackService, _playerService);
+        _coinService = new CoinService(_logger, _arena, _playerService, _runRandom, _runSettings.BuildCoinSettings());
+        _attackSpawner = new AttackSpawner(_runSettings.BuildSpawnSettings(_arena), _attackService,
+            AttackFactoryRegistry.Standard(_arena, _runRandom), _runRandom);
+        _gameStateService = new GameStateService(_runSeeder, _timeService, _attackService, _attackSpawner,
+            _playerService, _coinService, _playerPersistence);
+        _runFlow = new RunFlow(_gameStateService, _timeService, _attackService, _attackSpawner, _coinService, _playerService);
     }
 
     private void WireGameplay()
     {
         _domainUpdater.Initialize(_timeService);
-        // CoinCreator first: both roll runRandom on OnTick, so this order keeps a seed replaying the same run.
-        _coinCreator.Initialize(_coinService, _gameStateService, _timeService);
-        _playerAttacker.Initialize(_attackService, _arena, _timeService, _gameStateService, _runRandom);
         _playerMovement.Initialize(_runFlow);
     }
 
@@ -158,12 +155,5 @@ public class GameBootstrap : MonoBehaviour
             if (!component.IsInitialized)
                 _logger.LogError($"{component.GetType().Name} on {component.name} was never initialized.");
         }
-    }
-
-    private GridPosition GetMiddleGridPosition()
-    {
-        int middleX = (_arena.Width - 1) / 2;
-        int middleY = (_arena.Height - 1) / 2;
-        return new GridPosition(middleX, middleY);
     }
 }

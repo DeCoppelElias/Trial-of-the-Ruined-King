@@ -22,7 +22,7 @@ features start once these are done.
 10. [Game over state](game-over-state.md) done.
 11. [Grid arena](grid-arena.md) done.
 12. [Attack lifecycle](attack-lifecycle.md) done.
-13. [Spawning in the domain](domain-spawning.md) not started.
+13. [Spawning in the domain](domain-spawning.md) done.
 14. [Frame rate independence](frame-rate-independence.md) not started.
 15. [Hitbox or graphic](hitbox-or-graphic.md) not started.
 16. [Attack extensibility](attack-extensibility.md) not started.

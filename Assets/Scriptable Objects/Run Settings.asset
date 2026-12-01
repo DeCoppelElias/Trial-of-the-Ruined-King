@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1c318217533cd24aa371585db108fae, type: 3}
+  m_Name: Run Settings
+  m_EditorClassIdentifier: Gameplay::RunSettings
+  arenaWidth: 3
+  arenaHeight: 4
+  playerStart:
+    GridX: 1
+    GridY: 1
+  playerHealth: 1
+  useFixedSeed: 0
+  fixedSeed: 0
+  initialDelay: 1
+  timeBetweenAttacks: 3
+  minTimeBetweenAttacks: 0.7
+  attackTimingMultiplier: 1
+  minAttackTimingMultiplier: 0.5
+  difficultyRampDuration: 300
+  minSimultaneousAttacks: 1
+  maxSimultaneousAttacks: 4
+  minAttackOffset: 0.1
+  maxAttackOffset: 0.5
+  minFreePercentage: 0.5
+  randomAttackWeight: 0.8
+  attackDefinitions:
+  - {fileID: 11400000, guid: fe05801c4ef691b4e9b6c50e5aff449c, type: 2}
+  - {fileID: 11400000, guid: db200971ffb81bd408158bf8063c2728, type: 2}
+  - {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
+  attackSequences:
+  - {fileID: 11400000, guid: 1c2963a1bb3785945b9cf8f747a5c4cc, type: 2}
+  - {fileID: 11400000, guid: b41fbfba97177e74286b5b4955c2a763, type: 2}
+  - {fileID: 11400000, guid: 25dab6729424cd247aca6dab05eba913, type: 2}
+  - {fileID: 11400000, guid: ba7d35cf3763ac14f96aec6d18f28abb, type: 2}
+  - {fileID: 11400000, guid: 676d46de4214381409db6d0167409e99, type: 2}
+  - {fileID: 11400000, guid: c9e319b5a147c8f459dd8deca27c530f, type: 2}
+  - {fileID: 11400000, guid: b6192d4e70c6c58439279679d1fa4437, type: 2}
+  coinCooldown: 5
+  coinMinDistanceFromPlayer: 3
+  coinGoldValue: 1

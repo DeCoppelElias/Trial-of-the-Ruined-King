@@ -22,7 +22,7 @@ namespace Domain.Tests
             _arena = new RectangleArena(3, 4);
             _player = new PlayerService(new Player(1, _start), _arena, new AttackService());
             _logger = new RecordingLogger();
-            _coins = new CoinService(_logger, _arena, _player, new RandomSource(0));
+            _coins = new CoinService(_logger, _arena, _player, new RandomSource(0), TestSettings.QuietCoins);
             _created = new List<Coin>();
             _coins.OnCoinCreated += _created.Add;
         }
@@ -108,7 +108,7 @@ namespace Domain.Tests
             var missing = new[] { new GridPosition(0, 0), new GridPosition(2, 3), new GridPosition(0, 3) };
             var arena = new ArenaWithMissingTiles(3, 4, missing);
             var player = new PlayerService(new Player(1, _start), arena, new AttackService());
-            var coins = new CoinService(new RecordingLogger(), arena, player, new RandomSource(0));
+            var coins = new CoinService(new RecordingLogger(), arena, player, new RandomSource(0), TestSettings.QuietCoins);
             var created = new List<Coin>();
             coins.OnCoinCreated += created.Add;
 
@@ -126,7 +126,7 @@ namespace Domain.Tests
             {
                 var arena = new RectangleArena(3, 4);
                 var player = new PlayerService(new Player(1, _start), arena, new AttackService());
-                var coins = new CoinService(new RecordingLogger(), arena, player, new RandomSource(seed));
+                var coins = new CoinService(new RecordingLogger(), arena, player, new RandomSource(seed), TestSettings.QuietCoins);
                 var created = new List<GridPosition>();
                 coins.OnCoinCreated += coin => created.Add(coin.Position);
                 for (int i = 0; i < 20; i++) coins.CreateCoinAtRandomPosition(0);
@@ -136,6 +136,73 @@ namespace Domain.Tests
             var first = Positions(5);
             Assert.AreEqual(20, first.Count);
             CollectionAssert.AreEqual(first, Positions(5));
+        }
+
+        private CoinService Coins(CoinSettings settings)
+        {
+            return new CoinService(new RecordingLogger(), _arena, _player, new RandomSource(0), settings);
+        }
+
+        [Test]
+        public void Step_PlacesACoinOnceTheCooldownPasses()
+        {
+            var coins = Coins(TestSettings.Coins(cooldown: 1f));
+            coins.StartPlacing();
+
+            coins.Step(0.9375f);
+            Assert.AreEqual(0, coins.CoinCount);
+
+            coins.Step(0.0625f);
+            Assert.AreEqual(1, coins.CoinCount);
+        }
+
+        [Test]
+        public void Step_CountsNothingWhileACoinIsOnTheArena()
+        {
+            var coins = Coins(TestSettings.Coins(cooldown: 1f, minDistance: 0f));
+            coins.StartPlacing();
+            coins.CreateCoinAtRandomPosition(0f);
+
+            coins.Step(5f);
+            coins.ClearCoin();
+            coins.Step(0.5f);
+
+            Assert.AreEqual(0, coins.CoinCount);
+        }
+
+        [Test]
+        public void StartPlacing_ResetsTheTimer()
+        {
+            var coins = Coins(TestSettings.Coins(cooldown: 1f));
+            coins.StartPlacing();
+            coins.Step(0.5f);
+            coins.StopPlacing();
+
+            coins.StartPlacing();
+            coins.Step(0.5f);
+
+            Assert.AreEqual(0, coins.CoinCount);
+        }
+
+        [Test]
+        public void Step_WhenNotPlacing_DoesNothing()
+        {
+            var coins = Coins(TestSettings.Coins(cooldown: 1f));
+
+            coins.Step(5f);
+
+            Assert.AreEqual(0, coins.CoinCount);
+        }
+
+        [Test]
+        public void CollectingACoin_GivesItsGoldValue()
+        {
+            var coins = Coins(TestSettings.Coins(gold: 3));
+            coins.CreateCoinAtRandomPosition(1f);
+
+            _player.MovePlayer(coins.Coin.Position);
+
+            Assert.AreEqual(3, _player.Gold);
         }
     }
 }

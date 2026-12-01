@@ -9,6 +9,7 @@ namespace Domain.Services
         private readonly RunSeeder _seeder;
         private readonly TimeService _clock;
         private readonly AttackService _attacks;
+        private readonly AttackSpawner _spawner;
         private readonly PlayerService _players;
         private readonly CoinService _coins;
         private readonly PlayerStatsPersistence _stats;
@@ -17,12 +18,13 @@ namespace Domain.Services
 
         public event Action<GameState, GameState> OnStateChanged;
 
-        public GameStateService(RunSeeder seeder, TimeService clock, AttackService attacks, PlayerService players,
-            CoinService coins, PlayerStatsPersistence stats)
+        public GameStateService(RunSeeder seeder, TimeService clock, AttackService attacks, AttackSpawner spawner,
+            PlayerService players, CoinService coins, PlayerStatsPersistence stats)
         {
             _seeder = seeder;
             _clock = clock;
             _attacks = attacks;
+            _spawner = spawner;
             _players = players;
             _coins = coins;
             _stats = stats;
@@ -43,14 +45,19 @@ namespace Domain.Services
             if (CurrentState != GameState.Intro) return;
 
             _clock.BeginRun();
+            _spawner.Start();
+            _coins.StartPlacing();
             Change(GameState.Intro, GameState.Playing);
         }
 
         // Not on IGameStateService: only RunFlow, which sees the killing hit, calls it.
+        // Attacks already in play finish during the death, but nothing new arrives.
         public void PlayerDied()
         {
             if (CurrentState != GameState.Playing) return;
 
+            _spawner.Stop();
+            _coins.StopPlacing();
             _stats.Save();
             Change(GameState.Playing, GameState.Death);
         }
@@ -64,6 +71,7 @@ namespace Domain.Services
             Change(GameState.Death, GameState.GameOver);
         }
 
+        // A quit from the intro or from play never passes through PlayerDied, so this stops spawning too.
         public void EndRun()
         {
             if (CurrentState != GameState.Intro && CurrentState != GameState.Playing
@@ -71,6 +79,8 @@ namespace Domain.Services
 
             GameState from = CurrentState;
             _clock.EndRun();
+            _spawner.Stop();
+            _coins.StopPlacing();
             _attacks.ClearAllAttacks();
             _coins.ClearCoin();
             _stats.Save();

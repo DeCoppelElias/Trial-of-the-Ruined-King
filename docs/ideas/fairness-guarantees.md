@@ -12,9 +12,7 @@ tile warning time.
 
 Today every attack's Warning lasts 0.25 seconds, about 0.075 seconds at
 maximum difficulty. Random attacks can also cover the whole arena: the free
-tile check looks only at the new attack's tiles, never at the arena. Tile
-tracking forgets a tile shared by two attacks once one of them ends, so later
-spawns treat it as free.
+tile check looks only at the new attack's tiles, never at the arena.
 
 The [attack lifecycle](../adr/attack-lifecycle.md) decision makes the tile
 warning time the length of the Warning stage, so a minimum can be enforced in
@@ -32,3 +30,7 @@ presentation.
 - Which guarantees, and what numbers?
 - Do the guarantees hold at every difficulty, or relax at the top?
 - What is the minimum Warning length, and does the difficulty multiplier scale it?
+- Placement checks each attack's whole lifetime area, under the
+  [spawning in the domain](../adr/domain-spawning.md) decision. Should it check
+  when each tile is dangerous instead, allowing attacks that share a tile at
+  different times and blocking ones that strike together?

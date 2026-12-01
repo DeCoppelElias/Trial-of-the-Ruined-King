@@ -9,7 +9,7 @@ namespace Domain.Ports.Driving
         event Action<Attack> OnAttackAdded;
         event Action<Attack> OnAttackCompleted;
         event Action<Attack> OnAttackRemoved;
-        void SpawnAttack(Attack attack);
+        void SpawnAttack(Attack attack, float elapsed = 0f);
         IEnumerable<Attack> GetActiveAttacks();
         bool CheckPlayerHit(GridPosition playerPosition);
     }

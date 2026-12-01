@@ -138,5 +138,34 @@ namespace Domain.Tests
 
             CollectionAssert.IsEmpty(_attacks.GetActiveAttacks());
         }
+
+        [Test]
+        public void SpawnAttack_WithElapsedTime_StartsPartwayIn()
+        {
+            var service = new AttackService();
+            var attack = new HammerAttack(new GridPosition(0, 0), HorizontalDirection.LeftToRight,
+                new AttackTiming(1f, 0.5f, 0f, 0.25f, 0.5f), new RectangleArena(3, 4));
+
+            service.SpawnAttack(attack, 1.2f);
+
+            Assert.AreEqual(1.2f, attack.ElapsedTime, 1e-5f);
+            Assert.AreEqual(AttackStage.Warning, attack.CurrentStage);
+        }
+
+        [Test]
+        public void SpawnAttack_PastItsEnd_CompletesAndIsRemoved()
+        {
+            var service = new AttackService();
+            var removed = new List<Attack>();
+            service.OnAttackRemoved += removed.Add;
+            var attack = new HammerAttack(new GridPosition(0, 0), HorizontalDirection.LeftToRight,
+                new AttackTiming(0f, 0f, 0f, 0.02f, 0f), new RectangleArena(3, 4));
+
+            service.SpawnAttack(attack, 0.05f);
+
+            Assert.IsTrue(attack.IsComplete());
+            CollectionAssert.IsEmpty(service.GetActiveAttacks());
+            CollectionAssert.AreEqual(new[] { attack }, removed);
+        }
     }
 }

@@ -27,6 +27,10 @@ namespace Domain.Services
 
         public PlayerService(Player player, IArena arena, IAttackService attackService, ILogger logger = null)
         {
+            GridPosition start = player.GridPosition;
+            if (!arena.IsInBounds(start) || arena.GetTileType(start) != TileType.Floor)
+                throw new ArgumentException($"The player starts on {start}, which is not a floor tile of the arena");
+
             _player = player;
             _arena = arena;
             _attackService = attackService;

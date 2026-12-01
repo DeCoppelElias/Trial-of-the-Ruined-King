@@ -12,8 +12,9 @@ can appear are one option.
 
 The original vision asks for a ramp that starts forgiving and becomes intense
 without feeling unfair. Today sequences ignore difficulty apart from timing,
-`difficultyRating` is unused, and at the 0.7 second minimum interval a new
-wave starts before longer sequences finish, cutting them off.
+`difficultyRating` is unused, and the [spawning in the
+domain](../adr/domain-spawning.md) decision counts the gap from a wave's last
+attack, so the same gap settings now give fewer waves than they did.
 
 ## What it would touch
 
@@ -21,5 +22,6 @@ Spawning, the sequence definitions, and attack timing.
 
 ## Open questions
 
-- Should a wave always play to its end?
+- What gaps and burst offsets give the pacing wanted, now that the gap counts
+  from a wave's last attack and offsets scale with difficulty?
 - Linear, stepped, or tied to [realms](realms.md)?

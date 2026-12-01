@@ -28,7 +28,9 @@ naming it. The root wires only what exists when the scene loads. An object made
 at runtime gets its dependencies from whatever makes it.
 
 A setting lives on the component that uses it. The root holds settings only for
-what it builds itself, such as the arena size and the fixed seed.
+what it builds itself, all in one `RunSettings` asset: the arena, the seed, the
+player's start, and the spawning of attacks and coins. One asset keeps a run's
+tuning in one place, and it splits into parts once it grows crowded.
 
 A listener subscribes to an event inside its own `Initialize`, so a component
 shows what it reacts to, and unsubscribes from the same reference it was given.

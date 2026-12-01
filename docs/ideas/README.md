@@ -37,7 +37,6 @@ The game:
 
 Attack system:
 
-- [Spawning in the domain](domain-spawning.md): one clock for waves and attacks.
 - [Fairness guarantees](fairness-guarantees.md): free tiles and tile warning times the game enforces.
 - [Hitbox or graphic](hitbox-or-graphic.md): which one leads for the spear.
 - [Difficulty curve](difficulty-curve.md): how difficulty rises.
@@ -49,6 +48,7 @@ code in line. The [roadmap](../roadmap/README.md) holds the order.
 
 - [Application layer](application-layer.md): use cases split from the domain model, once services orchestrate.
 - [Player port setters](player-port-setters.md): adapters read the player's stats but cannot set them.
+- [Time holds in the domain](domain-time-holds.md): hit stop and death slow motion lengths set by the domain, not presenters.
 - [Small fixes](small-fixes.md): fixes too small for an entry, done together.
 
 Tooling:

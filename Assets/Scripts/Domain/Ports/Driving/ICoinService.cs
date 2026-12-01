@@ -5,7 +5,6 @@ namespace Domain.Ports.Driving
 {
     public interface ICoinService
     {
-        void CreateCoinAtRandomPosition(float minManhattanDistanceFromPlayer);
         int CoinCount { get; }
 
         event Action<Coin> OnCoinCreated;

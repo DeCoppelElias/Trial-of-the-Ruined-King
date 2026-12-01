@@ -8,26 +8,57 @@ namespace Domain.Services
 {
     public class CoinService : ICoinService
     {
+        // Absorbs float error so a cooldown that is a whole number of steps ends on time.
+        private const float Tolerance = 1e-5f;
+
         private readonly IArena _arena;
         private readonly IPlayerService _playerService;
         private readonly ILogger _logger;
         private readonly RandomSource _random;
+        private readonly CoinSettings _settings;
         private Coin _coin;
+        private float _sinceLastCoin;
 
         public int CoinCount => _coin != null ? 1 : 0;
         public Coin Coin => _coin;
+        public bool IsPlacing { get; private set; }
 
         public event Action<Coin> OnCoinCreated;
         public event Action<Coin> OnCoinRemoved;
 
-        public CoinService(ILogger logger, IArena arena, IPlayerService playerService, RandomSource random)
+        public CoinService(ILogger logger, IArena arena, IPlayerService playerService, RandomSource random, CoinSettings settings)
         {
             _random = random ?? throw new ArgumentNullException(nameof(random));
+            _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _arena = arena;
             _playerService = playerService;
             _logger = logger;
 
             _playerService.OnPlayerMove += HandlePlayerMoved;
+        }
+
+        public void StartPlacing()
+        {
+            IsPlacing = true;
+            _sinceLastCoin = 0f;
+        }
+
+        public void StopPlacing()
+        {
+            IsPlacing = false;
+        }
+
+        // A step after attacks spawn, so its rolls always follow theirs. A coin has no
+        // timeline, so it is placed on the step its timer crosses. See docs/adr/domain-spawning.md.
+        public void Step(float gameDelta)
+        {
+            if (!IsPlacing || _coin != null) return;
+
+            _sinceLastCoin += gameDelta;
+            if (_sinceLastCoin < _settings.Cooldown - Tolerance) return;
+
+            _sinceLastCoin = 0f;
+            CreateCoinAtRandomPosition(_settings.MinDistanceFromPlayer);
         }
 
         public void CreateCoinAtRandomPosition(float minManhattanDistanceFromPlayer)
@@ -67,7 +98,7 @@ namespace Domain.Services
                 var collectedCoin = _coin;
                 _coin = null;
 
-                _playerService.GivePlayerGold(1);
+                _playerService.GivePlayerGold(_settings.GoldValue);
 
                 OnCoinRemoved?.Invoke(collectedCoin);
             }

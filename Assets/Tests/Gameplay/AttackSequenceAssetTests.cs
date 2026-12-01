@@ -6,18 +6,21 @@ using UnityEditor;
 
 namespace Gameplay.Tests
 {
-    // Checks the attack sequence assets themselves. Step parameters are [SerializeReference],
-    // so renaming or moving a parameter type empties them silently, and the game only
-    // notices when that sequence is picked. See docs/adr/ports-and-adapters.md.
+    // Checks the run's assets themselves. Step parameters are [SerializeReference], so
+    // renaming or moving a parameter type empties them silently. Building the run's
+    // settings throws on any broken asset, as the game does at startup.
+    // See docs/adr/domain-spawning.md.
     [TestFixture]
     public class AttackSequenceAssetTests
     {
-        // The lowest default of PlayerAttacker's attack timing multiplier.
-        private const float FastestMultiplier = 0.3f;
+        private const string RunSettingsPath = "Assets/Scriptable Objects/Run Settings.asset";
 
-        // The arena size GameBootstrap uses in the scene.
-        private const int ArenaWidth = 3;
-        private const int ArenaHeight = 4;
+        private static RunSettings LoadRunSettings()
+        {
+            var settings = AssetDatabase.LoadAssetAtPath<RunSettings>(RunSettingsPath);
+            Assert.IsNotNull(settings, $"no Run Settings asset at {RunSettingsPath}");
+            return settings;
+        }
 
         private static IEnumerable<TestCaseData> AllSequences()
         {
@@ -32,13 +35,18 @@ namespace Gameplay.Tests
             Assert.IsNotEmpty(AllSequences().ToList(), "no attack sequence assets were found");
         }
 
+        // Also covers sequences the Run Settings asset does not list yet.
         [TestCaseSource(nameof(AllSequences))]
-        public void Sequence_IsValid(string path)
+        public void Sequence_BuildsInTheRunsArena(string path)
         {
+            var settings = LoadRunSettings();
             var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(path);
-            var arena = new RectangleArena(ArenaWidth, ArenaHeight);
+            var arena = new RectangleArena(settings.arenaWidth, settings.arenaHeight);
 
-            Assert.IsTrue(sequence.Validate(arena, out string error), error);
+            AttackSequence built = null;
+            Assert.DoesNotThrow(() => built = sequence.ToAttackSequence(arena));
+            foreach (SequenceStep step in built.Steps)
+                AssertTimingHoldsAcrossTheRun(settings, step.Timing);
         }
 
         private static IEnumerable<TestCaseData> AllDefinitions()
@@ -48,27 +56,31 @@ namespace Gameplay.Tests
                 .Select(path => new TestCaseData(path).SetName(System.IO.Path.GetFileNameWithoutExtension(path)));
         }
 
-        [TestCaseSource(nameof(AllSequences))]
-        public void SequenceTiming_BuildsValidStages(string path)
-        {
-            var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(path);
-
-            Assert.DoesNotThrow(() => sequence.baseAttackTiming.ToStages());
-            Assert.DoesNotThrow(() => sequence.baseAttackTiming.Multiply(FastestMultiplier).ToStages());
-            foreach (var step in sequence.steps.Where(step => step.overrideTiming))
-            {
-                Assert.DoesNotThrow(() => step.timingOverride.ToStages());
-                Assert.DoesNotThrow(() => step.timingOverride.Multiply(FastestMultiplier).ToStages());
-            }
-        }
-
+        // Also covers definitions the Run Settings asset does not list yet.
         [TestCaseSource(nameof(AllDefinitions))]
-        public void DefinitionTiming_BuildsValidStages(string path)
+        public void Definition_TimingHoldsAcrossTheRun(string path)
         {
             var definition = AssetDatabase.LoadAssetAtPath<AttackDefinitionBase>(path);
 
-            Assert.DoesNotThrow(() => definition.attackTiming.ToStages());
-            Assert.DoesNotThrow(() => definition.attackTiming.Multiply(FastestMultiplier).ToStages());
+            AssertTimingHoldsAcrossTheRun(LoadRunSettings(), definition.attackTiming);
+        }
+
+        // At both ends of the run's difficulty, as building the run checks for listed assets.
+        private static void AssertTimingHoldsAcrossTheRun(RunSettings settings, AttackTiming timing)
+        {
+            Assert.DoesNotThrow(() => timing.Multiply(settings.attackTimingMultiplier).ToStages());
+            Assert.DoesNotThrow(() => timing.Multiply(settings.minAttackTimingMultiplier).ToStages());
+        }
+
+        [Test]
+        public void RunSettings_BuildsTheRun()
+        {
+            var settings = LoadRunSettings();
+            var arena = new RectangleArena(settings.arenaWidth, settings.arenaHeight);
+
+            Assert.DoesNotThrow(() => settings.BuildSpawnSettings(arena));
+            Assert.DoesNotThrow(() => settings.BuildCoinSettings());
+            Assert.AreEqual(TileType.Floor, arena.GetTileType(settings.playerStart), "the player start is a floor tile");
         }
 
         // Grid positions are serialized by field name inside the step parameters.

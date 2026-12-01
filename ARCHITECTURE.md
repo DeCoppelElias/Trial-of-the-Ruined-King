@@ -17,12 +17,15 @@ everything.
 
 - `Domain`: one namespace per layer.
   - `Domain/Models` (`Domain.Models`): the arena, attacks, player, coin, game
-    state and `RandomSource`, which every roll in the game goes through.
+    state, the spawning settings and sequences, and `RandomSource`, which every
+    roll in the game goes through.
   - `Domain/Services` (`Domain.Services`): the services behind the driving
     ports, `RunSeeder`, which reseeds the run's `RandomSource`,
     `GameStateService`, which holds the game state and starts a run, finishes
     its intro and its death and ends it, and `RunFlow`, which steps and moves
-    a run and reports the player's death.
+    a run and reports the player's death. `AttackSpawner` and the attack
+    factories under `Spawning` spawn waves, and `CoinService` places coins,
+    both as steps of `RunFlow`.
     Adapters change the state through `IGameStateService`, read it through
     `IGameState` and move through `IRunFlow`. The game clock calls
     `RunFlow`'s step.
@@ -32,8 +35,8 @@ everything.
     which adapters implement.
 - `Adapter.Bootstrap`: `GameBootstrap`, which builds and wires everything.
 - `Adapter.Gameplay`: `DomainUpdater`, which feeds the game clock real time and
-  copies its speed into `Time.timeScale`, plus spawning and the attack
-  factories.
+  copies its speed into `Time.timeScale`, `RunSettings`, the asset a run is
+  built from, and the attack sequence assets.
 - `Adapter.GamePresentation`: everything the player sees and hears of a run,
   including `ArenaSpace`, which maps tiles to world positions, and
   `RunIntroPresenter`, which plays the start of a run.
@@ -59,8 +62,7 @@ as the [testing](docs/adr/testing.md) decision sets out. How to run them is in
   `Fakes` holds in-memory stand-ins for the driven ports, and an arena with
   missing tiles.
 - `GamePresentation` (`GamePresentation.Tests`): EditMode tests of `ArenaSpace`.
-- `Gameplay` (`Gameplay.Tests`): EditMode tests that validate every attack
-  sequence and attack definition asset and check that each attack factory builds the same attacks
-  from the same seed.
+- `Gameplay` (`Gameplay.Tests`): EditMode tests that build every attack
+  sequence asset and the `Run Settings` asset, as the game does at startup.
 - `PlayMode` (`PlayMode.Tests`): the smoke test, which loads `MainScene` and
   starts a run.
