@@ -10,11 +10,11 @@ tile warning time.
 
 ## Why it is interesting
 
-Today the tile warning is 25% of the spear telegraph and 10% of the hammer
-telegraph, about 0.125 seconds for both at maximum difficulty. Random attacks
-can also cover the whole arena: the free tile check looks only at the new
-attack's tiles, never at the arena. Tile tracking forgets a tile shared by two
-attacks once one of them ends, so later spawns treat it as free.
+Today every attack's Warning lasts 0.25 seconds, about 0.075 seconds at
+maximum difficulty. Random attacks can also cover the whole arena: the free
+tile check looks only at the new attack's tiles, never at the arena. Tile
+tracking forgets a tile shared by two attacks once one of them ends, so later
+spawns treat it as free.
 
 The [attack lifecycle](../adr/attack-lifecycle.md) decision makes the tile
 warning time the length of the Warning stage, so a minimum can be enforced in
