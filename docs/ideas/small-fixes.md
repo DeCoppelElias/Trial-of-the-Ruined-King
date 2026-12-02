@@ -14,6 +14,9 @@ together in one pass. Each one goes in the list below until it is fixed.
 - `SpearPresentationBase` fades the spear trail from the gradient it changed
   last frame, so the fade speeds up the longer it runs. Cache the original
   gradient at spawn.
+- `ArenaPresenter` lerps rising tiles from their current position and alpha
+  each frame, so the intro eases differently at each frame rate. Lerp from the
+  starting values instead.
 - The spear, hammer and arena presentations read `Renderer.material`, which
   copies the material, and never destroy the copies.
 - The spear and hammer presentations call `_audioPlayer.Play` without the null

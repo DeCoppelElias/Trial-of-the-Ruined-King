@@ -41,7 +41,6 @@ Attack system:
 - [Hitbox or graphic](hitbox-or-graphic.md): which one leads for the spear.
 - [Difficulty curve](difficulty-curve.md): how difficulty rises.
 - [Attack extensibility](attack-extensibility.md): fewer places to touch when adding an attack.
-- [Frame rate independence](frame-rate-independence.md): same timing at any frame rate.
 
 Architecture topics, each grilled on its own to settle a decision and bring the
 code in line. The [roadmap](../roadmap/README.md) holds the order.
