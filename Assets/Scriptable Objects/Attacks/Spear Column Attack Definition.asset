@@ -26,6 +26,7 @@ MonoBehaviour:
     SpearPrefab: {fileID: 1459104249854608636, guid: 08fae5de49557fb40aa438d2b3cdb130, type: 3}
     SpearGroundY: 0
     SpearChargeY: 0.5
+    TipOffset: 1.05
   audioConfig:
     SpearWhooshAudioEvent: {fileID: 11400000, guid: ff2f58c82c77e8a4d93633237c99a7be, type: 2}
     CommitAudioEvent: {fileID: 11400000, guid: cd7474074e50f854da0022724d52d46b, type: 2}

@@ -11,9 +11,10 @@ public abstract class SpearPresentationBase : AttackPresentationBase
     private readonly SpearAudioConfig _audioConfig;
 
     private readonly List<GameObject> _telegraphIndicators;
-    private Vector3 _spearStartPosition;
-    private Vector3 _spearEndPosition;
-    private Vector3 _spearChargeBackPosition;
+    private readonly SpearPattern _pattern;
+    private readonly Vector3 _direction;
+    private readonly Vector3 _spearStartPosition;
+    private readonly Vector3 _spearChargeBackPosition;
 
     private float _leadInDuration;
     private TrailRenderer _trailRenderer;
@@ -37,39 +38,23 @@ public abstract class SpearPresentationBase : AttackPresentationBase
 
         _telegraphIndicators = new List<GameObject>();
         _leadInDuration = attack.Stages.TimeUntilFirst(AttackStage.Commit);
+
+        _pattern = (SpearPattern)attack.Pattern;
+        _direction = new Vector3(_pattern.DirectionX, 0f, _pattern.DirectionY);
+        _spearChargeBackPosition = SpearPositionAt(0f);
+        _spearStartPosition = _spearChargeBackPosition + _direction * ChargeBackDistance;
     }
 
-    protected abstract void SortPositions(List<GridPosition> positions);
-    protected abstract void DetermineStartAndEndPositions(List<GridPosition> sortedPositions, out GridPosition startPos, out GridPosition endPos);
     protected abstract Quaternion CalculateSpearRotation(Vector3 direction);
     protected abstract string GetSpearInstanceName();
 
-    protected void CalculateSpearTrajectory(Attack attack)
+    // The model's pivot when the tip is where the domain says it is.
+    private Vector3 SpearPositionAt(float progress)
     {
-        List<GridPosition> positions = new List<GridPosition>(
-            attack.Pattern.GetAffectedArea());
-
-        if (positions.Count == 0) return;
-
-        SortPositions(positions);
-
-        GridPosition startPos;
-        GridPosition endPos;
-        DetermineStartAndEndPositions(positions, out startPos, out endPos);
-
-        Vector3 startWorld = _arenaSpace.GridToWorld(startPos);
-        Vector3 endWorld = _arenaSpace.GridToWorld(endPos);
-        Vector3 direction = (endWorld - startWorld).normalized;
-
-        float extraDistance = 2f;
-        _spearStartPosition = startWorld - direction * extraDistance;
-        _spearStartPosition.y = _visualConfig.SpearChargeY;
-
-        _spearChargeBackPosition = _spearStartPosition - direction * ChargeBackDistance;
-        _spearChargeBackPosition.y = _visualConfig.SpearChargeY;
-
-        _spearEndPosition = endWorld + direction * extraDistance;
-        _spearEndPosition.y = _visualConfig.SpearChargeY;
+        float pivot = _pattern.TipAt(progress) - _visualConfig.TipOffset;
+        Vector3 position = _arenaSpace.GridToWorld(_pattern.FirstTile) + _direction * pivot;
+        position.y = _visualConfig.SpearChargeY;
+        return position;
     }
 
     protected override void OnStageEntered(AttackStage newStage)
@@ -165,10 +150,7 @@ public abstract class SpearPresentationBase : AttackPresentationBase
     {
         float movementProgress = attack.GetStageProgress();
 
-        _instance.transform.position = Vector3.Lerp(
-            _spearChargeBackPosition,
-            _spearEndPosition,
-            movementProgress);
+        _instance.transform.position = SpearPositionAt(movementProgress);
 
         MovementFadeOut(movementProgress);
     }
@@ -177,8 +159,8 @@ public abstract class SpearPresentationBase : AttackPresentationBase
     {
         if (_renderer != null && _renderer.material != null)
         {
-            // Fade starts at 90% progress, ends at 100%
-            float fadeStart = 0.9f;
+            // Fades over the last 10% of the flight, but never before the tail has left the arena.
+            float fadeStart = Mathf.Max(0.9f, _pattern.ClearOfArenaProgress);
             float fadeEnd = 1.0f;
             float fadeProgress = Mathf.InverseLerp(fadeStart, fadeEnd, movementProgress);
 
@@ -222,9 +204,7 @@ public abstract class SpearPresentationBase : AttackPresentationBase
     {
         if (_visualConfig.SpearPrefab == null) return;
 
-        Vector3 direction = (_spearEndPosition - _spearStartPosition).normalized;
-
-        Quaternion rotation = CalculateSpearRotation(direction);
+        Quaternion rotation = CalculateSpearRotation(_direction);
 
         Vector3 spawnPosition = _spearStartPosition;
         spawnPosition.y = _visualConfig.SpearGroundY;
