@@ -16,6 +16,8 @@ public class RunSettings : ScriptableObject
     [Tooltip("Must be a floor tile of the arena, or the game refuses to start.")]
     public GridPosition playerStart = new GridPosition(1, 1);
     [Min(1)] public int playerHealth = 1;
+    [Range(0f, 1f), Tooltip("How wide the player counts when an attack moves across their tile. 1 is the whole tile, 0 its centre.")]
+    public float playerHitWidth = 0.5f;
 
     [Header("Randomness")]
     [Tooltip("Replay a run: copy its seed from the console, tick this and paste the seed below.")]
@@ -53,7 +55,7 @@ public class RunSettings : ScriptableObject
             attackTimingMultiplier, minAttackTimingMultiplier);
 
         var randomAttacks = attackDefinitions.Select(definition => definition != null
-            ? new RandomAttackOption(definition.AttackType, definition.attackTiming)
+            ? BuildOption(definition)
             : throw new ArgumentException($"{name} has an empty attack definition slot"));
 
         var sequences = attackSequences.Select(sequence => sequence != null
@@ -62,6 +64,19 @@ public class RunSettings : ScriptableObject
 
         return new SpawnSettings(initialDelay, difficulty, minSimultaneousAttacks, maxSimultaneousAttacks,
             minAttackOffset, maxAttackOffset, minFreePercentage, randomAttackWeight, randomAttacks, sequences);
+    }
+
+    // Names the definition, so a broken one can be found.
+    private static RandomAttackOption BuildOption(AttackDefinitionBase definition)
+    {
+        try
+        {
+            return definition.BuildOption();
+        }
+        catch (ArgumentException e)
+        {
+            throw new ArgumentException($"{definition.name}: {e.Message}", e);
+        }
     }
 
     public CoinSettings BuildCoinSettings()

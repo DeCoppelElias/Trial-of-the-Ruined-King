@@ -11,6 +11,11 @@ namespace Domain.Tests
         // Lasts 2.5 s. Its Impact stays above one step at half speed.
         public static AttackTiming Timing => new AttackTiming(1f, 0.5f, 0.25f, 0.25f, 0.5f);
 
+        // A spear one tile long that starts and ends one tile off the arena.
+        public static SpearFlight Flight => new SpearFlight(1f, 1f, 1f);
+
+        public const float HitWidth = 0.5f;
+
         public static CoinSettings QuietCoins => new CoinSettings(1e6f, 3f, 1);
 
         public static CoinSettings Coins(float cooldown = 5f, float minDistance = 3f, int gold = 1)
@@ -34,7 +39,20 @@ namespace Domain.Tests
 
         public static RandomAttackOption Option<T>() where T : Attack
         {
-            return new RandomAttackOption(typeof(T), Timing);
+            bool isSpear = typeof(T) == typeof(SpearRowAttack) || typeof(T) == typeof(SpearColumnAttack);
+            return isSpear
+                ? new SpearAttackOption(typeof(T), Timing, Flight)
+                : new RandomAttackOption(typeof(T), Timing);
+        }
+
+        public static SpearRowAttack SpearRow(int row, HorizontalDirection direction, AttackTiming timing, IArena arena)
+        {
+            return new SpearRowAttack(row, direction, timing, Flight, HitWidth, arena);
+        }
+
+        public static SpearColumnAttack SpearColumn(int column, VerticalDirection direction, AttackTiming timing, IArena arena)
+        {
+            return new SpearColumnAttack(column, direction, timing, Flight, HitWidth, arena);
         }
 
         public static AttackSequence Sequence(IArena arena, params (float delay, AttackSpec spec)[] steps)

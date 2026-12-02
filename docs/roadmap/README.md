@@ -23,5 +23,5 @@ features start once these are done.
 11. [Grid arena](grid-arena.md) done.
 12. [Attack lifecycle](attack-lifecycle.md) done.
 13. [Spawning in the domain](domain-spawning.md) done.
-15. [Hitbox or graphic](hitbox-or-graphic.md) not started.
+15. [Hitbox or graphic](hitbox-or-graphic.md) done.
 16. [Attack extensibility](attack-extensibility.md) not started.

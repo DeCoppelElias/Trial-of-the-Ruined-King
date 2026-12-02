@@ -14,6 +14,9 @@ namespace Domain.Models
         public PlayerState State { get; private set; }
         public GridPosition GridPosition { get; private set; }
 
+        // How wide the player counts when an attack moves across their tile, as a share of the tile.
+        public float HitWidth { get; }
+
         private readonly int _initialHealth;
         private readonly GridPosition _initialPosition;
 
@@ -25,8 +28,12 @@ namespace Domain.Models
             }
         }
 
-        public Player(int initialHealth, GridPosition initialPosition, ILogger logger = null)
+        public Player(int initialHealth, GridPosition initialPosition, ILogger logger = null, float hitWidth = 0.5f)
         {
+            if (!(hitWidth >= 0f && hitWidth <= 1f))
+                throw new ArgumentException("The player's hit width is between 0 and 1");
+
+            HitWidth = hitWidth;
             _logger = logger;
             if (initialHealth <= 0)
                 initialHealth = 1;

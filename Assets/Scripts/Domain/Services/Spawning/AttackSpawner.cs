@@ -37,6 +37,15 @@ namespace Domain.Services
                 if (!factories.Knows(option.AttackType))
                     throw new ArgumentException($"No factory builds the random attack {option.AttackType.Name}");
             }
+
+            foreach (AttackSequence sequence in settings.Sequences)
+            {
+                foreach (SequenceStep step in sequence.Steps)
+                {
+                    if (!factories.Knows(step.Spec))
+                        throw new ArgumentException($"Sequence '{sequence.Name}' has a {step.Spec}, which no listed definition covers");
+                }
+            }
         }
 
         public void Start()

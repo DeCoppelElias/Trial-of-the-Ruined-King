@@ -90,8 +90,8 @@ namespace Domain.Tests
         [Test]
         public void PlacementRule_TileOfAnyActiveAttack_IsTaken()
         {
-            var first = new SpearRowAttack(0, HorizontalDirection.LeftToRight, TestSettings.Timing, _arena);
-            var second = new SpearRowAttack(0, HorizontalDirection.RightToLeft, TestSettings.Timing, _arena);
+            var first = TestSettings.SpearRow(0, HorizontalDirection.LeftToRight, TestSettings.Timing, _arena);
+            var second = TestSettings.SpearRow(0, HorizontalDirection.RightToLeft, TestSettings.Timing, _arena);
 
             var rule = new PlacementRule(new Attack[] { first, second }, 0.5f);
 
@@ -102,8 +102,8 @@ namespace Domain.Tests
         [Test]
         public void PlacementRule_Fits_WhenEnoughOfItsAreaIsFree()
         {
-            var column = new SpearColumnAttack(0, VerticalDirection.TopToBottom, TestSettings.Timing, _arena);
-            var row = new SpearRowAttack(0, HorizontalDirection.LeftToRight, TestSettings.Timing, _arena);
+            var column = TestSettings.SpearColumn(0, VerticalDirection.TopToBottom, TestSettings.Timing, _arena);
+            var row = TestSettings.SpearRow(0, HorizontalDirection.LeftToRight, TestSettings.Timing, _arena);
 
             // The row shares one of its three tiles with the column: two thirds are free.
             Assert.IsTrue(new PlacementRule(new Attack[] { column }, 0.6f).Fits(row));
@@ -145,6 +145,27 @@ namespace Domain.Tests
                 TestSettings.Sequence(_arena, (2f, TestSettings.Hammer(5, 0)), (1f, TestSettings.Hammer(0, 0))));
 
             StringAssert.Contains("step 0", error.Message);
+        }
+
+        [Test]
+        public void SpearAttackOption_WithABrokenOrMissingFlight_Throws()
+        {
+            var broken = TestSettings.Flight;
+            broken.Length = 0f;
+
+            Assert.Throws<ArgumentException>(() => new SpearAttackOption(typeof(SpearRowAttack), TestSettings.Timing, broken));
+            Assert.Throws<ArgumentNullException>(() => new SpearAttackOption(typeof(SpearRowAttack), TestSettings.Timing, null));
+        }
+
+        [Test]
+        public void SpearAttackOption_KeepsItsFlight_WhenTheAssetChanges()
+        {
+            var flight = TestSettings.Flight;
+            var option = new SpearAttackOption(typeof(SpearRowAttack), TestSettings.Timing, flight);
+
+            flight.Length = 5f;
+
+            Assert.AreEqual(1f, option.Flight.Length);
         }
     }
 }

@@ -406,21 +406,27 @@ namespace Domain.Tests
         [Test]
         public void SpearRow_CrossesItsRow_DuringTheImpact()
         {
-            var spear = new SpearRowAttack(0, HorizontalDirection.LeftToRight, new AttackTiming(1f, 0f, 0f, 1f, 1f), _arena);
+            var spear = TestSettings.SpearRow(0, HorizontalDirection.LeftToRight, new AttackTiming(1f, 0f, 0f, 1f, 1f), _arena);
             spear.Start();
 
             spear.OnTick(1f);
-            Assert.IsTrue(spear.IsPositionUnderAttack(new GridPosition(0, 0)), "the first tile as the Impact starts");
+            Assert.IsFalse(spear.IsPositionUnderAttack(new GridPosition(0, 0)), "the Impact starts with the spear outside the arena");
 
-            spear.OnTick(0.9f);
-            Assert.IsTrue(spear.IsPositionUnderAttack(new GridPosition(2, 0)), "the last tile near its end");
-            Assert.IsFalse(spear.IsPositionUnderAttack(new GridPosition(0, 0)));
+            spear.OnTick(0.3f);
+            Assert.IsTrue(spear.IsPositionUnderAttack(new GridPosition(0, 0)), "tip at 0.3");
+
+            spear.OnTick(0.4f);
+            Assert.IsTrue(spear.IsPositionUnderAttack(new GridPosition(2, 0)), "tip at 2.7");
+            Assert.IsFalse(spear.IsPositionUnderAttack(new GridPosition(0, 0)), "tail at 1.7");
+
+            spear.OnTick(0.2f);
+            Assert.IsFalse(spear.IsPositionUnderAttack(new GridPosition(2, 0)), "tail at 2.9, past the last tile");
         }
 
         [Test]
         public void SpearRow_CoversItsWholeRow()
         {
-            var spear = new SpearRowAttack(2, HorizontalDirection.LeftToRight, new AttackTiming(1f, 0f, 1f, 1f, 1f), _arena);
+            var spear = TestSettings.SpearRow(2, HorizontalDirection.LeftToRight, new AttackTiming(1f, 0f, 1f, 1f, 1f), _arena);
 
             CollectionAssert.AreEquivalent(
                 new[] { new GridPosition(0, 2), new GridPosition(1, 2), new GridPosition(2, 2) },
@@ -430,7 +436,7 @@ namespace Domain.Tests
         [Test]
         public void SpearColumn_CoversItsWholeColumn()
         {
-            var spear = new SpearColumnAttack(0, VerticalDirection.BottomToTop, new AttackTiming(1f, 0f, 1f, 1f, 1f), _arena);
+            var spear = TestSettings.SpearColumn(0, VerticalDirection.BottomToTop, new AttackTiming(1f, 0f, 1f, 1f, 1f), _arena);
 
             CollectionAssert.AreEquivalent(
                 new[] { new GridPosition(0, 0), new GridPosition(0, 1), new GridPosition(0, 2), new GridPosition(0, 3) },

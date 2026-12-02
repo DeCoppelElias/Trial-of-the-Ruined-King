@@ -18,6 +18,7 @@ MonoBehaviour:
     GridX: 1
     GridY: 1
   playerHealth: 1
+  playerHitWidth: 0.5
   useFixedSeed: 0
   fixedSeed: 0
   initialDelay: 1

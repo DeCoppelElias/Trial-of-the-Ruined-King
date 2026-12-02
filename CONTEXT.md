@@ -90,6 +90,9 @@ Tiles marked red to show where an attack's coming or current Impact hits. It sho
 **Danger tile**:
 A tile that hurts the player right now.
 
+**Hit width**:
+How wide the player counts, at the centre of their tile, when an attack moves across it.
+
 **Pattern**:
 The set of tiles an attack threatens, and how that set moves over each of its Impacts. The attack stage says when, the pattern says where.
 

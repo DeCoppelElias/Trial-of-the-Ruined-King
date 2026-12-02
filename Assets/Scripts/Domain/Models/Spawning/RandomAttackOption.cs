@@ -3,7 +3,7 @@ using System;
 namespace Domain.Models
 {
     // An attack a burst can pick: the attack's type, which picks the factory, and its timing.
-    public sealed class RandomAttackOption
+    public class RandomAttackOption
     {
         public Type AttackType { get; }
         public AttackTiming Timing { get; }
