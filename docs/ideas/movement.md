@@ -26,9 +26,8 @@ of what a seed and its inputs repeat.
 
 ## Open questions
 
-- How long is the grace window, if any? Tune it by playing, after
-  [hitbox or graphic](hitbox-or-graphic.md), so it does not hide a spear that
-  hits early.
+- How long is the grace window, if any? Tune it by playing, together with
+  the hit width, since a small hit width also forgives some late dodges.
 - Should the wind-up before the slide go?
 - Do the move cooldown and the input buffer move into the domain?
 - Can a move reach further than the four neighbours, such as diagonals or a

@@ -63,6 +63,7 @@ as the [testing](docs/adr/testing.md) decision sets out. How to run them is in
   missing tiles.
 - `GamePresentation` (`GamePresentation.Tests`): EditMode tests of `ArenaSpace`.
 - `Gameplay` (`Gameplay.Tests`): EditMode tests that build every attack
-  sequence asset and the `Run Settings` asset, as the game does at startup.
+  definition and sequence asset and the `Run Settings` asset, as the game does
+  at startup.
 - `PlayMode` (`PlayMode.Tests`): the smoke test, which loads `MainScene` and
   starts a run.
