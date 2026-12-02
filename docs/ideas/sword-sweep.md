@@ -32,7 +32,10 @@ come from [attack effects](attack-effects.md).
   tile could never hurt. The [attack lifecycle](../adr/attack-lifecycle.md)
   decision leaves this gap open. Should the hit check cover the time since the
   last step?
-- Are the danger windows computed from the swing curve, or authored per tile?
+- Are the danger windows computed from the swing curve, authored per tile, or
+  baked from a collider and an animation in the editor? Either way the
+  [grid arena](../adr/grid-arena.md) decision holds: the domain leads, and the
+  sweep hurts a tile while it overlaps the player's hit width.
 - Which edges and which three tiles can it hit, and can it appear in a sequence?
 - Which sword model, from the LowPolyRPGWeapons pack or a new one?
 - Builds on [attack extensibility](attack-extensibility.md), so adding it touches fewer places.

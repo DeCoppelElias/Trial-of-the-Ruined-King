@@ -70,4 +70,9 @@ definition creates its own factories.
 
 - Builds on the [spawning in the domain](../adr/domain-spawning.md) decision,
   which moved the factories into the domain in their old shape.
+- The [hitbox or graphic](../roadmap/hitbox-or-graphic.md) entry puts the spear's
+  flight settings on its definitions. Should every definition hand over its own
+  gameplay settings that way?
+- Should everything about hits move out of the
+  [grid arena](../adr/grid-arena.md) decision into an attack decision?
 - Keep attacks and sequences as ScriptableObject assets? Keep sequence steps in `[SerializeReference]`? This grill ends in an `attack-content` decision.
