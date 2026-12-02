@@ -18,15 +18,21 @@ namespace Domain.Models
         public SpearFlight(float length, float distanceBeforeArena, float distanceAfterArena)
         {
             if (!(length > 0f) || float.IsInfinity(length))
-                throw new ArgumentException("A spear's length must be above 0");
+                throw new ArgumentException("A spear's length must be a number above 0");
             if (!(distanceBeforeArena >= 0f) || float.IsInfinity(distanceBeforeArena))
-                throw new ArgumentException("A spear's distance before the arena cannot be negative");
+                throw new ArgumentException("A spear's distance before the arena must be a number of at least 0");
             if (!(distanceAfterArena >= 0f) || float.IsInfinity(distanceAfterArena))
-                throw new ArgumentException("A spear's distance after the arena cannot be negative");
+                throw new ArgumentException("A spear's distance after the arena must be a number of at least 0");
 
             Length = length;
             DistanceBeforeArena = distanceBeforeArena;
             DistanceAfterArena = distanceAfterArena;
+        }
+
+        public bool Matches(SpearFlight other)
+        {
+            return Length == other.Length && DistanceBeforeArena == other.DistanceBeforeArena &&
+                   DistanceAfterArena == other.DistanceAfterArena;
         }
     }
 }

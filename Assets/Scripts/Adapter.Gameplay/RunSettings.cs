@@ -55,7 +55,7 @@ public class RunSettings : ScriptableObject
             attackTimingMultiplier, minAttackTimingMultiplier);
 
         var randomAttacks = attackDefinitions.Select(definition => definition != null
-            ? definition.BuildOption()
+            ? BuildOption(definition)
             : throw new ArgumentException($"{name} has an empty attack definition slot"));
 
         var sequences = attackSequences.Select(sequence => sequence != null
@@ -64,6 +64,19 @@ public class RunSettings : ScriptableObject
 
         return new SpawnSettings(initialDelay, difficulty, minSimultaneousAttacks, maxSimultaneousAttacks,
             minAttackOffset, maxAttackOffset, minFreePercentage, randomAttackWeight, randomAttacks, sequences);
+    }
+
+    // Names the definition, so a broken one can be found.
+    private static RandomAttackOption BuildOption(AttackDefinitionBase definition)
+    {
+        try
+        {
+            return definition.BuildOption();
+        }
+        catch (ArgumentException e)
+        {
+            throw new ArgumentException($"{definition.name}: {e.Message}", e);
+        }
     }
 
     public CoinSettings BuildCoinSettings()

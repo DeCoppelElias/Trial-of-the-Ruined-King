@@ -69,6 +69,10 @@ public abstract class SpearPresentationBase : AttackPresentationBase
                 ClearTelegraphIndicators();
                 _audioPlayer.Play(_audioConfig.SpearWhooshAudioEvent);
                 break;
+
+            case AttackStage.Recovery:
+                MovementFadeOut(1f);
+                break;
         }
     }
 
@@ -162,7 +166,7 @@ public abstract class SpearPresentationBase : AttackPresentationBase
             // Fades over the last 10% of the flight, but never before the tail has left the arena.
             float fadeStart = Mathf.Max(0.9f, _pattern.ClearOfArenaProgress);
             float fadeEnd = 1.0f;
-            float fadeProgress = Mathf.InverseLerp(fadeStart, fadeEnd, movementProgress);
+            float fadeProgress = movementProgress >= fadeEnd ? 1f : Mathf.InverseLerp(fadeStart, fadeEnd, movementProgress);
 
             Color color = _renderer.material.color;
             color.a = Mathf.Lerp(1f, 0f, fadeProgress);

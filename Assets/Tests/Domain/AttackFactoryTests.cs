@@ -76,6 +76,31 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void Registry_TwoFlightsForOneSpear_Throws()
+        {
+            var settings = TestSettings.Spawn(Arena, randomAttacks: new RandomAttackOption[]
+            {
+                new SpearAttackOption(typeof(SpearRowAttack), TestSettings.Timing, new SpearFlight(1f, 1f, 1f)),
+                new SpearAttackOption(typeof(SpearRowAttack), TestSettings.Timing, new SpearFlight(2f, 1f, 1f))
+            });
+
+            Assert.Throws<ArgumentException>(() =>
+                AttackFactoryRegistry.Standard(Arena, new RandomSource(1), settings, TestSettings.HitWidth));
+        }
+
+        [Test]
+        public void Registry_TheSameFlightListedTwice_IsAllowed()
+        {
+            var settings = TestSettings.Spawn(Arena, randomAttacks: new[]
+            {
+                TestSettings.Option<SpearRowAttack>(), TestSettings.Option<SpearRowAttack>()
+            });
+
+            Assert.DoesNotThrow(() =>
+                AttackFactoryRegistry.Standard(Arena, new RandomSource(1), settings, TestSettings.HitWidth));
+        }
+
+        [Test]
         public void Registry_GivesASpear_ItsDefinitionsFlightAndTheHitWidth()
         {
             var option = new SpearAttackOption(typeof(SpearRowAttack), TestSettings.Timing, new SpearFlight(1f, 2f, 1f));

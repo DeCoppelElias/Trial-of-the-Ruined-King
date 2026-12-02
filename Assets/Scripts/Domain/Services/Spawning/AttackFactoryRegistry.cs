@@ -30,9 +30,15 @@ namespace Domain.Services
 
         private static SpearFlight FlightOf(SpawnSettings settings, Type attackType)
         {
-            return settings.RandomAttacks
-                .OfType<SpearAttackOption>()
-                .FirstOrDefault(option => option.AttackType == attackType)?.Flight;
+            SpearFlight found = null;
+            foreach (SpearAttackOption option in settings.RandomAttacks.OfType<SpearAttackOption>())
+            {
+                if (option.AttackType != attackType) continue;
+                if (found != null && !found.Matches(option.Flight))
+                    throw new ArgumentException($"Two definitions give {attackType.Name} different flights");
+                found = option.Flight;
+            }
+            return found;
         }
 
         public void Register(Type attackType, IAttackFactory factory)
