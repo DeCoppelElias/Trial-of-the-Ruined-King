@@ -101,5 +101,21 @@ namespace Domain.Tests
             Assert.AreEqual(PlayerState.Alive, player.State);
             Assert.AreEqual(_start, player.GridPosition);
         }
+
+        [TestCase(0f)]
+        [TestCase(0.5f)]
+        [TestCase(1f)]
+        public void HitWidth_FromZeroToATile_IsKept(float hitWidth)
+        {
+            Assert.AreEqual(hitWidth, new Player(1, _start, null, hitWidth).HitWidth);
+        }
+
+        [TestCase(-0.1f)]
+        [TestCase(1.1f)]
+        [TestCase(float.NaN)]
+        public void HitWidth_OutsideATile_Throws(float hitWidth)
+        {
+            Assert.Throws<System.ArgumentException>(() => new Player(1, _start, null, hitWidth));
+        }
     }
 }
