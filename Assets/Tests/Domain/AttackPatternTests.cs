@@ -1,5 +1,6 @@
 using Domain.Models;
 using NUnit.Framework;
+using System;
 using System.Linq;
 
 namespace Domain.Tests
@@ -33,68 +34,129 @@ namespace Domain.Tests
             CollectionAssert.AreEqual(new[] { new GridPosition(2, 2) }, pattern.GetAffectedArea().ToList());
         }
 
-        [Test]
-        public void ProgressivePattern_StartsOnTheFirstTile()
+        private SpearPattern Row(HorizontalDirection direction = HorizontalDirection.LeftToRight,
+            float hitWidth = TestSettings.HitWidth)
         {
-            var pattern = new LinearProgressivePattern(0, HorizontalDirection.LeftToRight, _arena);
+            return new SpearPattern(0, direction, TestSettings.Flight, hitWidth, _arena);
+        }
 
-            CollectionAssert.AreEqual(new[] { new GridPosition(0, 0) }, pattern.GetDangerTiles(0, 0f).ToList());
+        private static GridPosition[] Tiles(params int[] xs)
+        {
+            return xs.Select(x => new GridPosition(x, 0)).ToArray();
         }
 
         [Test]
-        public void ProgressivePattern_EndsOnTheLastTile()
+        public void Spear_TipFliesFromBeforeTheArenaToAfterIt()
         {
-            var pattern = new LinearProgressivePattern(0, HorizontalDirection.LeftToRight, _arena);
+            SpearPattern pattern = Row();
 
-            CollectionAssert.AreEqual(new[] { new GridPosition(4, 0) }, pattern.GetDangerTiles(0, 1f).ToList());
+            Assert.AreEqual(-1.5f, pattern.TipAt(0f), 1e-4f, "edge at -0.5, one tile before it");
+            Assert.AreEqual(2.5f, pattern.TipAt(0.5f), 1e-4f);
+            Assert.AreEqual(6.5f, pattern.TipAt(1f), 1e-4f, "edge at 4.5, one tile after it, one tile long");
         }
 
         [Test]
-        public void ProgressivePattern_ProgressesThroughTiles()
+        public void Spear_OutsideTheArena_HurtsNothing()
         {
-            var pattern = new LinearProgressivePattern(0, HorizontalDirection.LeftToRight, _arena);
-
-            Assert.AreEqual(new GridPosition(1, 0), pattern.GetDangerTiles(0, 0.25f).First());
-            Assert.AreEqual(new GridPosition(2, 0), pattern.GetDangerTiles(0, 0.5f).First());
-            Assert.AreEqual(new GridPosition(3, 0), pattern.GetDangerTiles(0, 0.75f).First());
-            Assert.AreEqual(new GridPosition(4, 0), pattern.GetDangerTiles(0, 1f).First());
+            CollectionAssert.IsEmpty(Row().GetDangerTiles(0, 0f));
+            CollectionAssert.IsEmpty(Row().GetDangerTiles(0, 0.15f));
+            CollectionAssert.IsEmpty(Row().GetDangerTiles(0, 0.85f));
+            CollectionAssert.IsEmpty(Row().GetDangerTiles(0, 1f));
         }
 
         [Test]
-        public void ProgressivePattern_RightToLeft_ReversesDirection()
+        public void Spear_HurtsATile_FromTheTipEnteringItsHitWidthUntilTheTailLeaves()
         {
-            var pattern = new LinearProgressivePattern(0, HorizontalDirection.RightToLeft, _arena);
-
-            Assert.AreEqual(new GridPosition(4, 0), pattern.GetDangerTiles(0, 0f).First());
-            Assert.AreEqual(new GridPosition(0, 0), pattern.GetDangerTiles(0, 1f).First());
+            CollectionAssert.AreEqual(Tiles(0), Row().GetDangerTiles(0, 0.16f), "tip at -0.22");
+            CollectionAssert.AreEqual(Tiles(0, 1), Row().GetDangerTiles(0, 0.3f), "tip at 0.9, tail at -0.1");
+            CollectionAssert.AreEqual(Tiles(1), Row().GetDangerTiles(0, 0.4f), "tip at 1.7, tail at 0.7");
+            CollectionAssert.AreEqual(Tiles(3, 4), Row().GetDangerTiles(0, 0.66f), "tip at 3.78, tail at 2.78");
+            CollectionAssert.AreEqual(Tiles(4), Row().GetDangerTiles(0, 0.83f), "tail at 4.14");
         }
 
         [Test]
-        public void ProgressivePattern_Vertical_BottomToTop()
+        public void Spear_HitWidthOfZero_HurtsWhileItIsOverTheCentre()
         {
-            var pattern = new LinearProgressivePattern(0, VerticalDirection.BottomToTop, _arena);
+            SpearPattern pattern = Row(hitWidth: 0f);
 
-            Assert.AreEqual(new GridPosition(0, 0), pattern.GetDangerTiles(0, 0f).First());
-            Assert.AreEqual(new GridPosition(0, 4), pattern.GetDangerTiles(0, 1f).First());
+            CollectionAssert.IsEmpty(pattern.GetDangerTiles(0, 0.18f), "tip at -0.06");
+            CollectionAssert.AreEqual(Tiles(0), pattern.GetDangerTiles(0, 0.19f), "tip at 0.02");
+            CollectionAssert.AreEqual(Tiles(1), pattern.GetDangerTiles(0, 0.32f), "tip at 1.06, tail at 0.06");
         }
 
         [Test]
-        public void ProgressivePattern_Vertical_TopToBottom()
+        public void Spear_HitWidthOfOne_HurtsWhileItIsAnywhereOnTheTile()
         {
-            var pattern = new LinearProgressivePattern(0, VerticalDirection.TopToBottom, _arena);
+            SpearPattern pattern = Row(hitWidth: 1f);
 
-            Assert.AreEqual(new GridPosition(0, 4), pattern.GetDangerTiles(0, 0f).First());
-            Assert.AreEqual(new GridPosition(0, 0), pattern.GetDangerTiles(0, 1f).First());
+            CollectionAssert.IsEmpty(pattern.GetDangerTiles(0, 0.12f), "tip at -0.54");
+            CollectionAssert.AreEqual(Tiles(0), pattern.GetDangerTiles(0, 0.13f), "tip at -0.46");
+            CollectionAssert.AreEqual(Tiles(0, 1), pattern.GetDangerTiles(0, 0.36f), "tip at 1.38, tail at 0.38");
         }
 
         [Test]
-        public void ProgressivePattern_ImpactTilesAndArea_AreTheWholeRow()
+        public void Spear_RightToLeft_StartsOnTheLastTile()
         {
-            var pattern = new LinearProgressivePattern(0, HorizontalDirection.LeftToRight, _arena);
-            var row = Enumerable.Range(0, 5).Select(x => new GridPosition(x, 0)).ToList();
+            SpearPattern pattern = Row(HorizontalDirection.RightToLeft);
 
-            CollectionAssert.AreEquivalent(row, pattern.GetImpactTiles(0).ToList());
-            CollectionAssert.AreEquivalent(row, pattern.GetAffectedArea().ToList());
+            CollectionAssert.AreEqual(Tiles(4), pattern.GetDangerTiles(0, 0.2f));
+            CollectionAssert.AreEqual(Tiles(0), pattern.GetDangerTiles(0, 0.8f));
+            Assert.AreEqual(new GridPosition(4, 0), pattern.FirstTile);
+            Assert.AreEqual((-1, 0), (pattern.DirectionX, pattern.DirectionY));
+        }
+
+        [TestCase(VerticalDirection.BottomToTop, 0, 1)]
+        [TestCase(VerticalDirection.TopToBottom, 4, -1)]
+        public void Spear_Vertical_FliesAlongItsColumn(VerticalDirection direction, int firstY, int stepY)
+        {
+            var pattern = new SpearPattern(2, direction, TestSettings.Flight, TestSettings.HitWidth, _arena);
+
+            CollectionAssert.AreEqual(new[] { new GridPosition(2, firstY) }, pattern.GetDangerTiles(0, 0.2f));
+            CollectionAssert.AreEqual(new[] { new GridPosition(2, 4 - firstY) }, pattern.GetDangerTiles(0, 0.8f));
+            Assert.AreEqual(new GridPosition(2, firstY), pattern.FirstTile);
+            Assert.AreEqual((0, stepY), (pattern.DirectionX, pattern.DirectionY));
+        }
+
+        [Test]
+        public void Spear_AMissingFirstTile_LeavesTheFlightAsItIs()
+        {
+            var arena = new ArenaWithMissingTiles(5, 5, new GridPosition(0, 0));
+            var pattern = new SpearPattern(0, HorizontalDirection.LeftToRight, TestSettings.Flight, TestSettings.HitWidth, arena);
+
+            Assert.AreEqual(-1.5f, pattern.TipAt(0f), 1e-4f);
+            CollectionAssert.AreEqual(Tiles(1), pattern.GetDangerTiles(0, 0.4f));
+        }
+
+        [Test]
+        public void Spear_IsClearOfTheArena_OnceItsTailPassesTheEdge()
+        {
+            Assert.AreEqual(0.875f, Row().ClearOfArenaProgress, 1e-4f, "tip at 5.5, tail at 4.5");
+        }
+
+        [Test]
+        public void Spear_ImpactTilesAndArea_AreTheWholeRow()
+        {
+            CollectionAssert.AreEquivalent(Tiles(0, 1, 2, 3, 4), Row().GetImpactTiles(0).ToList());
+            CollectionAssert.AreEquivalent(Tiles(0, 1, 2, 3, 4), Row().GetAffectedArea().ToList());
+        }
+
+        [TestCase(0f, 1f, 1f)]
+        [TestCase(-1f, 1f, 1f)]
+        [TestCase(float.NaN, 1f, 1f)]
+        [TestCase(float.PositiveInfinity, 1f, 1f)]
+        [TestCase(1f, -0.1f, 1f)]
+        [TestCase(1f, float.PositiveInfinity, 1f)]
+        [TestCase(1f, 1f, -0.1f)]
+        [TestCase(1f, 1f, float.NaN)]
+        public void SpearFlight_ABrokenOne_Throws(float length, float before, float after)
+        {
+            Assert.Throws<ArgumentException>(() => new SpearFlight(length, before, after));
+        }
+
+        [Test]
+        public void SpearFlight_WithNoDistances_IsAllowed()
+        {
+            Assert.DoesNotThrow(() => new SpearFlight(1f, 0f, 0f));
         }
     }
 }
