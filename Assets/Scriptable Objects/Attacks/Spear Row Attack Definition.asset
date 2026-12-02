@@ -18,6 +18,10 @@ MonoBehaviour:
     CommitDuration: 0
     ImpactDuration: 0.4
     RecoveryDuration: 0
+  flight:
+    Length: 1.18
+    DistanceBeforeArena: 0.75
+    DistanceAfterArena: 1.37
   visualConfig:
     SpearPrefab: {fileID: 1459104249854608636, guid: 08fae5de49557fb40aa438d2b3cdb130, type: 3}
     SpearGroundY: 0

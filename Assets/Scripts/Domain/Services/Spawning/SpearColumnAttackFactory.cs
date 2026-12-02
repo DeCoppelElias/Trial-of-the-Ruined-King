@@ -8,11 +8,15 @@ namespace Domain.Services
     {
         private readonly IArena _arena;
         private readonly RandomSource _random;
+        private readonly SpearFlight _flight;
+        private readonly float _hitWidth;
 
-        public SpearColumnAttackFactory(IArena arena, RandomSource random)
+        public SpearColumnAttackFactory(IArena arena, RandomSource random, SpearFlight flight, float hitWidth)
         {
             _arena = arena;
             _random = random;
+            _flight = flight;
+            _hitWidth = hitWidth;
         }
 
         // Only columns with no taken tile at all are picked.
@@ -30,7 +34,7 @@ namespace Domain.Services
                 ? VerticalDirection.BottomToTop
                 : VerticalDirection.TopToBottom;
 
-            var attack = new SpearColumnAttack(pickedColumn, direction, timing, _arena);
+            var attack = new SpearColumnAttack(pickedColumn, direction, timing, _flight, _hitWidth, _arena);
             return placement.Fits(attack) ? attack : null;
         }
 
@@ -39,7 +43,7 @@ namespace Domain.Services
             if (spec is not SpearColumnSpec column)
                 throw new ArgumentException($"The spear column factory cannot build {spec}");
 
-            return new SpearColumnAttack(column.Column, column.Direction, timing, _arena);
+            return new SpearColumnAttack(column.Column, column.Direction, timing, _flight, _hitWidth, _arena);
         }
 
         private bool ColumnIsFree(int column, PlacementRule placement)

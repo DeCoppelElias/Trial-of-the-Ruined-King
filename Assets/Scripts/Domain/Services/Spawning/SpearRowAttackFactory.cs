@@ -8,11 +8,15 @@ namespace Domain.Services
     {
         private readonly IArena _arena;
         private readonly RandomSource _random;
+        private readonly SpearFlight _flight;
+        private readonly float _hitWidth;
 
-        public SpearRowAttackFactory(IArena arena, RandomSource random)
+        public SpearRowAttackFactory(IArena arena, RandomSource random, SpearFlight flight, float hitWidth)
         {
             _arena = arena;
             _random = random;
+            _flight = flight;
+            _hitWidth = hitWidth;
         }
 
         // Only rows with no taken tile at all are picked.
@@ -30,7 +34,7 @@ namespace Domain.Services
                 ? HorizontalDirection.LeftToRight
                 : HorizontalDirection.RightToLeft;
 
-            var attack = new SpearRowAttack(pickedRow, direction, timing, _arena);
+            var attack = new SpearRowAttack(pickedRow, direction, timing, _flight, _hitWidth, _arena);
             return placement.Fits(attack) ? attack : null;
         }
 
@@ -39,7 +43,7 @@ namespace Domain.Services
             if (spec is not SpearRowSpec row)
                 throw new ArgumentException($"The spear row factory cannot build {spec}");
 
-            return new SpearRowAttack(row.Row, row.Direction, timing, _arena);
+            return new SpearRowAttack(row.Row, row.Direction, timing, _flight, _hitWidth, _arena);
         }
 
         private bool RowIsFree(int row, PlacementRule placement)

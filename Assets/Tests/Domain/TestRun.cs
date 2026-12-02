@@ -26,10 +26,12 @@ namespace Domain.Tests
             Arena = new RectangleArena(3, 4);
             Clock = TestClock.Create();
             Attacks = new AttackService();
-            Players = new PlayerService(new Player(health, Start), Arena, Attacks);
+            var player = new Player(health, Start);
+            Players = new PlayerService(player, Arena, Attacks);
             Coins = new CoinService(Logger, Arena, Players, RunRandom, coins ?? TestSettings.QuietCoins);
-            Spawner = new AttackSpawner((spawn ?? new Func<IArena, SpawnSettings>(TestSettings.QuietSpawn))(Arena), Attacks,
-                AttackFactoryRegistry.Standard(Arena, RunRandom), RunRandom);
+            SpawnSettings spawnSettings = (spawn ?? new Func<IArena, SpawnSettings>(TestSettings.QuietSpawn))(Arena);
+            Spawner = new AttackSpawner(spawnSettings, Attacks,
+                AttackFactoryRegistry.Standard(Arena, RunRandom, spawnSettings, player.HitWidth), RunRandom);
             var stats = new PlayerStatsPersistence(Players, Storage);
             State = new GameStateService(new RunSeeder(RunRandom, Logger, seed), Clock, Attacks, Spawner, Players, Coins, stats);
             Flow = new RunFlow(State, Clock, Attacks, Spawner, Coins, Players);

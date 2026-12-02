@@ -1,4 +1,5 @@
 using Domain.Models;
+using Domain.Services;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,6 +66,15 @@ namespace Gameplay.Tests
             AssertTimingHoldsAcrossTheRun(LoadRunSettings(), definition.attackTiming);
         }
 
+        // Also covers definitions the Run Settings asset does not list yet.
+        [TestCaseSource(nameof(AllDefinitions))]
+        public void Definition_BuildsItsOption(string path)
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<AttackDefinitionBase>(path);
+
+            Assert.DoesNotThrow(() => definition.BuildOption());
+        }
+
         // At both ends of the run's difficulty, as building the run checks for listed assets.
         private static void AssertTimingHoldsAcrossTheRun(RunSettings settings, AttackTiming timing)
         {
@@ -77,8 +87,15 @@ namespace Gameplay.Tests
         {
             var settings = LoadRunSettings();
             var arena = new RectangleArena(settings.arenaWidth, settings.arenaHeight);
+            var random = new RandomSource(1);
 
-            Assert.DoesNotThrow(() => settings.BuildSpawnSettings(arena));
+            Assert.DoesNotThrow(() =>
+            {
+                var player = new Player(settings.playerHealth, settings.playerStart, null, settings.playerHitWidth);
+                SpawnSettings spawn = settings.BuildSpawnSettings(arena);
+                new AttackSpawner(spawn, new AttackService(),
+                    AttackFactoryRegistry.Standard(arena, random, spawn, player.HitWidth), random);
+            });
             Assert.DoesNotThrow(() => settings.BuildCoinSettings());
             Assert.AreEqual(TileType.Floor, arena.GetTileType(settings.playerStart), "the player start is a floor tile");
         }

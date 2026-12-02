@@ -22,7 +22,8 @@ namespace Domain.Tests
             _attacks = new AttackService();
             _spawned = new List<Attack>();
             var random = new RandomSource(seed);
-            _spawner = new AttackSpawner(settings, _attacks, AttackFactoryRegistry.Standard(_arena, random), random);
+            _spawner = new AttackSpawner(settings, _attacks,
+                AttackFactoryRegistry.Standard(_arena, random, settings, TestSettings.HitWidth), random);
             _attacks.OnAttackAdded += _spawned.Add;
         }
 
@@ -130,7 +131,7 @@ namespace Domain.Tests
                 randomAttacks: new[] { TestSettings.Option<SpearRowAttack>() }));
             var longTiming = new AttackTiming(10f, 1f, 1f, 1f, 1f);
             for (int row = 0; row < 3; row++)
-                _attacks.SpawnAttack(new SpearRowAttack(row, HorizontalDirection.LeftToRight, longTiming, _arena));
+                _attacks.SpawnAttack(TestSettings.SpearRow(row, HorizontalDirection.LeftToRight, longTiming, _arena));
             _spawner.Start();
 
             RunFor(StepLength);
@@ -146,7 +147,7 @@ namespace Domain.Tests
                 randomAttacks: new[] { TestSettings.Option<SpearRowAttack>() }));
             var longTiming = new AttackTiming(10f, 1f, 1f, 1f, 1f);
             for (int row = 0; row < 4; row++)
-                _attacks.SpawnAttack(new SpearRowAttack(row, HorizontalDirection.LeftToRight, longTiming, _arena));
+                _attacks.SpawnAttack(TestSettings.SpearRow(row, HorizontalDirection.LeftToRight, longTiming, _arena));
             _spawner.Start();
 
             Assert.DoesNotThrow(() => RunFor(StepLength));
@@ -186,8 +187,18 @@ namespace Domain.Tests
         {
             var settings = TestSettings.Spawn(_arena, randomAttacks: new[] { new RandomAttackOption(typeof(string), TestSettings.Timing) });
 
-            Assert.Throws<ArgumentException>(() =>
-                new AttackSpawner(settings, new AttackService(), AttackFactoryRegistry.Standard(_arena, new RandomSource(1)), new RandomSource(1)));
+            Assert.Throws<ArgumentException>(() => Build(settings));
+        }
+
+        [Test]
+        public void ASequenceWithASpearThatHasNoDefinition_Throws()
+        {
+            var settings = TestSettings.Spawn(_arena, sequences: new[]
+            {
+                TestSettings.Sequence(_arena, (0f, new SpearRowSpec(0, HorizontalDirection.LeftToRight)))
+            });
+
+            Assert.Throws<ArgumentException>(() => Build(settings));
         }
     }
 }

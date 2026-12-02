@@ -24,8 +24,8 @@ namespace Domain.Tests
 
         private static IEnumerable<TestCaseData> Factories()
         {
-            yield return new TestCaseData((Func<IArena, RandomSource, IAttackFactory>)((a, r) => new SpearRowAttackFactory(a, r))).SetName("SpearRow_SameSeed_BuildsTheSameAttacks");
-            yield return new TestCaseData((Func<IArena, RandomSource, IAttackFactory>)((a, r) => new SpearColumnAttackFactory(a, r))).SetName("SpearColumn_SameSeed_BuildsTheSameAttacks");
+            yield return new TestCaseData((Func<IArena, RandomSource, IAttackFactory>)((a, r) => new SpearRowAttackFactory(a, r, TestSettings.Flight, TestSettings.HitWidth))).SetName("SpearRow_SameSeed_BuildsTheSameAttacks");
+            yield return new TestCaseData((Func<IArena, RandomSource, IAttackFactory>)((a, r) => new SpearColumnAttackFactory(a, r, TestSettings.Flight, TestSettings.HitWidth))).SetName("SpearColumn_SameSeed_BuildsTheSameAttacks");
             yield return new TestCaseData((Func<IArena, RandomSource, IAttackFactory>)((a, r) => new HammerAttackFactory(a, r))).SetName("Hammer_SameSeed_BuildsTheSameAttacks");
         }
 
@@ -43,8 +43,8 @@ namespace Domain.Tests
         {
             var taken = new List<Attack>();
             for (int row = 0; row < 3; row++)
-                taken.Add(new SpearRowAttack(row, HorizontalDirection.LeftToRight, TestSettings.Timing, Arena));
-            var factory = new SpearRowAttackFactory(Arena, new RandomSource(1));
+                taken.Add(TestSettings.SpearRow(row, HorizontalDirection.LeftToRight, TestSettings.Timing, Arena));
+            var factory = new SpearRowAttackFactory(Arena, new RandomSource(1), TestSettings.Flight, TestSettings.HitWidth);
 
             for (int i = 0; i < 10; i++)
             {
@@ -58,7 +58,7 @@ namespace Domain.Tests
         {
             var taken = new List<Attack>();
             for (int row = 0; row < 4; row++)
-                taken.Add(new SpearRowAttack(row, HorizontalDirection.LeftToRight, TestSettings.Timing, Arena));
+                taken.Add(TestSettings.SpearRow(row, HorizontalDirection.LeftToRight, TestSettings.Timing, Arena));
             var factory = new HammerAttackFactory(Arena, new RandomSource(1));
 
             Assert.IsNull(factory.CreateRandomAttack(TestSettings.Timing, new PlacementRule(taken, 0.5f)));
@@ -67,11 +67,28 @@ namespace Domain.Tests
         [Test]
         public void Registry_BuildsASpecificAttackFromItsSpec()
         {
-            var registry = AttackFactoryRegistry.Standard(Arena, new RandomSource(1));
+            var settings = TestSettings.Spawn(Arena, randomAttacks: new[] { TestSettings.Option<SpearColumnAttack>() });
+            var registry = AttackFactoryRegistry.Standard(Arena, new RandomSource(1), settings, TestSettings.HitWidth);
 
             var attack = registry.CreateSpecificAttack(new SpearColumnSpec(2, VerticalDirection.TopToBottom), TestSettings.Timing);
 
             Assert.AreEqual("column 2 TopToBottom lasting 2.5000", AttackDescriptions.Describe(attack));
+        }
+
+        [Test]
+        public void Registry_GivesASpear_ItsDefinitionsFlightAndTheHitWidth()
+        {
+            var option = new SpearAttackOption(typeof(SpearRowAttack), TestSettings.Timing, new SpearFlight(1f, 2f, 1f));
+            var settings = TestSettings.Spawn(Arena, randomAttacks: new RandomAttackOption[] { option });
+            var registry = AttackFactoryRegistry.Standard(Arena, new RandomSource(1), settings, 0f);
+
+            var attack = registry.CreateSpecificAttack(new SpearRowSpec(0, HorizontalDirection.LeftToRight), TestSettings.Timing);
+
+            var pattern = (SpearPattern)attack.Pattern;
+            Assert.AreEqual(-2.5f, pattern.TipAt(0f), 1e-4f);
+            // The tip goes from -2.5 to 4.5. At 0.35 it is at -0.05, short of a hit width of 0.
+            CollectionAssert.IsEmpty(pattern.GetDangerTiles(0, 0.35f));
+            CollectionAssert.IsNotEmpty(pattern.GetDangerTiles(0, 0.36f));
         }
 
         [Test]

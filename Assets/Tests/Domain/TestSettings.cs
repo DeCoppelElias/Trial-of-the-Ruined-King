@@ -39,7 +39,20 @@ namespace Domain.Tests
 
         public static RandomAttackOption Option<T>() where T : Attack
         {
-            return new RandomAttackOption(typeof(T), Timing);
+            bool isSpear = typeof(T) == typeof(SpearRowAttack) || typeof(T) == typeof(SpearColumnAttack);
+            return isSpear
+                ? new SpearAttackOption(typeof(T), Timing, Flight)
+                : new RandomAttackOption(typeof(T), Timing);
+        }
+
+        public static SpearRowAttack SpearRow(int row, HorizontalDirection direction, AttackTiming timing, IArena arena)
+        {
+            return new SpearRowAttack(row, direction, timing, Flight, HitWidth, arena);
+        }
+
+        public static SpearColumnAttack SpearColumn(int column, VerticalDirection direction, AttackTiming timing, IArena arena)
+        {
+            return new SpearColumnAttack(column, direction, timing, Flight, HitWidth, arena);
         }
 
         public static AttackSequence Sequence(IArena arena, params (float delay, AttackSpec spec)[] steps)

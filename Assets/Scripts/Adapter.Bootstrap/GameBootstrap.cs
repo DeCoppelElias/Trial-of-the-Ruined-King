@@ -97,14 +97,15 @@ public class GameBootstrap : MonoBehaviour
     {
         _runSeeder = new RunSeeder(_runRandom, _logger, _runSettings.useFixedSeed ? _runSettings.fixedSeed : (int?)null);
         _arena = new RectangleArena(_runSettings.arenaWidth, _runSettings.arenaHeight);
-        _player = new Player(_runSettings.playerHealth, _runSettings.playerStart, _logger);
+        _player = new Player(_runSettings.playerHealth, _runSettings.playerStart, _logger, _runSettings.playerHitWidth);
         _timeService = new TimeService();
         _attackService = new AttackService();
         _playerService = new PlayerService(_player, _arena, _attackService, _logger);
         _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
         _coinService = new CoinService(_logger, _arena, _playerService, _runRandom, _runSettings.BuildCoinSettings());
-        _attackSpawner = new AttackSpawner(_runSettings.BuildSpawnSettings(_arena), _attackService,
-            AttackFactoryRegistry.Standard(_arena, _runRandom), _runRandom);
+        SpawnSettings spawnSettings = _runSettings.BuildSpawnSettings(_arena);
+        _attackSpawner = new AttackSpawner(spawnSettings, _attackService,
+            AttackFactoryRegistry.Standard(_arena, _runRandom, spawnSettings, _player.HitWidth), _runRandom);
         _gameStateService = new GameStateService(_runSeeder, _timeService, _attackService, _attackSpawner,
             _playerService, _coinService, _playerPersistence);
         _runFlow = new RunFlow(_gameStateService, _timeService, _attackService, _attackSpawner, _coinService, _playerService);

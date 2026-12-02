@@ -1,6 +1,7 @@
 using Domain.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Domain.Services
 {
@@ -10,13 +11,28 @@ namespace Domain.Services
     {
         private readonly Dictionary<Type, IAttackFactory> _factories = new Dictionary<Type, IAttackFactory>();
 
-        public static AttackFactoryRegistry Standard(IArena arena, RandomSource random)
+        // A spear without a definition in the settings gets no factory.
+        public static AttackFactoryRegistry Standard(IArena arena, RandomSource random, SpawnSettings settings, float hitWidth)
         {
             var registry = new AttackFactoryRegistry();
-            registry.Register(typeof(SpearRowAttack), new SpearRowAttackFactory(arena, random));
-            registry.Register(typeof(SpearColumnAttack), new SpearColumnAttackFactory(arena, random));
+
+            SpearFlight rowFlight = FlightOf(settings, typeof(SpearRowAttack));
+            if (rowFlight != null)
+                registry.Register(typeof(SpearRowAttack), new SpearRowAttackFactory(arena, random, rowFlight, hitWidth));
+
+            SpearFlight columnFlight = FlightOf(settings, typeof(SpearColumnAttack));
+            if (columnFlight != null)
+                registry.Register(typeof(SpearColumnAttack), new SpearColumnAttackFactory(arena, random, columnFlight, hitWidth));
+
             registry.Register(typeof(HammerAttack), new HammerAttackFactory(arena, random));
             return registry;
+        }
+
+        private static SpearFlight FlightOf(SpawnSettings settings, Type attackType)
+        {
+            return settings.RandomAttacks
+                .OfType<SpearAttackOption>()
+                .FirstOrDefault(option => option.AttackType == attackType)?.Flight;
         }
 
         public void Register(Type attackType, IAttackFactory factory)
@@ -25,6 +41,7 @@ namespace Domain.Services
         }
 
         public bool Knows(Type attackType) => _factories.ContainsKey(attackType);
+        public bool Knows(AttackSpec spec) => Knows(AttackTypeOf(spec));
 
         public Attack CreateRandomAttack(RandomAttackOption option, float multiplier, PlacementRule placement)
         {
