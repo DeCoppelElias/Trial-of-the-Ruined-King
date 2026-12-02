@@ -28,8 +28,6 @@ and logs it, so an odd run can be replayed in the editor. `cosmeticRandom` is
 seeded from a `Guid` too, because on Unity's Mono two unseeded
 `System.Random` made in the same tick share a seed.
 
-The same seed gives the same rolls. A full replay of a run from its seed and
-inputs also needs spawning on the game clock, which the
-[spawning in the domain](../roadmap/domain-spawning.md) entry builds, and
-attacks that do not depend on frame rate, which the
-[frame rate independence](../roadmap/frame-rate-independence.md) entry builds.
+The same seed, with the same moves on the same steps, plays the same run. The
+[spawning in the domain](domain-spawning.md) decision fixes the order of the
+rolls within a step.

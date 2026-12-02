@@ -52,9 +52,13 @@ Hits are checked once per step, so an Impact shorter than one step could pass
 between two checks and never hurt. The one-step minimum prevents it, at the
 cost of strikes faster than 17 ms, which a player could not read anyway. It is
 a known limitation, revisable if an attack needs it, and the one domain rule
-with no test of its own, against the [testing](testing.md) decision. A pattern
-that crosses several tiles within one step is a separate question, open in
-the [hitbox or graphic](../ideas/hitbox-or-graphic.md) idea.
+with no test of its own, against the [testing](testing.md) decision.
+
+The same gap exists per tile: a tile that a pattern endangers for less than
+one step can pass between two checks and never hurt. Nothing enforces a
+minimum there. It is a known limitation, accepted because every current attack
+endangers each tile for several steps. An attack fast enough to reach it
+settles how to close it.
 
 A fixed chain of stages for every attack was rejected because it cannot
 express a strike that repeats. A free timeline of danger windows with no

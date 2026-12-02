@@ -28,8 +28,10 @@ come from [attack effects](attack-effects.md).
 ## Open questions
 
 - At default timing each tile is dangerous for about 30 ms, under two frames at
-  60 fps. The hit check must cover the time since the last tick, the same
-  question as in [hitbox or graphic](hitbox-or-graphic.md).
+  60 fps. At the hardest timing that is about 15 ms, less than one step, so a
+  tile could never hurt. The [attack lifecycle](../adr/attack-lifecycle.md)
+  decision leaves this gap open. Should the hit check cover the time since the
+  last step?
 - Are the danger windows computed from the swing curve, or authored per tile?
 - Which edges and which three tiles can it hit, and can it appear in a sequence?
 - Which sword model, from the LowPolyRPGWeapons pack or a new one?
