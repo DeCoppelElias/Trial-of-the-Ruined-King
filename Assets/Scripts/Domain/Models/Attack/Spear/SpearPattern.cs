@@ -25,18 +25,6 @@ namespace Domain.Models
         // The progress at which the tail passes the arena's far edge.
         public float ClearOfArenaProgress { get; }
 
-        public SpearPattern(int row, HorizontalDirection direction, SpearFlight flight, float hitWidth, IArena arena)
-            : this(RowLine(row, direction, arena), direction == HorizontalDirection.LeftToRight ? 1 : -1, 0,
-                flight, hitWidth, arena)
-        {
-        }
-
-        public SpearPattern(int column, VerticalDirection direction, SpearFlight flight, float hitWidth, IArena arena)
-            : this(ColumnLine(column, direction, arena), 0, direction == VerticalDirection.BottomToTop ? 1 : -1,
-                flight, hitWidth, arena)
-        {
-        }
-
         public SpearPattern(SpearPlacement placement, SpearFlight flight, float hitWidth, IArena arena)
             : this(Line(placement, arena), DeltaX(placement.Direction), DeltaY(placement.Direction), flight, hitWidth, arena)
         {
@@ -109,22 +97,6 @@ namespace Domain.Models
                 default:
                     throw new ArgumentException($"No spear flies {placement.Direction}");
             }
-        }
-
-        private static GridPosition[] RowLine(int row, HorizontalDirection direction, IArena arena)
-        {
-            bool forward = direction == HorizontalDirection.LeftToRight;
-            return Enumerable.Range(0, arena.Width)
-                .Select(i => new GridPosition(forward ? i : arena.Width - 1 - i, row))
-                .ToArray();
-        }
-
-        private static GridPosition[] ColumnLine(int column, VerticalDirection direction, IArena arena)
-        {
-            bool forward = direction == VerticalDirection.BottomToTop;
-            return Enumerable.Range(0, arena.Height)
-                .Select(i => new GridPosition(column, forward ? i : arena.Height - 1 - i))
-                .ToArray();
         }
     }
 }

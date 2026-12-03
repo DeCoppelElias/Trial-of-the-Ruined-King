@@ -30,8 +30,7 @@ namespace Domain.Tests
             Players = new PlayerService(player, Arena, Attacks);
             Coins = new CoinService(Logger, Arena, Players, RunRandom, coins ?? TestSettings.QuietCoins);
             SpawnSettings spawnSettings = (spawn ?? new Func<IArena, SpawnSettings>(TestSettings.QuietSpawn))(Arena);
-            Spawner = new AttackSpawner(spawnSettings, Attacks,
-                AttackFactoryRegistry.Standard(Arena, RunRandom, spawnSettings, player.HitWidth), RunRandom);
+            Spawner = new AttackSpawner(spawnSettings, Attacks, RunRandom);
             var stats = new PlayerStatsPersistence(Players, Storage);
             State = new GameStateService(new RunSeeder(RunRandom, Logger, seed), Clock, Attacks, Spawner, Players, Coins, stats);
             Flow = new RunFlow(State, Clock, Attacks, Spawner, Coins, Players);
@@ -57,7 +56,7 @@ namespace Domain.Tests
         public HammerAttack Hammer(int x, int y)
         {
             return new HammerAttack(new GridPosition(x, y), HorizontalDirection.LeftToRight,
-                new AttackTiming(1f, 0f, 1f, 1f, 1f), Arena);
+                TestSettings.Stages(1f, 0f, 1f, 1f, 1f), Arena);
         }
     }
 }

@@ -13,48 +13,37 @@ public class AttackPresenter : InitializableBehaviour
     [Header("Audio")]
     [SerializeField] private AudioPlayer _audioPlayer;
     [SerializeField] private AudioEvent _commitAudioEvent;
-    
-    [Header("Attacks")]
-    [SerializeField] private List<AttackDefinitionBase> _attackDefinitions = new List<AttackDefinitionBase>();
 
     private IAttackService _attackService;
-    private ArenaSpace _arenaSpace;
+    private AttackPresentationContext _context;
+    private Dictionary<AttackDefinition, AttackDefinitionAsset> _assets;
     private Dictionary<Attack, IAttackPresentation> _activeVisuals;
-    private Dictionary<Type, IAttackPresentationFactory> _visualBehaviors;
-    private IAttackPresentationFactoryBuilder _factoryBuilder;
 
     public event Action<GameObject> OnAttackSpawned;
 
-    public void Initialize(IAttackService attackService, ArenaSpace arenaSpace)
+    // Throws when an attack the run uses cannot be drawn, so the game refuses to start.
+    // See docs/adr/attacks.md.
+    public void Initialize(IAttackService attackService, ArenaSpace arenaSpace,
+        IReadOnlyDictionary<AttackDefinitionAssetBase, AttackDefinition> definitions)
     {
-        _attackService = attackService;
-        _arenaSpace = arenaSpace;
-        _activeVisuals = new Dictionary<Attack, IAttackPresentation>();
-        _factoryBuilder = new AttackPresentationFactoryBuilder();
+        _assets = new Dictionary<AttackDefinition, AttackDefinitionAsset>();
+        foreach (KeyValuePair<AttackDefinitionAssetBase, AttackDefinition> built in definitions)
+        {
+            if (built.Key is not AttackDefinitionAsset asset)
+                throw new ArgumentException($"{built.Key.name} cannot draw its attack");
 
-        InitializeVisualBehaviors();
-        
+            asset.CheckPresentation();
+            _assets[built.Value] = asset;
+        }
+
+        _attackService = attackService;
+        _context = new AttackPresentationContext(arenaSpace, transform, _tileVisualizer, _audioPlayer, _arenaShaker);
+        _activeVisuals = new Dictionary<Attack, IAttackPresentation>();
+
         _attackService.OnAttackAdded += OnAttackAdded;
         _attackService.OnAttackRemoved += OnAttackRemoved;
 
         MarkInitialized();
-    }
-
-    private void InitializeVisualBehaviors()
-    {
-        _visualBehaviors = new Dictionary<Type, IAttackPresentationFactory>();
-
-        foreach (IAttackDefinition attackDefinition in _attackDefinitions)
-        {
-            IAttackPresentationFactory factory = _factoryBuilder.Build(
-                attackDefinition,
-                _arenaSpace,
-                transform,
-                _tileVisualizer,
-                _audioPlayer,
-                _arenaShaker);
-            _visualBehaviors[attackDefinition.AttackType] = factory;
-        }
     }
 
     private void OnDestroy()
@@ -64,14 +53,20 @@ public class AttackPresenter : InitializableBehaviour
             _attackService.OnAttackAdded -= OnAttackAdded;
             _attackService.OnAttackRemoved -= OnAttackRemoved;
         }
-        
+
         ClearVisualization();
     }
 
     // Every frame, not every clock step: a frame can hold several steps or none.
     private void Update()
     {
-        UpdateAllAttackVisuals();
+        if (_attackService == null) return;
+
+        foreach (Attack attack in _attackService.GetActiveAttacks())
+        {
+            if (_activeVisuals.TryGetValue(attack, out IAttackPresentation presentation))
+                presentation.UpdatePresentation(attack);
+        }
     }
 
     private void OnAttackAdded(Attack attack)
@@ -88,73 +83,38 @@ public class AttackPresenter : InitializableBehaviour
 
     private void OnAttackStageChanged(Attack attack, AttackStage newStage)
     {
-        if (_activeVisuals.ContainsKey(attack))
-        {
-            _activeVisuals[attack].OnStageChanged(newStage);
-        }
-    }
-
-    private void UpdateAllAttackVisuals()
-    {
-        foreach (Attack attack in _attackService.GetActiveAttacks())
-        {
-            if (_activeVisuals.ContainsKey(attack))
-            {
-                _activeVisuals[attack].UpdatePresentation(attack);
-            }
-        }
+        if (_activeVisuals.TryGetValue(attack, out IAttackPresentation presentation))
+            presentation.OnStageChanged(newStage);
     }
 
     private void CreateVisualForAttack(Attack attack)
     {
         RemoveVisualForAttack(attack);
 
-        IAttackPresentationFactory factory = GetVisualBehaviorForAttack(attack);
-        if (factory == null)
-        {
-            Debug.LogWarning($"No visual behavior found for attack type {attack.GetType().Name}. Skipping visual creation.");
-            return;
-        }
+        if (attack.Definition == null || !_assets.TryGetValue(attack.Definition, out AttackDefinitionAsset asset))
+            throw new InvalidOperationException($"No asset draws {attack.Definition?.Name ?? attack.GetType().Name}");
 
-        IAttackPresentation presentation = factory.CreatePresentation(attack);
+        IAttackPresentation presentation = asset.CreatePresentation(attack, _context);
         _activeVisuals[attack] = presentation;
 
-        presentation.OnAttackSpawned += (instance) => OnAttackSpawned?.Invoke(instance);
+        presentation.OnAttackSpawned += instance => OnAttackSpawned?.Invoke(instance);
     }
 
     private void RemoveVisualForAttack(Attack attack)
     {
-        if (!_activeVisuals.ContainsKey(attack)) return;
+        if (!_activeVisuals.TryGetValue(attack, out IAttackPresentation presentation)) return;
 
-        IAttackPresentation presentation = _activeVisuals[attack];
         presentation.Destroy();
         _activeVisuals.Remove(attack);
     }
 
-    private IAttackPresentationFactory GetVisualBehaviorForAttack(Attack attack)
-    {
-        Type attackType = attack.GetType();
-
-        if (_visualBehaviors.ContainsKey(attackType))
-        {
-            return _visualBehaviors[attackType];
-        }
-
-        return null;
-    }
-
     public void ClearVisualization()
     {
-        foreach (IAttackPresentation controller in _activeVisuals.Values)
-        {
-            controller.Destroy();
-        }
-        
-        _activeVisuals.Clear();
-    }
+        if (_activeVisuals == null) return;
 
-    public void RegisterVisualBehavior<TAttack>(IAttackPresentationFactory behavior) where TAttack : Attack
-    {
-        _visualBehaviors[typeof(TAttack)] = behavior;
+        foreach (IAttackPresentation presentation in _activeVisuals.Values)
+            presentation.Destroy();
+
+        _activeVisuals.Clear();
     }
 }

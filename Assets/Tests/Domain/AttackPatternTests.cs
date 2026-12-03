@@ -34,10 +34,10 @@ namespace Domain.Tests
             CollectionAssert.AreEqual(new[] { new GridPosition(2, 2) }, pattern.GetAffectedArea().ToList());
         }
 
-        private SpearPattern Row(HorizontalDirection direction = HorizontalDirection.LeftToRight,
+        private SpearPattern Row(SpearDirection direction = SpearDirection.LeftToRight,
             float hitWidth = TestSettings.HitWidth)
         {
-            return new SpearPattern(0, direction, TestSettings.Flight, hitWidth, _arena);
+            return new SpearPattern(new SpearPlacement(direction, 0), TestSettings.Flight, hitWidth, _arena);
         }
 
         private static GridPosition[] Tiles(params int[] xs)
@@ -97,7 +97,7 @@ namespace Domain.Tests
         [Test]
         public void Spear_RightToLeft_StartsOnTheLastTile()
         {
-            SpearPattern pattern = Row(HorizontalDirection.RightToLeft);
+            SpearPattern pattern = Row(SpearDirection.RightToLeft);
 
             CollectionAssert.AreEqual(Tiles(4), pattern.GetDangerTiles(0, 0.2f));
             CollectionAssert.AreEqual(Tiles(0), pattern.GetDangerTiles(0, 0.8f));
@@ -105,11 +105,11 @@ namespace Domain.Tests
             Assert.AreEqual((-1, 0), (pattern.DirectionX, pattern.DirectionY));
         }
 
-        [TestCase(VerticalDirection.BottomToTop, 0, 1)]
-        [TestCase(VerticalDirection.TopToBottom, 4, -1)]
-        public void Spear_Vertical_FliesAlongItsColumn(VerticalDirection direction, int firstY, int stepY)
+        [TestCase(SpearDirection.BottomToTop, 0, 1)]
+        [TestCase(SpearDirection.TopToBottom, 4, -1)]
+        public void Spear_Vertical_FliesAlongItsColumn(SpearDirection direction, int firstY, int stepY)
         {
-            var pattern = new SpearPattern(2, direction, TestSettings.Flight, TestSettings.HitWidth, _arena);
+            var pattern = new SpearPattern(new SpearPlacement(direction, 2), TestSettings.Flight, TestSettings.HitWidth, _arena);
 
             CollectionAssert.AreEqual(new[] { new GridPosition(2, firstY) }, pattern.GetDangerTiles(0, 0.2f));
             CollectionAssert.AreEqual(new[] { new GridPosition(2, 4 - firstY) }, pattern.GetDangerTiles(0, 0.8f));
@@ -121,7 +121,7 @@ namespace Domain.Tests
         public void Spear_AMissingFirstTile_LeavesTheFlightAsItIs()
         {
             var arena = new ArenaWithMissingTiles(5, 5, new GridPosition(0, 0));
-            var pattern = new SpearPattern(0, HorizontalDirection.LeftToRight, TestSettings.Flight, TestSettings.HitWidth, arena);
+            var pattern = new SpearPattern(new SpearPlacement(SpearDirection.LeftToRight, 0), TestSettings.Flight, TestSettings.HitWidth, arena);
 
             Assert.AreEqual(-1.5f, pattern.TipAt(0f), 1e-4f);
             CollectionAssert.AreEqual(Tiles(1), pattern.GetDangerTiles(0, 0.4f));

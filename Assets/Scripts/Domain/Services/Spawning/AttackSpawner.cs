@@ -14,7 +14,6 @@ namespace Domain.Services
 
         private readonly SpawnSettings _settings;
         private readonly AttackService _attacks;
-        private readonly AttackFactoryRegistry _factories;
         private readonly RandomSource _random;
         private readonly List<ScheduledSpawn> _wave = new List<ScheduledSpawn>();
 
@@ -25,27 +24,11 @@ namespace Domain.Services
 
         public bool IsRunning { get; private set; }
 
-        public AttackSpawner(SpawnSettings settings, AttackService attacks, AttackFactoryRegistry factories, RandomSource random)
+        public AttackSpawner(SpawnSettings settings, AttackService attacks, RandomSource random)
         {
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _attacks = attacks;
-            _factories = factories;
             _random = random;
-
-            foreach (RandomAttackOption option in settings.RandomAttacks)
-            {
-                if (!factories.Knows(option.AttackType))
-                    throw new ArgumentException($"No factory builds the random attack {option.AttackType.Name}");
-            }
-
-            foreach (AttackSequence sequence in settings.Sequences)
-            {
-                foreach (SequenceStep step in sequence.Steps)
-                {
-                    if (!factories.Knows(step.Spec))
-                        throw new ArgumentException($"Sequence '{sequence.Name}' has a {step.Spec}, which no listed definition covers");
-                }
-            }
         }
 
         public void Start()
@@ -104,7 +87,7 @@ namespace Domain.Services
             {
                 AttackSequence sequence = _random.Pick(_settings.Sequences);
                 foreach (SequenceStep step in sequence.Steps)
-                    _wave.Add(ScheduledSpawn.Authored(at + step.Delay * multiplier, step.Spec, step.Timing.Multiply(multiplier)));
+                    _wave.Add(ScheduledSpawn.Authored(at + step.Delay * multiplier, step.Definition, step.Placement, multiplier));
             }
             else
             {
@@ -125,8 +108,8 @@ namespace Domain.Services
 
         private void Spawn(ScheduledSpawn due)
         {
-            Attack attack = due.Spec != null
-                ? _factories.CreateSpecificAttack(due.Spec, due.Timing)
+            Attack attack = due.Definition != null
+                ? due.Definition.Build(due.Placement, due.Multiplier)
                 : CreateRandomAttack(due.Multiplier);
 
             // No room left: the burst comes out smaller.
@@ -137,28 +120,28 @@ namespace Domain.Services
 
         private Attack CreateRandomAttack(float multiplier)
         {
-            RandomAttackOption option = _random.Pick(_settings.RandomAttacks);
-            var placement = new PlacementRule(_attacks.GetActiveAttacks(), _settings.MinFreeShare);
-            return _factories.CreateRandomAttack(option, multiplier, placement);
+            AttackDefinition definition = _random.Pick(_settings.RandomAttacks);
+            var rule = new PlacementRule(_attacks.GetActiveAttacks(), _settings.MinFreeShare);
+            return definition.CreateRandomAttack(multiplier, rule, _random);
         }
 
         private readonly struct ScheduledSpawn
         {
             public readonly float At;
-            public readonly AttackSpec Spec;
-            public readonly AttackTiming Timing;
+            public readonly AttackDefinition Definition;
+            public readonly Placement Placement;
             public readonly float Multiplier;
 
-            private ScheduledSpawn(float at, AttackSpec spec, AttackTiming timing, float multiplier)
+            private ScheduledSpawn(float at, AttackDefinition definition, Placement placement, float multiplier)
             {
                 At = at;
-                Spec = spec;
-                Timing = timing;
+                Definition = definition;
+                Placement = placement;
                 Multiplier = multiplier;
             }
 
-            public static ScheduledSpawn Authored(float at, AttackSpec spec, AttackTiming timing) =>
-                new ScheduledSpawn(at, spec, timing, 1f);
+            public static ScheduledSpawn Authored(float at, AttackDefinition definition, Placement placement, float multiplier) =>
+                new ScheduledSpawn(at, definition, placement, multiplier);
 
             // The attack and its place are rolled when it is due, against the attacks active then.
             public static ScheduledSpawn Random(float at, float multiplier) =>

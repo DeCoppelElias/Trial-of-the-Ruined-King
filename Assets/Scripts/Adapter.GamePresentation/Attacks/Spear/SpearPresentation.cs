@@ -1,8 +1,7 @@
 using Domain.Models;
-using System.Collections.Generic;
 using UnityEngine;
 
-public abstract class SpearPresentationBase : AttackPresentationBase
+public class SpearPresentation : AttackPresentationBase
 {
     private readonly ArenaSpace _arenaSpace;
     private readonly Transform _parent;
@@ -10,7 +9,6 @@ public abstract class SpearPresentationBase : AttackPresentationBase
     private readonly SpearVisualConfig _visualConfig;
     private readonly SpearAudioConfig _audioConfig;
 
-    private readonly List<GameObject> _telegraphIndicators;
     private readonly SpearPattern _pattern;
     private readonly Vector3 _direction;
     private readonly Vector3 _spearStartPosition;
@@ -22,21 +20,17 @@ public abstract class SpearPresentationBase : AttackPresentationBase
 
     private const float ChargeBackDistance = 0.3f;
 
-    protected SpearPresentationBase(
+    public SpearPresentation(
         Attack attack,
-        ArenaSpace arenaSpace,
-        Transform parent,
-        TileVisualizer tileVisualizer,
-        AudioPlayer audioPlayer,
+        AttackPresentationContext context,
         SpearVisualConfig visualConfig,
-        SpearAudioConfig audioConfig) : base(attack, tileVisualizer, audioPlayer, audioConfig.CommitAudioEvent)
+        SpearAudioConfig audioConfig) : base(attack, context.TileVisualizer, context.AudioPlayer, audioConfig.CommitAudioEvent)
     {
-        _arenaSpace = arenaSpace;
-        _parent = parent;
+        _arenaSpace = context.ArenaSpace;
+        _parent = context.Parent;
         _visualConfig = visualConfig;
         _audioConfig = audioConfig;
 
-        _telegraphIndicators = new List<GameObject>();
         _leadInDuration = attack.Stages.TimeUntilFirst(AttackStage.Commit);
 
         _pattern = (SpearPattern)attack.Pattern;
@@ -45,8 +39,15 @@ public abstract class SpearPresentationBase : AttackPresentationBase
         _spearStartPosition = _spearChargeBackPosition + _direction * ChargeBackDistance;
     }
 
-    protected abstract Quaternion CalculateSpearRotation(Vector3 direction);
-    protected abstract string GetSpearInstanceName();
+    // Points the model along its flight: the old row and column rotations.
+    private static Quaternion RotationAlong(Vector3 direction)
+    {
+        float zRotation = direction.x > 0f ? -90f
+            : direction.x < 0f ? 90f
+            : direction.z > 0f ? 0f
+            : 180f;
+        return Quaternion.Euler(90f, 0f, zRotation);
+    }
 
     // The model's pivot when the tip is where the domain says it is.
     private Vector3 SpearPositionAt(float progress)
@@ -66,7 +67,6 @@ public abstract class SpearPresentationBase : AttackPresentationBase
                 break;
 
             case AttackStage.Impact:
-                ClearTelegraphIndicators();
                 _audioPlayer.Play(_audioConfig.SpearWhooshAudioEvent);
                 break;
 
@@ -196,8 +196,6 @@ public abstract class SpearPresentationBase : AttackPresentationBase
 
     protected override void DestroyVisuals()
     {
-        ClearTelegraphIndicators();
-
         if (_instance != null)
         {
             Object.Destroy(_instance);
@@ -208,7 +206,7 @@ public abstract class SpearPresentationBase : AttackPresentationBase
     {
         if (_visualConfig.SpearPrefab == null) return;
 
-        Quaternion rotation = CalculateSpearRotation(_direction);
+        Quaternion rotation = RotationAlong(_direction);
 
         Vector3 spawnPosition = _spearStartPosition;
         spawnPosition.y = _visualConfig.SpearGroundY;
@@ -219,7 +217,7 @@ public abstract class SpearPresentationBase : AttackPresentationBase
             rotation,
             _parent);
 
-        _instance.name = GetSpearInstanceName();
+        _instance.name = "SpearProjectile";
 
         _renderer = _instance.GetComponent<Renderer>();
         if (_renderer != null && _renderer.material != null)
@@ -243,17 +241,5 @@ public abstract class SpearPresentationBase : AttackPresentationBase
         {
             _trailRenderer.enabled = false;
         }
-    }
-
-    private void ClearTelegraphIndicators()
-    {
-        foreach (GameObject indicator in _telegraphIndicators)
-        {
-            if (indicator != null)
-            {
-                Object.Destroy(indicator);
-            }
-        }
-        _telegraphIndicators.Clear();
     }
 }

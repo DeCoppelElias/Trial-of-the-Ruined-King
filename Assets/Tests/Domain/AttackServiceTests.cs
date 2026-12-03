@@ -23,7 +23,7 @@ namespace Domain.Tests
         private HammerAttack Hammer(int x = 1, int y = 1)
         {
             return new HammerAttack(new GridPosition(x, y), HorizontalDirection.LeftToRight,
-                new AttackTiming(1f, 0f, 1f, 1f, 1f), _arena);
+                TestSettings.Stages(1f, 0f, 1f, 1f, 1f), _arena);
         }
 
         [Test]
@@ -144,7 +144,7 @@ namespace Domain.Tests
         {
             var service = new AttackService();
             var attack = new HammerAttack(new GridPosition(0, 0), HorizontalDirection.LeftToRight,
-                new AttackTiming(1f, 0.5f, 0f, 0.25f, 0.5f), new RectangleArena(3, 4));
+                TestSettings.Stages(1f, 0.5f, 0f, 0.25f, 0.5f), new RectangleArena(3, 4));
 
             service.SpawnAttack(attack, 1.2f);
 
@@ -159,7 +159,7 @@ namespace Domain.Tests
             var removed = new List<Attack>();
             service.OnAttackRemoved += removed.Add;
             var attack = new HammerAttack(new GridPosition(0, 0), HorizontalDirection.LeftToRight,
-                new AttackTiming(0f, 0f, 0f, 0.02f, 0f), new RectangleArena(3, 4));
+                TestSettings.Stages(0f, 0f, 0f, 0.02f, 0f), new RectangleArena(3, 4));
 
             service.SpawnAttack(attack, 0.05f);
 

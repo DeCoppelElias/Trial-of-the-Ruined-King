@@ -22,8 +22,7 @@ namespace Domain.Tests
             _attacks = new AttackService();
             _spawned = new List<Attack>();
             var random = new RandomSource(seed);
-            _spawner = new AttackSpawner(settings, _attacks,
-                AttackFactoryRegistry.Standard(_arena, random, settings, TestSettings.HitWidth), random);
+            _spawner = new AttackSpawner(settings, _attacks, random);
             _attacks.OnAttackAdded += _spawned.Add;
         }
 
@@ -128,26 +127,28 @@ namespace Domain.Tests
         public void RandomAttacks_AvoidTheAreaOfActiveAttacks()
         {
             Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f, minFreeShare: 1f,
-                randomAttacks: new[] { TestSettings.Option<SpearRowAttack>() }));
-            var longTiming = new AttackTiming(10f, 1f, 1f, 1f, 1f);
+                randomAttacks: new[] { TestSettings.SpearDef(_arena) }));
+            AttackStages longStages = TestSettings.Stages(10f, 1f, 1f, 1f, 1f);
             for (int row = 0; row < 3; row++)
-                _attacks.SpawnAttack(TestSettings.SpearRow(row, HorizontalDirection.LeftToRight, longTiming, _arena));
+                _attacks.SpawnAttack(TestSettings.Spear(SpearDirection.LeftToRight, row, longStages, _arena));
             _spawner.Start();
 
             RunFor(StepLength);
 
             Assert.AreEqual(4, _spawned.Count);
-            Assert.AreEqual(3, ((SpearRowAttack)_spawned[3]).TargetRow);
+            SpearPlacement placed = ((SpearAttack)_spawned[3]).Placement;
+            Assert.IsTrue(placed.AlongRow, "every column crosses a taken row");
+            Assert.AreEqual(3, placed.Line);
         }
 
         [Test]
         public void RandomAttack_WithNoRoom_IsSkipped()
         {
             Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f, minFreeShare: 1f,
-                randomAttacks: new[] { TestSettings.Option<SpearRowAttack>() }));
-            var longTiming = new AttackTiming(10f, 1f, 1f, 1f, 1f);
+                randomAttacks: new[] { TestSettings.SpearDef(_arena) }));
+            AttackStages longStages = TestSettings.Stages(10f, 1f, 1f, 1f, 1f);
             for (int row = 0; row < 4; row++)
-                _attacks.SpawnAttack(TestSettings.SpearRow(row, HorizontalDirection.LeftToRight, longTiming, _arena));
+                _attacks.SpawnAttack(TestSettings.Spear(SpearDirection.LeftToRight, row, longStages, _arena));
             _spawner.Start();
 
             Assert.DoesNotThrow(() => RunFor(StepLength));
@@ -180,25 +181,6 @@ namespace Domain.Tests
             RunFor(0.9375f);
 
             Assert.AreEqual(0, _spawned.Count, "the initial delay counts again from the new start");
-        }
-
-        [Test]
-        public void ARandomAttackNoFactoryBuilds_Throws()
-        {
-            var settings = TestSettings.Spawn(_arena, randomAttacks: new[] { new RandomAttackOption(typeof(string), TestSettings.Timing) });
-
-            Assert.Throws<ArgumentException>(() => Build(settings));
-        }
-
-        [Test]
-        public void ASequenceWithASpearThatHasNoDefinition_Throws()
-        {
-            var settings = TestSettings.Spawn(_arena, sequences: new[]
-            {
-                TestSettings.Sequence(_arena, (0f, new SpearRowSpec(0, HorizontalDirection.LeftToRight)))
-            });
-
-            Assert.Throws<ArgumentException>(() => Build(settings));
         }
     }
 }

@@ -19,19 +19,14 @@ namespace Domain.Tests
         private static SpawnSettings Settings(IArena arena)
         {
             var sequence = TestSettings.Sequence(arena,
-                (0f, new SpearRowSpec(0, HorizontalDirection.LeftToRight)),
+                (0f, new SpearPlacement(SpearDirection.LeftToRight, 0)),
                 (0.5f, TestSettings.Hammer(1, 1)),
-                (1f, new SpearColumnSpec(2, VerticalDirection.TopToBottom)));
+                (1f, new SpearPlacement(SpearDirection.TopToBottom, 2)));
 
             return TestSettings.Spawn(arena, initialDelay: 1f, startGap: 2f, endGap: 0.5f,
                 startMultiplier: 1f, endMultiplier: 0.5f, ramp: 20f, minBurst: 1, maxBurst: 3,
                 minOffset: 0.1f, maxOffset: 0.4f, minFreeShare: 0.5f, randomAttackWeight: 0.7f,
-                randomAttacks: new[]
-                {
-                    TestSettings.Option<SpearRowAttack>(),
-                    TestSettings.Option<SpearColumnAttack>(),
-                    TestSettings.Option<HammerAttack>()
-                },
+                randomAttacks: new AttackDefinition[] { TestSettings.SpearDef(arena), TestSettings.HammerDef(arena) },
                 sequences: new[] { sequence });
         }
 

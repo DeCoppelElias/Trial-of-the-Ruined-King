@@ -35,7 +35,6 @@ MonoBehaviour:
   randomAttackWeight: 0.8
   attackDefinitions:
   - {fileID: 11400000, guid: fe05801c4ef691b4e9b6c50e5aff449c, type: 2}
-  - {fileID: 11400000, guid: db200971ffb81bd408158bf8063c2728, type: 2}
   - {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
   attackSequences:
   - {fileID: 11400000, guid: 1c2963a1bb3785945b9cf8f747a5c4cc, type: 2}

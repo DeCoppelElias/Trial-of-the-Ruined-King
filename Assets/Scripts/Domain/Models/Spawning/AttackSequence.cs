@@ -7,26 +7,26 @@ namespace Domain.Models
     public sealed class SequenceStep
     {
         public float Delay { get; }
-        public AttackSpec Spec { get; }
-        public AttackTiming Timing { get; }
+        public AttackDefinition Definition { get; }
+        public Placement Placement { get; }
 
-        public SequenceStep(float delay, AttackSpec spec, AttackTiming timing)
+        public SequenceStep(float delay, AttackDefinition definition, Placement placement)
         {
             Delay = delay;
-            Spec = spec ?? throw new ArgumentNullException(nameof(spec));
+            Definition = definition;
             // A copy, so the asset it came from cannot change it after it was checked.
-            Timing = RandomAttackOption.Copy(timing ?? throw new ArgumentNullException(nameof(timing)));
+            Placement = placement?.Copy();
         }
     }
 
     // A hand-authored wave. A broken one throws when built, so a bad asset fails
-    // loudly. See docs/adr/domain-spawning.md.
+    // loudly. See docs/adr/attacks.md.
     public sealed class AttackSequence
     {
         public string Name { get; }
         public IReadOnlyList<SequenceStep> Steps { get; }
 
-        public AttackSequence(string name, IEnumerable<SequenceStep> steps, IArena arena)
+        public AttackSequence(string name, IEnumerable<SequenceStep> steps)
         {
             Name = name;
             if (steps == null) throw new ArgumentException($"Sequence '{name}' has no steps");
@@ -42,8 +42,17 @@ namespace Domain.Models
                     throw new ArgumentException($"Sequence '{name}' step {i} is empty");
                 if (float.IsNaN(step.Delay) || step.Delay < 0f)
                     throw new ArgumentException($"Sequence '{name}' step {i} has a negative delay");
-                if (!step.Spec.FitsIn(arena))
-                    throw new ArgumentException($"Sequence '{name}' step {i} ({step.Spec}) is outside the arena");
+                if (step.Definition == null)
+                    throw new ArgumentException($"Sequence '{name}' step {i} has no attack");
+
+                try
+                {
+                    step.Definition.CheckPlacement(step.Placement);
+                }
+                catch (ArgumentException e)
+                {
+                    throw new ArgumentException($"Sequence '{name}' step {i}: {e.Message}", e);
+                }
             }
 
             // OrderBy is stable, so steps with the same delay keep their authored order.

@@ -40,7 +40,7 @@ public class RunSettings : ScriptableObject
     [Range(0.5f, 1f)] public float minFreePercentage = 0.5f;
     [Range(0f, 1f), Tooltip("Probability of a burst of random attacks rather than a sequence.")]
     public float randomAttackWeight = 0.8f;
-    public List<AttackDefinitionBase> attackDefinitions = new List<AttackDefinitionBase>();
+    public List<AttackDefinitionAssetBase> attackDefinitions = new List<AttackDefinitionAssetBase>();
     public List<AttackSequenceDefinition> attackSequences = new List<AttackSequenceDefinition>();
 
     [Header("Coins")]
@@ -48,35 +48,43 @@ public class RunSettings : ScriptableObject
     public float coinMinDistanceFromPlayer = 3f;
     public int coinGoldValue = 1;
 
-    // Throws when an attack or sequence is broken, so the game refuses to start.
-    public SpawnSettings BuildSpawnSettings(IArena arena)
+    // Builds every attack the run uses once, from the random list and from every
+    // sequence, so one asset always gives one definition. Throws on a broken asset.
+    public IReadOnlyDictionary<AttackDefinitionAssetBase, AttackDefinition> BuildAttackDefinitions(IArena arena, float hitWidth)
+    {
+        var built = new Dictionary<AttackDefinitionAssetBase, AttackDefinition>();
+
+        foreach (AttackDefinitionAssetBase asset in attackDefinitions)
+        {
+            if (asset == null) throw new ArgumentException($"{name} has an empty attack definition slot");
+            Add(asset);
+        }
+
+        foreach (AttackSequenceDefinition sequence in attackSequences)
+        {
+            if (sequence == null) throw new ArgumentException($"{name} has an empty attack sequence slot");
+            foreach (AttackDefinitionAssetBase asset in sequence.Attacks) Add(asset);
+        }
+
+        return built;
+
+        void Add(AttackDefinitionAssetBase asset)
+        {
+            if (!built.ContainsKey(asset)) built[asset] = asset.BuildDefinition(arena, hitWidth);
+        }
+    }
+
+    // Throws when a sequence is broken, so the game refuses to start.
+    public SpawnSettings BuildSpawnSettings(IReadOnlyDictionary<AttackDefinitionAssetBase, AttackDefinition> definitions)
     {
         var difficulty = new DifficultyCurve(difficultyRampDuration, timeBetweenAttacks, minTimeBetweenAttacks,
             attackTimingMultiplier, minAttackTimingMultiplier);
 
-        var randomAttacks = attackDefinitions.Select(definition => definition != null
-            ? BuildOption(definition)
-            : throw new ArgumentException($"{name} has an empty attack definition slot"));
-
-        var sequences = attackSequences.Select(sequence => sequence != null
-            ? sequence.ToAttackSequence(arena)
-            : throw new ArgumentException($"{name} has an empty attack sequence slot"));
+        var randomAttacks = attackDefinitions.Select(asset => definitions[asset]);
+        var sequences = attackSequences.Select(sequence => sequence.ToAttackSequence(definitions));
 
         return new SpawnSettings(initialDelay, difficulty, minSimultaneousAttacks, maxSimultaneousAttacks,
             minAttackOffset, maxAttackOffset, minFreePercentage, randomAttackWeight, randomAttacks, sequences);
-    }
-
-    // Names the definition, so a broken one can be found.
-    private static RandomAttackOption BuildOption(AttackDefinitionBase definition)
-    {
-        try
-        {
-            return definition.BuildOption();
-        }
-        catch (ArgumentException e)
-        {
-            throw new ArgumentException($"{definition.name}: {e.Message}", e);
-        }
     }
 
     public CoinSettings BuildCoinSettings()

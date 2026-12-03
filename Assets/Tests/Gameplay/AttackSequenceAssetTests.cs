@@ -7,10 +7,10 @@ using UnityEditor;
 
 namespace Gameplay.Tests
 {
-    // Checks the run's assets themselves. Step parameters are [SerializeReference], so
-    // renaming or moving a parameter type empties them silently. Building the run's
+    // Checks the run's assets themselves. Placements are [SerializeReference], so
+    // renaming or moving a placement type empties steps silently. Building the run's
     // settings throws on any broken asset, as the game does at startup.
-    // See docs/adr/domain-spawning.md.
+    // See docs/adr/attacks.md.
     [TestFixture]
     public class AttackSequenceAssetTests
     {
@@ -23,11 +23,31 @@ namespace Gameplay.Tests
             return settings;
         }
 
-        private static IEnumerable<TestCaseData> AllSequences()
+        private static IEnumerable<TestCaseData> AllOf(string typeName)
         {
-            return AssetDatabase.FindAssets("t:" + nameof(AttackSequenceDefinition))
+            return AssetDatabase.FindAssets("t:" + typeName)
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .Select(path => new TestCaseData(path).SetName(System.IO.Path.GetFileNameWithoutExtension(path)));
+        }
+
+        private static IEnumerable<TestCaseData> AllSequences() => AllOf(nameof(AttackSequenceDefinition));
+        private static IEnumerable<TestCaseData> AllDefinitions() => AllOf(nameof(AttackDefinitionAssetBase));
+
+        // Every attack asset in the project, built as the run would build it.
+        private static Dictionary<AttackDefinitionAssetBase, AttackDefinition> BuildEveryDefinition(RunSettings settings)
+        {
+            var arena = new RectangleArena(settings.arenaWidth, settings.arenaHeight);
+            return AssetDatabase.FindAssets("t:" + nameof(AttackDefinitionAssetBase))
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<AttackDefinitionAssetBase>)
+                .ToDictionary(asset => asset, asset => asset.BuildDefinition(arena, settings.playerHitWidth));
+        }
+
+        // At both ends of the run's difficulty, as building the run checks for listed assets.
+        private static void AssertStagesHoldAcrossTheRun(RunSettings settings, AttackDefinition definition)
+        {
+            Assert.DoesNotThrow(() => definition.StagesAt(settings.attackTimingMultiplier));
+            Assert.DoesNotThrow(() => definition.StagesAt(settings.minAttackTimingMultiplier));
         }
 
         [Test]
@@ -42,44 +62,38 @@ namespace Gameplay.Tests
         {
             var settings = LoadRunSettings();
             var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(path);
-            var arena = new RectangleArena(settings.arenaWidth, settings.arenaHeight);
 
             AttackSequence built = null;
-            Assert.DoesNotThrow(() => built = sequence.ToAttackSequence(arena));
+            Assert.DoesNotThrow(() => built = sequence.ToAttackSequence(BuildEveryDefinition(settings)));
             foreach (SequenceStep step in built.Steps)
-                AssertTimingHoldsAcrossTheRun(settings, step.Timing);
+                AssertStagesHoldAcrossTheRun(settings, step.Definition);
         }
 
-        private static IEnumerable<TestCaseData> AllDefinitions()
+        // An emptied step is what a renamed placement type leaves behind.
+        [TestCaseSource(nameof(AllSequences))]
+        public void Sequence_EveryStepHasAnAttackAndAPlacement(string path)
         {
-            return AssetDatabase.FindAssets("t:" + nameof(AttackDefinitionBase))
-                .Select(AssetDatabase.GUIDToAssetPath)
-                .Select(path => new TestCaseData(path).SetName(System.IO.Path.GetFileNameWithoutExtension(path)));
+            var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(path);
+
+            Assert.IsNotEmpty(sequence.steps);
+            for (int i = 0; i < sequence.steps.Count; i++)
+            {
+                Assert.IsNotNull(sequence.steps[i].definition, $"step {i} has no attack");
+                Assert.IsNotNull(sequence.steps[i].placement, $"step {i} has no placement");
+            }
         }
 
         // Also covers definitions the Run Settings asset does not list yet.
         [TestCaseSource(nameof(AllDefinitions))]
-        public void Definition_TimingHoldsAcrossTheRun(string path)
+        public void Definition_BuildsAndHoldsAcrossTheRun(string path)
         {
-            var definition = AssetDatabase.LoadAssetAtPath<AttackDefinitionBase>(path);
+            var settings = LoadRunSettings();
+            var asset = AssetDatabase.LoadAssetAtPath<AttackDefinitionAssetBase>(path);
+            var arena = new RectangleArena(settings.arenaWidth, settings.arenaHeight);
 
-            AssertTimingHoldsAcrossTheRun(LoadRunSettings(), definition.attackTiming);
-        }
-
-        // Also covers definitions the Run Settings asset does not list yet.
-        [TestCaseSource(nameof(AllDefinitions))]
-        public void Definition_BuildsItsOption(string path)
-        {
-            var definition = AssetDatabase.LoadAssetAtPath<AttackDefinitionBase>(path);
-
-            Assert.DoesNotThrow(() => definition.BuildOption());
-        }
-
-        // At both ends of the run's difficulty, as building the run checks for listed assets.
-        private static void AssertTimingHoldsAcrossTheRun(RunSettings settings, AttackTiming timing)
-        {
-            Assert.DoesNotThrow(() => timing.Multiply(settings.attackTimingMultiplier).ToStages());
-            Assert.DoesNotThrow(() => timing.Multiply(settings.minAttackTimingMultiplier).ToStages());
+            AttackDefinition definition = null;
+            Assert.DoesNotThrow(() => definition = asset.BuildDefinition(arena, settings.playerHitWidth));
+            AssertStagesHoldAcrossTheRun(settings, definition);
         }
 
         [Test]
@@ -87,20 +101,19 @@ namespace Gameplay.Tests
         {
             var settings = LoadRunSettings();
             var arena = new RectangleArena(settings.arenaWidth, settings.arenaHeight);
-            var random = new RandomSource(1);
 
             Assert.DoesNotThrow(() =>
             {
                 var player = new Player(settings.playerHealth, settings.playerStart, null, settings.playerHitWidth);
-                SpawnSettings spawn = settings.BuildSpawnSettings(arena);
-                new AttackSpawner(spawn, new AttackService(),
-                    AttackFactoryRegistry.Standard(arena, random, spawn, player.HitWidth), random);
+                var definitions = settings.BuildAttackDefinitions(arena, player.HitWidth);
+                SpawnSettings spawn = settings.BuildSpawnSettings(definitions);
+                new AttackSpawner(spawn, new AttackService(), new RandomSource(1));
             });
             Assert.DoesNotThrow(() => settings.BuildCoinSettings());
             Assert.AreEqual(TileType.Floor, arena.GetTileType(settings.playerStart), "the player start is a floor tile");
         }
 
-        // Grid positions are serialized by field name inside the step parameters.
+        // Grid positions are serialized by field name inside the placements.
         [Test]
         public void HammerPositions_LoadFromTheAsset()
         {
@@ -108,9 +121,9 @@ namespace Gameplay.Tests
                 "Assets/Scriptable Objects/Attacks/Attack Sequences/Hammer Corner Top Right Easy.asset");
 
             var positions = sequence.steps
-                .Select(step => step.parameters)
-                .OfType<HammerParameters>()
-                .Select(hammer => hammer.hammerPosition)
+                .Select(step => step.placement)
+                .OfType<HammerPlacement>()
+                .Select(hammer => hammer.Middle)
                 .ToList();
 
             CollectionAssert.AreEqual(

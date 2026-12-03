@@ -13,105 +13,61 @@ MonoBehaviour:
   m_Name: Alternating Rows Easy
   m_EditorClassIdentifier: Gameplay::AttackSequenceDefinition
   sequenceName: Alternating Rows Easy
-  description: Rows are hit in an alternating way.
   steps:
-  - attackType: 0
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
     delayFromStart: 0
-    parameters:
+    placement:
       rid: 3798220545572471256
-    overrideTiming: 0
-    timingOverride:
-      TelegraphDuration: 0
-      CommitDuration: 0
-      ImpactDuration: 0
-      RecoveryDuration: 0
-  - attackType: 0
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
     delayFromStart: 0
-    parameters:
+    placement:
       rid: 3798220545572471257
-    overrideTiming: 0
-    timingOverride:
-      TelegraphDuration: 0
-      CommitDuration: 0
-      ImpactDuration: 0
-      RecoveryDuration: 0
-  - attackType: 0
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
     delayFromStart: 1
-    parameters:
+    placement:
       rid: 3798220545572471258
-    overrideTiming: 0
-    timingOverride:
-      TelegraphDuration: 0
-      CommitDuration: 0
-      ImpactDuration: 0
-      RecoveryDuration: 0
-  - attackType: 0
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
     delayFromStart: 1
-    parameters:
+    placement:
       rid: 3798220545572471259
-    overrideTiming: 0
-    timingOverride:
-      TelegraphDuration: 0
-      CommitDuration: 0
-      ImpactDuration: 0
-      RecoveryDuration: 0
-  - attackType: 0
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
     delayFromStart: 2
-    parameters:
+    placement:
       rid: 3798220545572471260
-    overrideTiming: 0
-    timingOverride:
-      TelegraphDuration: 0
-      CommitDuration: 0
-      ImpactDuration: 0
-      RecoveryDuration: 0
-  - attackType: 0
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
     delayFromStart: 2
-    parameters:
+    placement:
       rid: 3798220545572471261
-    overrideTiming: 0
-    timingOverride:
-      TelegraphDuration: 0
-      CommitDuration: 0
-      ImpactDuration: 0
-      RecoveryDuration: 0
-  baseAttackTiming:
-    TelegraphDuration: 0.75
-    WarningDuration: 0.25
-    CommitDuration: 0
-    ImpactDuration: 0.4
-    RecoveryDuration: 0
-  difficultyRating: 1
   references:
     version: 2
     RefIds:
     - rid: 3798220545572471256
-      type: {class: SpearRowParameters, ns: , asm: Gameplay}
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
       data:
-        row: 0
-        rowDirection: 0
+        Direction: 0
+        Line: 0
     - rid: 3798220545572471257
-      type: {class: SpearRowParameters, ns: , asm: Gameplay}
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
       data:
-        row: 2
-        rowDirection: 0
+        Direction: 0
+        Line: 2
     - rid: 3798220545572471258
-      type: {class: SpearRowParameters, ns: , asm: Gameplay}
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
       data:
-        row: 1
-        rowDirection: 0
+        Direction: 0
+        Line: 1
     - rid: 3798220545572471259
-      type: {class: SpearRowParameters, ns: , asm: Gameplay}
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
       data:
-        row: 3
-        rowDirection: 0
+        Direction: 0
+        Line: 3
     - rid: 3798220545572471260
-      type: {class: SpearRowParameters, ns: , asm: Gameplay}
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
       data:
-        row: 0
-        rowDirection: 0
+        Direction: 0
+        Line: 0
     - rid: 3798220545572471261
-      type: {class: SpearRowParameters, ns: , asm: Gameplay}
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
       data:
-        row: 2
-        rowDirection: 0
+        Direction: 0
+        Line: 2

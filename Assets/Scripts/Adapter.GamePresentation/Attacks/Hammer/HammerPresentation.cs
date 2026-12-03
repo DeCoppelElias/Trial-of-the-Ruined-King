@@ -35,17 +35,13 @@ public class HammerPresentation : AttackPresentationBase
 
     public HammerPresentation(
         HammerAttack attack,
-        ArenaSpace arenaSpace,
-        Transform parent,
-        TileVisualizer tileVisualizer,
-        ArenaShaker arenaShaker,
-        AudioPlayer audioPlayer,
+        AttackPresentationContext context,
         HammerVisualConfig visualConfig,
-        HammerAudioConfig audioConfig) : base(attack, tileVisualizer, audioPlayer, audioConfig.CommitAudio)
+        HammerAudioConfig audioConfig) : base(attack, context.TileVisualizer, context.AudioPlayer, audioConfig.CommitAudio)
     {
-        _arenaSpace = arenaSpace;
-        _parent = parent;
-        _arenaShaker = arenaShaker;
+        _arenaSpace = context.ArenaSpace;
+        _parent = context.Parent;
+        _arenaShaker = context.ArenaShaker;
 
         _visualConfig = visualConfig;
         _audioConfig = audioConfig;

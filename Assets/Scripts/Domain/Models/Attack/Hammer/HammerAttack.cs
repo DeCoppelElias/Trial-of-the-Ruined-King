@@ -7,11 +7,6 @@ namespace Domain.Models
         public GridPosition Middle { get; private set; }
         public HorizontalDirection Direction { get; private set; }
 
-        public HammerAttack(GridPosition middle, HorizontalDirection direction, AttackTiming timing, IArena arena)
-            : this(middle, direction, timing.ToStages(), arena)
-        {
-        }
-
         public HammerAttack(GridPosition middle, HorizontalDirection direction, AttackStages stages, IArena arena)
             : base(stages, new InstantAreaPattern(CalculateHammerPositions(middle, direction, arena), arena))
         {

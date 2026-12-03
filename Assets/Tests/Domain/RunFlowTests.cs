@@ -18,7 +18,7 @@ namespace Domain.Tests
         private HammerAttack LingeringHammer(TestRun run)
         {
             return new HammerAttack(new GridPosition(1, 1), HorizontalDirection.LeftToRight,
-                new AttackTiming(1f, 0f, 1f, 3f, 1f), run.Arena);
+                TestSettings.Stages(1f, 0f, 1f, 3f, 1f), run.Arena);
         }
 
         [Test]
@@ -84,7 +84,7 @@ namespace Domain.Tests
             bool fromLeft = coinTile.GridX > 0;
             var direction = fromLeft ? HorizontalDirection.LeftToRight : HorizontalDirection.RightToLeft;
             _run.Players.MovePlayer(new GridPosition(coinTile.GridX + (fromLeft ? -1 : 1), coinTile.GridY));
-            _run.Attacks.SpawnAttack(new HammerAttack(coinTile, direction, new AttackTiming(1f, 0f, 1f, 1f, 1f), _run.Arena));
+            _run.Attacks.SpawnAttack(new HammerAttack(coinTile, direction, TestSettings.Stages(1f, 0f, 1f, 1f, 1f), _run.Arena));
             _run.Clock.Advance(1f);
             _run.Clock.Advance(1f);
             _run.Clock.Advance(0.1f);

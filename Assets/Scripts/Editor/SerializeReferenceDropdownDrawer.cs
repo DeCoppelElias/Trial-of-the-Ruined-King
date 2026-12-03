@@ -1,16 +1,17 @@
+using Domain.Models;
 using UnityEngine;
 using UnityEditor;
 using System;
 using System.Linq;
 
-[CustomPropertyDrawer(typeof(AttackStepParametersBase), true)]
+[CustomPropertyDrawer(typeof(Placement), true)]
 public class SerializeReferenceDropdownDrawer : PropertyDrawer
 {
     public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
     {
         EditorGUI.BeginProperty(position, label, property);
 
-        var baseType = typeof(AttackStepParametersBase);
+        var baseType = typeof(Placement);
         var types = TypeCache.GetTypesDerivedFrom(baseType)
             .Where(t => !t.IsAbstract)
             .ToArray();

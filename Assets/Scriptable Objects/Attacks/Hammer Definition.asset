@@ -10,14 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8f8df27eb31cf8344a84c5276c3703cc, type: 3}
-  m_Name: Hammer Attack Definition
-  m_EditorClassIdentifier: GamePresentation::HammerAttackDefinition
-  attackTiming:
-    TelegraphDuration: 2.25
-    WarningDuration: 0.25
-    CommitDuration: 0.2
-    ImpactDuration: 0.1
-    RecoveryDuration: 1
+  m_Name: Hammer Definition
+  m_EditorClassIdentifier: GamePresentation::HammerDefinitionAsset
+  stages:
+  - Stage: 1
+    Duration: 2.25
+  - Stage: 2
+    Duration: 0.25
+  - Stage: 3
+    Duration: 0.2
+  - Stage: 4
+    Duration: 0.1
+  - Stage: 5
+    Duration: 1
   visualConfig:
     HammerPrefab: {fileID: 2258520135537064600, guid: 7d704080d17b8894590270b6d5bbf94c, type: 3}
     InitialScale: {x: 1, y: 1, z: 1}

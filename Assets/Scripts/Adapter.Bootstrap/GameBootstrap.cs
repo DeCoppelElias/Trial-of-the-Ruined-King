@@ -59,6 +59,7 @@ public class GameBootstrap : MonoBehaviour
     private AttackSpawner _attackSpawner;
     private RunFlow _runFlow;
     private ArenaSpace _arenaSpace;
+    private IReadOnlyDictionary<AttackDefinitionAssetBase, AttackDefinition> _attackDefinitions;
 
     private void Awake()
     {
@@ -91,8 +92,9 @@ public class GameBootstrap : MonoBehaviour
         return allSet;
     }
 
-    // RunSettings throws on a broken attack, sequence or player start, so the game refuses
-    // to start rather than play without it. See docs/adr/domain-spawning.md.
+    // RunSettings throws on a broken attack, sequence or player start, and the attack
+    // presenter on an attack it cannot draw, so the game refuses to start rather than
+    // play without it. See docs/adr/attacks.md.
     private void BuildServices()
     {
         _runSeeder = new RunSeeder(_runRandom, _logger, _runSettings.useFixedSeed ? _runSettings.fixedSeed : (int?)null);
@@ -103,9 +105,9 @@ public class GameBootstrap : MonoBehaviour
         _playerService = new PlayerService(_player, _arena, _attackService, _logger);
         _playerPersistence = new PlayerStatsPersistence(_playerService, new PlayerPrefsStorage());
         _coinService = new CoinService(_logger, _arena, _playerService, _runRandom, _runSettings.BuildCoinSettings());
-        SpawnSettings spawnSettings = _runSettings.BuildSpawnSettings(_arena);
-        _attackSpawner = new AttackSpawner(spawnSettings, _attackService,
-            AttackFactoryRegistry.Standard(_arena, _runRandom, spawnSettings, _player.HitWidth), _runRandom);
+        _attackDefinitions = _runSettings.BuildAttackDefinitions(_arena, _player.HitWidth);
+        SpawnSettings spawnSettings = _runSettings.BuildSpawnSettings(_attackDefinitions);
+        _attackSpawner = new AttackSpawner(spawnSettings, _attackService, _runRandom);
         _gameStateService = new GameStateService(_runSeeder, _timeService, _attackService, _attackSpawner,
             _playerService, _coinService, _playerPersistence);
         _runFlow = new RunFlow(_gameStateService, _timeService, _attackService, _attackSpawner, _coinService, _playerService);
@@ -127,7 +129,7 @@ public class GameBootstrap : MonoBehaviour
             floating.Initialize(_cosmeticRandom);
 
         _tileVisualizer.Initialize(_arena, _arenaSpace);
-        _attackPresenter.Initialize(_attackService, _arenaSpace);
+        _attackPresenter.Initialize(_attackService, _arenaSpace, _attackDefinitions);
         _arenaPresenter.Initialize(_arena, _arenaSpace, _gameStateService);
         _playerHitPresenter.Initialize(_timeService, _playerService);
         _arenaShaker.Initialize(_timeService, _cosmeticRandom);
