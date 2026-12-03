@@ -1,9 +1,12 @@
+using System;
+
 namespace Domain.Models
 {
-    public readonly struct TimedStage
+    [Serializable]
+    public struct TimedStage
     {
-        public AttackStage Stage { get; }
-        public float Duration { get; }
+        public AttackStage Stage;
+        public float Duration;
 
         public TimedStage(AttackStage stage, float duration)
         {
