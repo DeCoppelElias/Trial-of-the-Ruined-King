@@ -24,13 +24,16 @@ The game:
 - [Achievements](achievements.md): milestones across runs.
 - [Challenge modes](challenge-modes.md): seeded runs and other rulesets.
 - [Accessibility](accessibility.md): options for reading attacks.
-- [Tutorial and end card](tutorial-and-end-card.md): the start and end of the demo loop.
+- [Main menu, tutorial and end card](main-menu-tutorial-and-end-card.md): the start and end of the demo loop, with a shop button that says coming soon.
 - [Demo scope](demo-scope.md): what the PC demo must prove, with the original vision document.
-- [Attack effects](attack-effects.md): trails, glows, particles and decals that sell each attack stage.
+- [Look and feel review](look-and-feel-review.md): one visual direction for the menu, Intro, player, King and arena.
+- [Attack visuals](attack-visuals.md): effects and models that make each attack feel epic.
+- [Audio](audio.md): music, ambience and sound effects in one sound direction.
+- [New attacks](new-attacks.md): a brainstorm, then attacks until there are 3 to 5.
 - [Sword sweep](sword-sweep.md): a fast sword that sweeps three edge tiles.
 - [Pause menu](pause-menu.md): pause a run with Escape or a button, as a clock hold.
 - [Movement](movement.md): how a move feels and how much leeway a dodge gets.
-- [Quick restart](quick-restart.md): go again after a death in fewer steps.
+- [Game over flow](game-over-flow.md): a redesign from the killing hit back into the next run.
 - [Revive](revive.md): a wounded recovery challenge instead of the game over screen.
 - [Scoring](scoring.md): what a run's score counts.
 - [Invulnerability](invulnerability.md): a short window after a hit in which the player cannot be hurt.
@@ -53,4 +56,5 @@ Tooling:
 - [Unity MCP](unity-mcp.md): an agent drives the open editor, scenes and screenshots.
 - [Documentation and comment rules](documentation-rules.md): what documents and code comments may say, never what the code does.
 - [Naming rules](naming-rules.md): a method's name says what it does, not when it is called.
+- [Android APK](android-apk.md): a basic portrait build for phones, shared on a GitHub release.
 - [Roadmap pane](roadmap-pane.md): a pane beside the chat showing the roadmap, ideas and decisions of any groundwork project.

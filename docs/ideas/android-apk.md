@@ -1,0 +1,31 @@
+# Android APK
+
+Status: planned, see the [roadmap entry](../roadmap/android-apk.md).
+
+## What it does
+
+A basic Android build of the demo, in portrait, for the owner and friends to
+play on their phones. The APK is debug-signed and shared as a file on a
+GitHub release. Swipes are read as moves with a distance threshold and one
+move per swipe, the camera frames the arena on a phone screen, and the run
+pauses when the app goes to the background.
+
+Sharing through a store, signing keys, performance work beyond running
+smoothly, and touch buttons are left out.
+
+## Why it is interesting
+
+Mobile is the main target, and the demo ships on PC. A phone build tells
+early whether swiping feels good and whether the arena fits a tall screen.
+
+## What it would touch
+
+The Android player settings and package name, the touch input bindings, the
+camera and UI layout on phones, and the release process.
+
+## Open questions
+
+- From 2027, Android asks for verified developers even for installs outside
+  a store. Does a free hobbyist developer account cover friends' phones?
+- The repository is public, so anyone can download a released APK. Is that
+  fine?

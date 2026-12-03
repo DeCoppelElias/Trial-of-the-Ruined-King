@@ -1,6 +1,6 @@
 # Difficulty curve
 
-Status: idea.
+Status: planned, see the [roadmap entry](../roadmap/difficulty-curve.md).
 
 ## What it does
 

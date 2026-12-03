@@ -23,7 +23,8 @@ hammer.
 ## What it would touch
 
 A new attack, its pattern, domain definition, asset and presentation, as the
-[attacks](../adr/attacks.md) decision describes. The effects come from [attack effects](attack-effects.md).
+[attacks](../adr/attacks.md) decision describes. The effects come from [attack visuals](attack-visuals.md). It is a candidate
+for the [new attacks](new-attacks.md) entry.
 
 ## Open questions
 

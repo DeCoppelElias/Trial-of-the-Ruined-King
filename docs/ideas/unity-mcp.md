@@ -1,6 +1,6 @@
 # Unity MCP
 
-Status: idea.
+Status: planned, see the [roadmap entry](../roadmap/unity-mcp.md).
 
 ## What it does
 

@@ -1,6 +1,6 @@
-# Attack effects
+# Attack visuals
 
-Status: idea.
+Status: planned, see the [roadmap entry](../roadmap/attack-visuals.md).
 
 ## What it does
 
@@ -10,9 +10,14 @@ at the end of the telegraph. Dust and a shockwave ring when the hammer lands.
 Slash marks and cracks that fade from the tiles after impact. A short screen
 flash on impact, on top of the arena shake and hit stop the game has already.
 
+Attacks are the part of the game that has to feel epic, so their look gets an
+entry of its own. It follows the direction the
+[look and feel review](look-and-feel-review.md) sets.
+
 Weapons stay low-poly models, from the asset packs first and built only when no
 pack model fits. The effects are code, shaders, particles and decals, not
-hand-made art.
+hand-made art. A search for other 3D asset packs may find weapons for more
+attacks.
 
 A browser prototype shows the look for the spears, the hammer and a
 [sword sweep](sword-sweep.md):
@@ -31,6 +36,8 @@ Each attack's presentation, the tile visuals, materials and shaders, particle
 systems, and camera effects. The spear already has a trail renderer.
 
 ## Open questions
+
+- Which asset packs fit the direction, and what do they cost?
 
 - Which render pipeline features can the effects use, such as decals and bloom?
 - Does each effect follow game time, so it slows and pauses with the run? See the [game clock](../adr/game-clock.md).

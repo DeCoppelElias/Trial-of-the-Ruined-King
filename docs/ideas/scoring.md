@@ -23,6 +23,8 @@ read it.
 
 ## Open questions
 
-- One measure, or a mix?
+- One measure, or a mix? The demo keeps one point per completed attack.
+- Should near misses score? Reconsidered in the grill of
+  [King commentary](king-commentary.md), which needs near misses anyway.
 - Does a cancelled attack ever count?
 - Does it change once [realms](realms.md) exist?

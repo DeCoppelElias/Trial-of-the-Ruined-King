@@ -1,6 +1,6 @@
 # King commentary
 
-Status: idea.
+Status: planned, see the [roadmap entry](../roadmap/king-commentary.md).
 
 ## What it does
 
@@ -22,8 +22,10 @@ how far his tone has come, and text or voice shown over the arena.
 
 ## Open questions
 
-- First step: comments only, with no warming up yet? Suggested, to be grilled.
-- Text, voice, or both?
+- The first step is text lines only, shown in an epic way, with no warming up
+  yet. How are they shown, on PC and on a phone?
+- Voice later?
+- What counts as a near miss? The [movement](movement.md) entry may define it.
 - What counts as keeping trying: runs played, time played, or personal bests?
 - His story, and how the arc ends.
 - Later: dialogue driven by AI, and more Kings with their own personalities.
