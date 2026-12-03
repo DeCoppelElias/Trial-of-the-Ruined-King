@@ -20,4 +20,4 @@ version.
 
 - Which service, and how to handle cheating once scores are public?
 - A shareable end card with the score, for the demo? See
-  [tutorial and end card](tutorial-and-end-card.md).
+  [main menu, tutorial and end card](main-menu-tutorial-and-end-card.md).

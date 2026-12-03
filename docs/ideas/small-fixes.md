@@ -1,6 +1,6 @@
 # Small fixes
 
-Status: idea.
+Status: planned, see the [roadmap entry](../roadmap/small-fixes.md).
 
 ## What it does
 

@@ -1,26 +1,39 @@
 # Demo scope
 
-Status: idea.
+Status: planned, see the [roadmap](../roadmap/README.md), entries 17 to 30.
 
 ## What it does
 
-Defines what the PC demo must prove before the game moves to mobile. This file
-holds the owner's original vision document, below, as input for the grill that
-turns the demo into roadmap entries.
+Defines what the PC demo must prove before the game moves to mobile. A grill
+turned it into the roadmap's demo entries. It also holds the owner's
+original vision document, below.
+
+The demo ships on PC, fullscreen, with the portrait play area centred. A
+basic Android APK for the owner and friends comes last and is the first
+thing to cut. Friends and strangers on itch.io get the same release, and
+each tester is asked three things:
+
+1. Was it fun, and did you want to play again?
+2. Did any death feel unfair?
+3. What would have kept you playing longer?
+
+From the vision's must-haves, the shop, analytics and a special explanation
+of each death are left out. The shop gets a button saying it is coming soon.
+The Death sequence already shows the attack that killed the player, and
+scoring stays one point per completed attack.
 
 ## Why it is interesting
 
-The demo tests whether the game is fun, and its must-haves become the first
-roadmap entries.
+The demo tests whether the game is fun, and its must-haves became the demo
+entries on the roadmap.
 
 ## What it would touch
 
-Everything in the demo scope below.
+Everything in the demo entries.
 
 ## Open questions
 
-- Which must-haves stay, now that the shop comes after the game is fun?
-- In what order they get built.
+None left. This file is deleted once the demo ships.
 
 ## Original vision document
 

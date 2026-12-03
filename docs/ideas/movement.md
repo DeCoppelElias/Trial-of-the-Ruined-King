@@ -1,6 +1,6 @@
 # Movement
 
-Status: idea.
+Status: planned, see the [roadmap entry](../roadmap/movement.md).
 
 ## What it does
 

@@ -1,6 +1,6 @@
 # Pause menu
 
-Status: idea.
+Status: planned, see the [roadmap entry](../roadmap/pause-menu.md).
 
 ## What it does
 

@@ -41,7 +41,8 @@ These games show how to make this kind of game fun.
    the player keeps trying.
 5. Mobile is the main target. The demo ships on PC to test with players
    whether the game is fun, then the game moves to mobile and keeps growing
-   there. The controls have to carry over to touch.
+   there. The controls have to carry over to touch. The game is played in
+   portrait, and on PC the portrait play area sits centred on the screen.
 
 ## Non-goals
 

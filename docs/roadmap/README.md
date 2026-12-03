@@ -25,3 +25,21 @@ features start once these are done.
 13. [Spawning in the domain](domain-spawning.md) done.
 15. [Hitbox or graphic](hitbox-or-graphic.md) done.
 16. [Attack extensibility](attack-extensibility.md) done.
+
+Demo: the entries the first release needs, shared with friends and on itch.io.
+The [demo scope](../ideas/demo-scope.md) idea holds what the demo must prove.
+
+17. [Small fixes](small-fixes.md) not started.
+18. [Movement](movement.md) not started.
+19. [Game over flow](game-over-flow.md) not started.
+20. [Fairness guarantees](fairness-guarantees.md) not started.
+21. [Difficulty curve](difficulty-curve.md) not started.
+22. [Unity MCP](unity-mcp.md) not started.
+23. [Look and feel review](look-and-feel-review.md) not started.
+24. [Attack visuals](attack-visuals.md) not started.
+25. [Audio](audio.md) not started.
+26. [New attacks](new-attacks.md) not started.
+27. [King commentary](king-commentary.md) not started.
+28. [Main menu, tutorial and end card](main-menu-tutorial-and-end-card.md) not started.
+29. [Pause menu](pause-menu.md) not started.
+30. [Android APK](android-apk.md) not started.

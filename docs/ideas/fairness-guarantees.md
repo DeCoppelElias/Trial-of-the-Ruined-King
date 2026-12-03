@@ -1,6 +1,6 @@
 # Fairness guarantees
 
-Status: idea.
+Status: planned, see the [roadmap entry](../roadmap/fairness-guarantees.md).
 
 ## What it does
 
