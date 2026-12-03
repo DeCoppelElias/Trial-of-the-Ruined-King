@@ -22,7 +22,4 @@ with no scene. Colliders would put the hit in the graphic, where shape, frame
 rate and animation decide it. Hit checks, coins, tile warnings and spawning
 all assume tiles, so going back to physics would touch all of them.
 
-The domain decides when and where an attack hurts, and its graphic is drawn to
-match: it must be over a tile while that tile hurts. An attack that moves
-across tiles hurts a tile while it overlaps the player's hit width, centred on
-the tile, so a hit lands when the player sees it.
+How an attack hurts is in the [attacks](attacks.md) decision.

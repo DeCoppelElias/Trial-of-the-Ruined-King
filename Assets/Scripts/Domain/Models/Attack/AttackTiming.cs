@@ -1,7 +1,7 @@
 namespace Domain.Models
 {
     // The named stage lengths an attack asset holds. Every attack built from them
-    // strikes once. See docs/adr/attack-lifecycle.md.
+    // strikes once. See docs/adr/attacks.md.
     [System.Serializable]
     public class AttackTiming
     {

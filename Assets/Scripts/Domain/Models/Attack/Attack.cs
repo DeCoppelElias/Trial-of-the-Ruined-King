@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Domain.Models
 {
-    // An attack moves through its own list of attack stages. See docs/adr/attack-lifecycle.md.
+    // An attack moves through its own list of attack stages. See docs/adr/attacks.md.
     public abstract class Attack
     {
         private const float Tolerance = 1e-5f;
@@ -28,7 +28,7 @@ namespace Domain.Models
         // The Impact the current stage belongs to, counted from 0.
         public int CurrentImpactIndex => InAStage ? Stages.ImpactIndexAt(_stageIndex) : 0;
 
-        // The tiles the tile warning shows right now. See docs/adr/attack-lifecycle.md.
+        // The tiles the tile warning shows right now. See docs/adr/attacks.md.
         public IEnumerable<GridPosition> WarnedTiles =>
             CurrentStage == AttackStage.Warning || CurrentStage == AttackStage.Commit || CurrentStage == AttackStage.Impact
                 ? Pattern.GetImpactTiles(CurrentImpactIndex)

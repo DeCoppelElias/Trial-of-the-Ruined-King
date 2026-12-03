@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Domain.Models
 {
-    // Where an attack hurts. The attack stage says when. See docs/adr/attack-lifecycle.md.
+    // Where an attack hurts. The attack stage says when. See docs/adr/attacks.md.
     public interface IAttackPattern
     {
         // Every tile any of its Impacts can hurt.
