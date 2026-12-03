@@ -14,7 +14,7 @@ Today every attack's Warning lasts 0.25 seconds, about 0.075 seconds at
 maximum difficulty. Random attacks can also cover the whole arena: the free
 tile check looks only at the new attack's tiles, never at the arena.
 
-The [attack lifecycle](../adr/attack-lifecycle.md) decision makes the tile
+The [attacks](../adr/attacks.md) decision makes the tile
 warning time the length of the Warning stage, so a minimum can be enforced in
 the domain. Covered area alone says little about fairness: an attack can cover
 the whole arena over ten seconds and still be fair. The guarantees should

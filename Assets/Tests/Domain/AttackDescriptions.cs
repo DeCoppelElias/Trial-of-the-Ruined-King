@@ -9,8 +9,7 @@ namespace Domain.Tests
         {
             string where = attack switch
             {
-                SpearRowAttack row => $"row {row.TargetRow} {row.Direction}",
-                SpearColumnAttack column => $"column {column.TargetColumn} {column.Direction}",
+                SpearAttack spear => spear.Placement.ToString(),
                 HammerAttack hammer => $"hammer {hammer.Middle} {hammer.Direction}",
                 null => "none",
                 _ => attack.GetType().Name

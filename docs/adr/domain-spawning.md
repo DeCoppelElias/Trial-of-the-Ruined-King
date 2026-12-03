@@ -41,7 +41,7 @@ spawn, then advance:  advanced by the whole 16.7 ms     10 ms too old
 ```
 
 Two attacks scheduled together then stay together whatever the step
-boundaries, which the [attack lifecycle](attack-lifecycle.md) decision's
+boundaries, which the [attacks](attacks.md) decision's
 carried leftover time is there for. Spawning before the advance was rejected:
 the advance would move the new attack by the whole step, and keeping it exact
 would need a start delay on every attack that nothing else uses. A new attack
@@ -63,10 +63,7 @@ in both directions. Placing by when each tile is dangerous is the
 
 ## Settings and assets
 
-The spawner, the attack factories and the sequences are plain domain models.
-The root builds them from one `RunSettings` asset, under the
-[composition root](composition-root.md) decision. Building a sequence or
-attack definition validates it at the weakest and the strongest difficulty
-and throws when it is broken, so a bad asset stops the game from starting
-rather than playing without it, as the attack lifecycle decision does for
-stage lists.
+The spawner, the attack definitions and the sequences are plain domain
+models. The root builds them from one `RunSettings` asset, under the
+[composition root](composition-root.md) decision. What a broken attack or
+sequence asset does is in the [attacks](attacks.md) decision.

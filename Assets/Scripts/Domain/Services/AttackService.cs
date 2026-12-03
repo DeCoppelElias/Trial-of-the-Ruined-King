@@ -76,7 +76,7 @@ namespace Domain.Services
             return false;
         }
 
-        // Any move re-arms every attack. See docs/adr/attack-lifecycle.md.
+        // Any move re-arms every attack. See docs/adr/attacks.md.
         public void Rearm()
         {
             foreach (var attack in _activeAttacks) attack.Rearm();

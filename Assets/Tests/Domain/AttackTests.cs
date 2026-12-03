@@ -70,7 +70,7 @@ namespace Domain.Tests
         private HammerAttack OneSecondStages(GridPosition? middle = null)
         {
             return new HammerAttack(middle ?? new GridPosition(1, 1), HorizontalDirection.LeftToRight,
-                new AttackTiming(1f, 0f, 1f, 1f, 1f), _arena);
+                TestSettings.Stages(1f, 0f, 1f, 1f, 1f), _arena);
         }
 
         [Test]
@@ -166,7 +166,7 @@ namespace Domain.Tests
         public void StageProgress_OfAZeroLengthStage_IsFull()
         {
             var attack = new HammerAttack(new GridPosition(1, 1), HorizontalDirection.LeftToRight,
-                new AttackTiming(0f, 0f, 1f, 1f, 1f), _arena);
+                TestSettings.Stages(0f, 0f, 1f, 1f, 1f), _arena);
             attack.Start();
 
             Assert.AreEqual(1f, attack.GetStageProgress());
@@ -324,7 +324,7 @@ namespace Domain.Tests
         public void Hammer_RightToLeft_HitsMiddleAboveBelowAndLeft()
         {
             var attack = new HammerAttack(new GridPosition(1, 1), HorizontalDirection.RightToLeft,
-                new AttackTiming(1f, 0f, 1f, 1f, 1f), _arena);
+                TestSettings.Stages(1f, 0f, 1f, 1f, 1f), _arena);
 
             CollectionAssert.AreEquivalent(
                 new[] { new GridPosition(1, 1), new GridPosition(1, 2), new GridPosition(1, 0), new GridPosition(0, 1) },
@@ -404,9 +404,9 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void SpearRow_CrossesItsRow_DuringTheImpact()
+        public void Spear_CrossesItsRow_DuringTheImpact()
         {
-            var spear = TestSettings.SpearRow(0, HorizontalDirection.LeftToRight, new AttackTiming(1f, 0f, 0f, 1f, 1f), _arena);
+            var spear = TestSettings.Spear(SpearDirection.LeftToRight, 0, TestSettings.Stages(1f, 0f, 0f, 1f, 1f), _arena);
             spear.Start();
 
             spear.OnTick(1f);
@@ -424,9 +424,9 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void SpearRow_CoversItsWholeRow()
+        public void Spear_AlongARow_CoversItsWholeRow()
         {
-            var spear = TestSettings.SpearRow(2, HorizontalDirection.LeftToRight, new AttackTiming(1f, 0f, 1f, 1f, 1f), _arena);
+            var spear = TestSettings.Spear(SpearDirection.LeftToRight, 2, TestSettings.Stages(1f, 0f, 1f, 1f, 1f), _arena);
 
             CollectionAssert.AreEquivalent(
                 new[] { new GridPosition(0, 2), new GridPosition(1, 2), new GridPosition(2, 2) },
@@ -434,9 +434,9 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void SpearColumn_CoversItsWholeColumn()
+        public void Spear_AlongAColumn_CoversItsWholeColumn()
         {
-            var spear = TestSettings.SpearColumn(0, VerticalDirection.BottomToTop, new AttackTiming(1f, 0f, 1f, 1f, 1f), _arena);
+            var spear = TestSettings.Spear(SpearDirection.BottomToTop, 0, TestSettings.Stages(1f, 0f, 1f, 1f, 1f), _arena);
 
             CollectionAssert.AreEquivalent(
                 new[] { new GridPosition(0, 0), new GridPosition(0, 1), new GridPosition(0, 2), new GridPosition(0, 3) },

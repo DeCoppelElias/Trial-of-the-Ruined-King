@@ -24,4 +24,4 @@ features start once these are done.
 12. [Attack lifecycle](attack-lifecycle.md) done.
 13. [Spawning in the domain](domain-spawning.md) done.
 15. [Hitbox or graphic](hitbox-or-graphic.md) done.
-16. [Attack extensibility](attack-extensibility.md) not started.
+16. [Attack extensibility](attack-extensibility.md) done.

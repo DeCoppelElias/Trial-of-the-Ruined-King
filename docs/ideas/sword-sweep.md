@@ -22,14 +22,14 @@ hammer.
 
 ## What it would touch
 
-A new attack, its pattern, factory, definition and presentation. The effects
-come from [attack effects](attack-effects.md).
+A new attack, its pattern, domain definition, asset and presentation, as the
+[attacks](../adr/attacks.md) decision describes. The effects come from [attack effects](attack-effects.md).
 
 ## Open questions
 
 - At default timing each tile is dangerous for about 30 ms, under two frames at
   60 fps. At the hardest timing that is about 15 ms, less than one step, so a
-  tile could never hurt. The [attack lifecycle](../adr/attack-lifecycle.md)
+  tile could never hurt. The [attacks](../adr/attacks.md)
   decision leaves this gap open. Should the hit check cover the time since the
   last step?
 - Are the danger windows computed from the swing curve, authored per tile, or
@@ -37,4 +37,3 @@ come from [attack effects](attack-effects.md).
   [grid arena](../adr/grid-arena.md) decision binds them.
 - Which edges and which three tiles can it hit, and can it appear in a sequence?
 - Which sword model, from the LowPolyRPGWeapons pack or a new one?
-- Builds on [attack extensibility](attack-extensibility.md), so adding it touches fewer places.

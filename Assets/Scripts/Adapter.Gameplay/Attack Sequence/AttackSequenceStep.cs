@@ -5,31 +5,13 @@ using UnityEngine;
 [Serializable]
 public class AttackSequenceStep
 {
-    [Tooltip("Type of attack to spawn")]
-    public AttackType attackType;
+    [Tooltip("The attack to spawn")]
+    public AttackDefinitionAssetBase definition;
 
     [Tooltip("Delay in seconds from the start of the sequence")]
     public float delayFromStart;
 
-    [Tooltip("Parameters specific to the attack type")]
+    [Tooltip("Where the attack goes and which way it faces. Must be the kind its attack places.")]
     [SerializeReference]
-    public AttackStepParametersBase parameters;
-
-    [Tooltip("Optional: Override the base attack timing for this specific step")]
-    public bool overrideTiming;
-    public AttackTiming timingOverride;
-
-    public AttackSequenceStep()
-    {
-        delayFromStart = 0f;
-        overrideTiming = false;
-    }
-
-    public AttackSequenceStep(AttackType type, float delay, AttackStepParametersBase stepParameters)
-    {
-        attackType = type;
-        delayFromStart = delay;
-        parameters = stepParameters;
-        overrideTiming = false;
-    }
+    public Placement placement;
 }

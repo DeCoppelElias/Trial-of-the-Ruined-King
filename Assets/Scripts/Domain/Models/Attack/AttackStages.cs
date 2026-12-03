@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Domain.Models
 {
     // An attack's own list of attack stages, checked against the rules in
-    // docs/adr/attack-lifecycle.md when it is built.
+    // docs/adr/attacks.md when it is built.
     public sealed class AttackStages
     {
         private const float Tolerance = 1e-5f;
