@@ -63,7 +63,17 @@ public class RunSettings : ScriptableObject
         foreach (AttackSequenceDefinition sequence in attackSequences)
         {
             if (sequence == null) throw new ArgumentException($"{name} has an empty attack sequence slot");
-            foreach (AttackDefinitionAssetBase asset in sequence.Attacks) Add(asset);
+            foreach (AttackDefinitionAssetBase asset in sequence.Attacks)
+            {
+                try
+                {
+                    Add(asset);
+                }
+                catch (ArgumentException e)
+                {
+                    throw new ArgumentException($"Sequence '{sequence.sequenceName}': {e.Message}", e);
+                }
+            }
         }
 
         return built;
@@ -80,11 +90,22 @@ public class RunSettings : ScriptableObject
         var difficulty = new DifficultyCurve(difficultyRampDuration, timeBetweenAttacks, minTimeBetweenAttacks,
             attackTimingMultiplier, minAttackTimingMultiplier);
 
-        var randomAttacks = attackDefinitions.Select(asset => definitions[asset]);
-        var sequences = attackSequences.Select(sequence => sequence.ToAttackSequence(definitions));
+        var randomAttacks = attackDefinitions.Select(asset => DefinitionOf(asset, definitions));
+        var sequences = attackSequences.Select(sequence => sequence != null
+            ? sequence.ToAttackSequence(definitions)
+            : throw new ArgumentException($"{name} has an empty attack sequence slot"));
 
         return new SpawnSettings(initialDelay, difficulty, minSimultaneousAttacks, maxSimultaneousAttacks,
             minAttackOffset, maxAttackOffset, minFreePercentage, randomAttackWeight, randomAttacks, sequences);
+    }
+
+    private AttackDefinition DefinitionOf(AttackDefinitionAssetBase asset,
+        IReadOnlyDictionary<AttackDefinitionAssetBase, AttackDefinition> definitions)
+    {
+        if (asset == null) throw new ArgumentException($"{name} has an empty attack definition slot");
+        if (!definitions.TryGetValue(asset, out AttackDefinition definition))
+            throw new ArgumentException($"{asset.name} was never built");
+        return definition;
     }
 
     public CoinSettings BuildCoinSettings()

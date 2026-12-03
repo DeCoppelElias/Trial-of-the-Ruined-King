@@ -53,17 +53,13 @@ namespace Domain.Models
             CheckTimings();
         }
 
-        // Every definition the run uses, random or in a sequence, at both ends of the curve.
+        // Every random attack's stages, and every sequence step built as it will be, at both
+        // ends of the curve. See docs/adr/attacks.md.
         private void CheckTimings()
         {
-            List<AttackDefinition> definitions = RandomAttacks
-                .Concat(Sequences.SelectMany(sequence => sequence.Steps.Select(step => step.Definition)))
-                .Distinct()
-                .ToList();
-
             foreach (float multiplier in new[] { Difficulty.StartMultiplier, Difficulty.EndMultiplier })
             {
-                foreach (AttackDefinition definition in definitions)
+                foreach (AttackDefinition definition in RandomAttacks)
                 {
                     try
                     {
@@ -72,6 +68,22 @@ namespace Domain.Models
                     catch (ArgumentException e)
                     {
                         throw new ArgumentException($"{definition.Name} at timing multiplier {multiplier}: {e.Message}", e);
+                    }
+                }
+
+                foreach (AttackSequence sequence in Sequences)
+                {
+                    foreach (SequenceStep step in sequence.Steps)
+                    {
+                        try
+                        {
+                            step.Definition.Build(step.Placement, multiplier);
+                        }
+                        catch (ArgumentException e)
+                        {
+                            throw new ArgumentException(
+                                $"Sequence '{sequence.Name}' step at {step.Delay} s ({step.Placement}) at timing multiplier {multiplier}: {e.Message}", e);
+                        }
                     }
                 }
             }

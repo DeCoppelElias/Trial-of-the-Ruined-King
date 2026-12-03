@@ -13,6 +13,7 @@ namespace Domain.Tests
         [TestCase(SpearDirection.BottomToTop, 2, true)]
         [TestCase(SpearDirection.TopToBottom, 3, false)]
         [TestCase(SpearDirection.LeftToRight, -1, false)]
+        [TestCase((SpearDirection)7, 0, false)]
         public void Spear_FitsIn_WhenItsLineIsOnTheArena(SpearDirection direction, int line, bool fits)
         {
             Assert.AreEqual(fits, new SpearPlacement(direction, line).FitsIn(_arena));

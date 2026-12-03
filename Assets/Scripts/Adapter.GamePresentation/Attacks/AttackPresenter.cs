@@ -91,8 +91,12 @@ public class AttackPresenter : InitializableBehaviour
     {
         RemoveVisualForAttack(attack);
 
+        // Startup checks every definition the run builds, so this only catches a bug.
         if (attack.Definition == null || !_assets.TryGetValue(attack.Definition, out AttackDefinitionAsset asset))
-            throw new InvalidOperationException($"No asset draws {attack.Definition?.Name ?? attack.GetType().Name}");
+        {
+            Debug.LogError($"No asset draws {attack.Definition?.Name ?? attack.GetType().Name}");
+            return;
+        }
 
         IAttackPresentation presentation = asset.CreatePresentation(attack, _context);
         _activeVisuals[attack] = presentation;

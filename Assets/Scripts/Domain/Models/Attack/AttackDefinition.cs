@@ -11,7 +11,7 @@ namespace Domain.Models
         private readonly TimedStage[] _stages;
 
         public string Name { get; }
-        public IReadOnlyList<TimedStage> Stages => _stages;
+        public IReadOnlyList<TimedStage> Stages { get; }
         protected IArena Arena { get; }
 
         protected AttackDefinition(string name, IEnumerable<TimedStage> stages, IArena arena)
@@ -20,6 +20,7 @@ namespace Domain.Models
             Arena = arena ?? throw new ArgumentNullException(nameof(arena));
             // A copy, so the asset it came from cannot change it after it was checked.
             _stages = stages?.ToArray() ?? throw new ArgumentException($"{name} has no stages");
+            Stages = Array.AsReadOnly(_stages);
         }
 
         // Throws when the stages break a rule at this multiplier.

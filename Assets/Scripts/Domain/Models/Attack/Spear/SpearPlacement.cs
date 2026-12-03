@@ -23,7 +23,8 @@ namespace Domain.Models
 
         public bool AlongRow => Direction == SpearDirection.LeftToRight || Direction == SpearDirection.RightToLeft;
 
-        public override bool FitsIn(IArena arena) => Line >= 0 && Line < (AlongRow ? arena.Height : arena.Width);
+        public override bool FitsIn(IArena arena) =>
+            Enum.IsDefined(typeof(SpearDirection), Direction) && Line >= 0 && Line < (AlongRow ? arena.Height : arena.Width);
         public override Placement Copy() => new SpearPlacement(Direction, Line);
         public override string ToString() => $"spear {Direction} on {(AlongRow ? "row" : "column")} {Line}";
     }
