@@ -22,8 +22,8 @@ hammer.
 
 ## What it would touch
 
-A new attack, its pattern, factory, definition and presentation. The effects
-come from [attack effects](attack-effects.md).
+A new attack, its pattern, domain definition, asset and presentation, as the
+[attacks](../adr/attacks.md) decision describes. The effects come from [attack effects](attack-effects.md).
 
 ## Open questions
 
@@ -37,4 +37,3 @@ come from [attack effects](attack-effects.md).
   [grid arena](../adr/grid-arena.md) decision binds them.
 - Which edges and which three tiles can it hit, and can it appear in a sequence?
 - Which sword model, from the LowPolyRPGWeapons pack or a new one?
-- Builds on [attack extensibility](attack-extensibility.md), so adding it touches fewer places.

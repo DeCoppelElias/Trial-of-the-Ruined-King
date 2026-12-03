@@ -39,7 +39,6 @@ Attack system:
 
 - [Fairness guarantees](fairness-guarantees.md): free tiles and tile warning times the game enforces.
 - [Difficulty curve](difficulty-curve.md): how difficulty rises.
-- [Attack extensibility](attack-extensibility.md): fewer places to touch when adding an attack.
 
 Architecture topics, each grilled on its own to settle a decision and bring the
 code in line. The [roadmap](../roadmap/README.md) holds the order.

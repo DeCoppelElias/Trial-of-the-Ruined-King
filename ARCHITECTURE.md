@@ -17,14 +17,15 @@ everything.
 
 - `Domain`: one namespace per layer.
   - `Domain/Models` (`Domain.Models`): the arena, attacks, player, coin, game
-    state, the spawning settings and sequences, and `RandomSource`, which every
+    state, the attack definitions and placements, the spawning settings and
+    sequences, and `RandomSource`, which every
     roll in the game goes through.
   - `Domain/Services` (`Domain.Services`): the services behind the driving
     ports, `RunSeeder`, which reseeds the run's `RandomSource`,
     `GameStateService`, which holds the game state and starts a run, finishes
     its intro and its death and ends it, and `RunFlow`, which steps and moves
-    a run and reports the player's death. `AttackSpawner` and the attack
-    factories under `Spawning` spawn waves, and `CoinService` places coins,
+    a run and reports the player's death. `AttackSpawner` under `Spawning`
+    spawns waves through the attack definitions, and `CoinService` places coins,
     both as steps of `RunFlow`.
     Adapters change the state through `IGameStateService`, read it through
     `IGameState` and move through `IRunFlow`. The game clock calls
@@ -38,15 +39,16 @@ everything.
   copies its speed into `Time.timeScale`, `RunSettings`, the asset a run is
   built from, and the attack sequence assets.
 - `Adapter.GamePresentation`: everything the player sees and hears of a run,
-  including `ArenaSpace`, which maps tiles to world positions, and
-  `RunIntroPresenter`, which plays the start of a run.
+  including `ArenaSpace`, which maps tiles to world positions,
+  `RunIntroPresenter`, which plays the start of a run, and the attack assets,
+  each of which builds its attack's domain definition and draws its attacks.
 - `Adapter.Player`: player input and movement.
 - `Adapter.UI`: menus, stats and the game over screen.
 - `Adapter.PlayerPrefsStorage`: implements `IStorage` with PlayerPrefs.
 - `Adapter.UnityLogging`: implements `ILogger` with the Unity console.
-- `Shared`: a library, not an adapter. It holds the attack definitions used by
-  gameplay and presentation, and the base class of every scene component the
-  root wires.
+- `Shared`: a library, not an adapter. It holds the base class of the attack
+  assets, which gameplay and presentation both use, and the base class of
+  every scene component the root wires.
 - `Assets/Scripts/Editor`: inspector drawers.
 
 The assembly names drop the `Adapter.` prefix of their folders, so `Gameplay`,
@@ -61,7 +63,8 @@ as the [testing](docs/adr/testing.md) decision sets out. How to run them is in
 - `Domain` (`Domain.Tests`): EditMode tests of the domain models and services.
   `Fakes` holds in-memory stand-ins for the driven ports, and an arena with
   missing tiles.
-- `GamePresentation` (`GamePresentation.Tests`): EditMode tests of `ArenaSpace`.
+- `GamePresentation` (`GamePresentation.Tests`): EditMode tests of `ArenaSpace`,
+  and a check that every attack asset can draw its attack.
 - `Gameplay` (`Gameplay.Tests`): EditMode tests that build every attack
   definition and sequence asset and the `Run Settings` asset, as the game does
   at startup.

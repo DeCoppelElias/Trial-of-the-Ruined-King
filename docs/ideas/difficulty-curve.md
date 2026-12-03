@@ -11,9 +11,8 @@ can appear are one option.
 ## Why it is interesting
 
 The original vision asks for a ramp that starts forgiving and becomes intense
-without feeling unfair. Today sequences ignore difficulty apart from timing,
-`difficultyRating` is unused and goes with the [attack
-extensibility](../roadmap/attack-extensibility.md) entry, and the [spawning in the
+without feeling unfair. Today sequences ignore difficulty apart from timing
+and carry no rating of their own, and the [spawning in the
 domain](../adr/domain-spawning.md) decision counts the gap from a wave's last
 attack, so the same gap settings now give fewer waves than they did.
 
@@ -27,5 +26,4 @@ Spawning, the sequence definitions, and attack timing.
   from a wave's last attack and offsets scale with difficulty?
 - Linear, stepped, or tied to [realms](realms.md)?
 - Should random spawning weight its attacks? Each attack is equally likely,
-  so once the [attack extensibility](../roadmap/attack-extensibility.md)
-  entry merges the two spears, half of all random attacks are hammers.
+  so with one spear and one hammer half of all random attacks are hammers.

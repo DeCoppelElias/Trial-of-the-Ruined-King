@@ -84,7 +84,7 @@ Each attack is one asset that holds both its gameplay settings and its look.
 The run settings and the sequence steps reference that asset directly, and
 nothing else lists attacks, so an attack in a run always has a look. A
 separate list for presentation was rejected because an attack missing from it
-was invisible and still hurt.
+would be invisible and still hurt.
 
 At startup each asset builds the domain's definition of its attack: its
 stages, where it may be placed, and how to build it. The domain knows only
@@ -96,9 +96,11 @@ An asset authors its timing as a stage list, and the difficulty multiplier
 scales every stage in it. An attack that needs other timing is a second asset,
 never a setting inside a sequence.
 
-A placement says where an attack goes on the arena and which way it faces.
-A definition lists the placements that fit the arena. A random spawn picks one
-of them, and a sequence step stores its own. Both paths end in the same build.
+An attack placement says where an attack goes on the arena and which way it faces.
+A definition lists where a random attack of its kind may go on the arena, and
+a random spawn picks one the spawning rules leave free. A sequence step stores
+its own placement, written for one arena size. Both paths end in the same
+build.
 
 A sequence step names an attack asset, its delay from the start of the
 sequence, and a placement.

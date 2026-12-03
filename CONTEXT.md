@@ -96,7 +96,7 @@ How wide the player counts, at the centre of their tile, when an attack moves ac
 **Pattern**:
 The set of tiles an attack threatens, and how that set moves over each of its Impacts. The attack stage says when, the pattern says where.
 
-**Placement**:
+**Attack placement**:
 Where on the arena an attack goes and which way it faces. Random attacks and sequences both place attacks this way.
 
 **Wave**:
