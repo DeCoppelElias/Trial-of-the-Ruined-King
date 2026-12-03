@@ -24,3 +24,8 @@ The arena's look, which attacks can spawn, and what the player has unlocked.
 - Is a realm chosen at the start of a run, or reached during it?
 - `GameBootstrap` puts the player on the middle tile without checking it is
   floor. A realm with missing tiles needs a start tile that is.
+- Sequence assets place their attacks at fixed tiles, rows and columns, so a
+  sequence only fits the arena size it was written for. A realm with another
+  arena needs its own sequences, or placements relative to the arena such as
+  the last row or the far edge. Each attack definition is also built for one
+  arena, so changing arenas during a run means rebuilding them.
