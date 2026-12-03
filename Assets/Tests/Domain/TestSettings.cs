@@ -16,6 +16,42 @@ namespace Domain.Tests
 
         public const float HitWidth = 0.5f;
 
+        public static TimedStage[] StageList => OneStrike(1f, 0.5f, 0.25f, 0.25f, 0.5f);
+
+        public static TimedStage[] OneStrike(float telegraph, float warning, float commit, float impact, float recovery)
+        {
+            return new[]
+            {
+                new TimedStage(AttackStage.Telegraph, telegraph),
+                new TimedStage(AttackStage.Warning, warning),
+                new TimedStage(AttackStage.Commit, commit),
+                new TimedStage(AttackStage.Impact, impact),
+                new TimedStage(AttackStage.Recovery, recovery)
+            };
+        }
+
+        public static AttackStages Stages() => new AttackStages(StageList);
+
+        public static AttackStages Stages(float telegraph, float warning, float commit, float impact, float recovery)
+        {
+            return new AttackStages(OneStrike(telegraph, warning, commit, impact, recovery));
+        }
+
+        public static HammerDefinition HammerDef(IArena arena, IEnumerable<TimedStage> stages = null)
+        {
+            return new HammerDefinition("hammer", stages ?? StageList, arena);
+        }
+
+        public static SpearDefinition SpearDef(IArena arena, SpearFlight flight = null, float hitWidth = HitWidth)
+        {
+            return new SpearDefinition("spear", StageList, flight ?? Flight, hitWidth, arena);
+        }
+
+        public static SpearAttack Spear(SpearDirection direction, int line, AttackStages stages, IArena arena)
+        {
+            return new SpearAttack(new SpearPlacement(direction, line), stages, Flight, HitWidth, arena);
+        }
+
         public static CoinSettings QuietCoins => new CoinSettings(1e6f, 3f, 1);
 
         public static CoinSettings Coins(float cooldown = 5f, float minDistance = 3f, int gold = 1)

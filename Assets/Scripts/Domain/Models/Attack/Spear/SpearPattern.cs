@@ -37,6 +37,11 @@ namespace Domain.Models
         {
         }
 
+        public SpearPattern(SpearPlacement placement, SpearFlight flight, float hitWidth, IArena arena)
+            : this(Line(placement, arena), DeltaX(placement.Direction), DeltaY(placement.Direction), flight, hitWidth, arena)
+        {
+        }
+
         private SpearPattern(GridPosition[] line, int directionX, int directionY, SpearFlight flight, float hitWidth,
             IArena arena)
         {
@@ -79,6 +84,31 @@ namespace Domain.Models
                 if (tip >= i - _halfHitWidth && tail <= i + _halfHitWidth) danger.Add(_line[i]);
             }
             return danger;
+        }
+
+        private static int DeltaX(SpearDirection direction) =>
+            direction == SpearDirection.LeftToRight ? 1 : direction == SpearDirection.RightToLeft ? -1 : 0;
+
+        private static int DeltaY(SpearDirection direction) =>
+            direction == SpearDirection.BottomToTop ? 1 : direction == SpearDirection.TopToBottom ? -1 : 0;
+
+        // The tiles in flight order, from the first the spear reaches.
+        private static GridPosition[] Line(SpearPlacement placement, IArena arena)
+        {
+            int line = placement.Line;
+            switch (placement.Direction)
+            {
+                case SpearDirection.LeftToRight:
+                    return Enumerable.Range(0, arena.Width).Select(i => new GridPosition(i, line)).ToArray();
+                case SpearDirection.RightToLeft:
+                    return Enumerable.Range(0, arena.Width).Select(i => new GridPosition(arena.Width - 1 - i, line)).ToArray();
+                case SpearDirection.BottomToTop:
+                    return Enumerable.Range(0, arena.Height).Select(i => new GridPosition(line, i)).ToArray();
+                case SpearDirection.TopToBottom:
+                    return Enumerable.Range(0, arena.Height).Select(i => new GridPosition(line, arena.Height - 1 - i)).ToArray();
+                default:
+                    throw new ArgumentException($"No spear flies {placement.Direction}");
+            }
         }
 
         private static GridPosition[] RowLine(int row, HorizontalDirection direction, IArena arena)

@@ -15,6 +15,10 @@ namespace Domain.Models
 
         public AttackStages Stages { get; }
         public IAttackPattern Pattern { get; }
+
+        // The definition that built it, through which presentation finds its asset. Null
+        // for an attack built directly, as tests do.
+        public AttackDefinition Definition { get; internal set; }
         public float ElapsedTimeInStage { get; private set; }
         public float ElapsedTime { get; private set; }
 
