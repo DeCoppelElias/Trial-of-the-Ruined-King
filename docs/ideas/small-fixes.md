@@ -7,10 +7,6 @@ Status: planned, see the [roadmap entry](../roadmap/small-fixes.md).
 Collects fixes too small for an entry of their own, so they can be done
 together in one pass. Each one goes in the list below until it is fixed.
 
-- `DeathPresenter` subscribes to the game state's changes and never
-  unsubscribes, and other presenters likely do the same. The
-  [events](../adr/events.md) decision says a subscription ends with whichever
-  side goes first.
 - `SpearPresentation` fades the spear trail from the gradient it changed
   last frame, so the fade speeds up the longer it runs. Cache the original
   gradient at spawn.
@@ -22,8 +18,9 @@ together in one pass. Each one goes in the list below until it is fixed.
 - The spear and hammer presentations call `_audioPlayer.Play` without the null
   check their base class uses.
 - `HammerPresentation` calls `_animator.SetTrigger` in Telegraph without a null
-  check, and `ChangeAnimatorSpeed` uses a clip looked up by name without
-  checking it exists.
+  check. It also finds its animation clips by names written in the code and
+  never checks that they exist. The clips become fields on the hammer asset,
+  and the asset's presentation check fails when one is missing.
 - Dead code: `AttackPresenter._commitAudioEvent` and the `DebugAttackPresenter`
   `IArena` field, which Unity cannot serialize. Its toggle input is also
   enabled in builds.
