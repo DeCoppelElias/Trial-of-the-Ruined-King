@@ -16,6 +16,8 @@ namespace Domain.Ports.Driving
         event Action<int> OnPlayerHighScoreChange;
         event Action<int> OnPlayerGoldChange;
         event Action<GridPosition, GridPosition> OnPlayerMove;
+        // A move whose tile is off the arena or not floor. Nothing changes.
+        event Action<GridDirection> OnPlayerMoveBlocked;
         event Action OnPlayerDied;
         void DamagePlayer(int damage);
         void GivePlayerScore(int amount);
