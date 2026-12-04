@@ -22,5 +22,9 @@ public class HammerDefinitionAsset : AttackDefinitionAsset
     {
         if (visualConfig == null || visualConfig.HammerPrefab == null)
             throw new ArgumentException($"{name} has no hammer model");
+        if (visualConfig.TelegraphClip == null || visualConfig.CommitClip == null || visualConfig.ImpactClip == null)
+            throw new ArgumentException($"{name} is missing a hammer animation clip");
+        if (string.IsNullOrEmpty(visualConfig.AttackTrigger))
+            throw new ArgumentException($"{name} has no hammer attack trigger");
     }
 }

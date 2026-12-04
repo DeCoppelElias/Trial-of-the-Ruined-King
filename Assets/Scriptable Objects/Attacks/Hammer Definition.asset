@@ -32,6 +32,10 @@ MonoBehaviour:
     TelegraphStartOffsetX: 3
     TelegraphEndOffsetX: 1.5
     TelegraphOffsetY: 0.5
+    TelegraphClip: {fileID: 7400000, guid: 6b1facbb92f8d354496963be00e08143, type: 2}
+    CommitClip: {fileID: 7400000, guid: 43b297398bdd6594babb931458d92318, type: 2}
+    ImpactClip: {fileID: 7400000, guid: e4335cedc0e94b94e9456d97ba2df8ff, type: 2}
+    AttackTrigger: Attack
   audioConfig:
     HammerSlam: {fileID: 11400000, guid: a07dfbbe56a0e734881ff7d63b59bee3, type: 2}
     CommitAudio: {fileID: 11400000, guid: cd7474074e50f854da0022724d52d46b, type: 2}

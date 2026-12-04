@@ -14,9 +14,7 @@ public class DebugAttackPresenter : InitializableBehaviour
     [SerializeField] private float _indicatorHeight = 0.2f;
     [SerializeField] private Vector3 _indicatorSize = new Vector3(0.8f, 0.2f, 0.8f);
 
-    [Header("References")]
     private ArenaSpace _arenaSpace;
-
     private IAttackService _attackService;
 
     public void Initialize(IAttackService attackService, ArenaSpace arenaSpace)
@@ -24,14 +22,17 @@ public class DebugAttackPresenter : InitializableBehaviour
         _attackService = attackService;
         _arenaSpace = arenaSpace;
 
+#if UNITY_EDITOR
         if (_toggleAction != null)
         {
             _toggleAction.action.performed += OnTogglePerformed;
             _toggleAction.action.Enable();
         }
+#endif
         MarkInitialized();
     }
 
+#if UNITY_EDITOR
     private void OnDestroy()
     {
         if (_toggleAction != null)
@@ -46,7 +47,6 @@ public class DebugAttackPresenter : InitializableBehaviour
         Debug.Log($"Active Attack Debug Visualizer: {(_showDebugVisuals ? "ENABLED" : "DISABLED")}");
     }
 
-#if UNITY_EDITOR
     private void OnDrawGizmos()
     {
         if (!_showDebugVisuals || _attackService == null || _arenaSpace == null) return;

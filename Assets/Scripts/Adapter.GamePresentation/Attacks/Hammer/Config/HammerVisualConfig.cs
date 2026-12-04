@@ -12,4 +12,10 @@ public class HammerVisualConfig
     public float TelegraphStartOffsetX;
     public float TelegraphEndOffsetX;
     public float TelegraphOffsetY;
+
+    // Each clip's length sets the animator speed so it fills its stage.
+    public AnimationClip TelegraphClip;
+    public AnimationClip CommitClip;
+    public AnimationClip ImpactClip;
+    public string AttackTrigger = "Attack";
 }

@@ -16,7 +16,8 @@ public class SpearPresentation : AttackPresentationBase
 
     private float _leadInDuration;
     private TrailRenderer _trailRenderer;
-    private Renderer _renderer;
+    private Gradient _trailGradient;
+    private Material _material;
 
     private const float ChargeBackDistance = 0.3f;
 
@@ -67,7 +68,7 @@ public class SpearPresentation : AttackPresentationBase
                 break;
 
             case AttackStage.Impact:
-                _audioPlayer.Play(_audioConfig.SpearWhooshAudioEvent);
+                if (_audioPlayer != null) _audioPlayer.Play(_audioConfig.SpearWhooshAudioEvent);
                 break;
 
             case AttackStage.Recovery:
@@ -123,13 +124,13 @@ public class SpearPresentation : AttackPresentationBase
         }
 
         // Fade in spear during the first 10% of the lead-in (Telegraph and Warning)
-        if (_renderer != null && _renderer.material != null)
+        if (_material != null)
         {
             float fadeInDuration = _leadInDuration * 0.1f;
             float fadeInProgress = Mathf.Clamp01(elapsed / fadeInDuration);
-            Color color = _renderer.material.color;
+            Color color = _material.color;
             color.a = Mathf.Lerp(0f, 1f, fadeInProgress);
-            _renderer.material.color = color;
+            _material.color = color;
         }
     }
 
@@ -161,23 +162,22 @@ public class SpearPresentation : AttackPresentationBase
 
     private void MovementFadeOut(float movementProgress)
     {
-        if (_renderer != null && _renderer.material != null)
+        if (_material != null)
         {
             // Fades over the last 10% of the flight, but never before the tail has left the arena.
             float fadeStart = Mathf.Max(0.9f, _pattern.ClearOfArenaProgress);
             float fadeEnd = 1.0f;
             float fadeProgress = movementProgress >= fadeEnd ? 1f : Mathf.InverseLerp(fadeStart, fadeEnd, movementProgress);
 
-            Color color = _renderer.material.color;
+            Color color = _material.color;
             color.a = Mathf.Lerp(1f, 0f, fadeProgress);
-            _renderer.material.color = color;
+            _material.color = color;
 
             // Fade out trail renderer by offsetting alpha keys
             if (_trailRenderer != null)
             {
-                Gradient originalGradient = _trailRenderer.colorGradient;
-                GradientColorKey[] colorKeys = originalGradient.colorKeys;
-                GradientAlphaKey[] originalAlphaKeys = originalGradient.alphaKeys;
+                GradientColorKey[] colorKeys = _trailGradient.colorKeys;
+                GradientAlphaKey[] originalAlphaKeys = _trailGradient.alphaKeys;
 
                 // Offset all alpha key times by fadeProgress, clamp to [0,1]
                 GradientAlphaKey[] newAlphaKeys = new GradientAlphaKey[originalAlphaKeys.Length];
@@ -200,6 +200,10 @@ public class SpearPresentation : AttackPresentationBase
         {
             Object.Destroy(_instance);
         }
+        if (_material != null)
+        {
+            Object.Destroy(_material);
+        }
     }
 
     private void SpawnSpear()
@@ -219,12 +223,13 @@ public class SpearPresentation : AttackPresentationBase
 
         _instance.name = "SpearProjectile";
 
-        _renderer = _instance.GetComponent<Renderer>();
-        if (_renderer != null && _renderer.material != null)
+        Renderer renderer = _instance.GetComponent<Renderer>();
+        if (renderer != null) _material = renderer.material;
+        if (_material != null)
         {
-            Color color = _renderer.material.color;
+            Color color = _material.color;
             color.a = 0f;
-            _renderer.material.color = color;
+            _material.color = color;
         }
 
         InitializeWarningFlashIndicator();
@@ -239,6 +244,7 @@ public class SpearPresentation : AttackPresentationBase
         _trailRenderer = _instance.GetComponent<TrailRenderer>();
         if (_trailRenderer != null)
         {
+            _trailGradient = _trailRenderer.colorGradient;
             _trailRenderer.enabled = false;
         }
     }

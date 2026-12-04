@@ -20,6 +20,7 @@ public class ArenaPresenter : InitializableBehaviour
     private IArena _arena;
     private ArenaSpace _arenaSpace;
     private Dictionary<GridPosition, GameObject> _tileInstances;
+    private readonly List<Material> _tileMaterials = new();
 
     public void Initialize(IArena arena, ArenaSpace arenaSpace, IGameState gameState)
     {
@@ -47,6 +48,16 @@ public class ArenaPresenter : InitializableBehaviour
         }
 
         _tileInstances.Clear();
+
+        foreach (Material material in _tileMaterials)
+        {
+            if (material != null)
+            {
+                Destroy(material);
+            }
+        }
+
+        _tileMaterials.Clear();
     }
 
     private void OnStateChange(GameState oldState, GameState newState)
@@ -106,32 +117,39 @@ public class ArenaPresenter : InitializableBehaviour
         float elapsed = 0f;
 
         var renderer = tile.GetComponentInChildren<Renderer>();
-        if (renderer != null && renderer.material.HasProperty("_Color"))
+        if (renderer == null) yield break;
+
+        Material material = renderer.material;
+        _tileMaterials.Add(material);
+        if (!material.HasProperty("_Color")) yield break;
+
+        Color color = material.color;
+        float startAlpha = color.a;
+
+        while (elapsed < fadeDuration)
         {
-            Color color = renderer.material.color;
-
-            while (elapsed < fadeDuration)
-            {
-                float t = elapsed / fadeDuration;
-                color.a = Mathf.Lerp(color.a, targetAlpha, t);
-                renderer.material.color = color;
-                elapsed += Time.deltaTime;
-                yield return null;
-            }
-
-            color.a = targetAlpha;
-            renderer.material.color = color;
+            if (material == null) yield break;
+            float t = elapsed / fadeDuration;
+            color.a = Mathf.Lerp(startAlpha, targetAlpha, t);
+            material.color = color;
+            elapsed += Time.deltaTime;
+            yield return null;
         }
+
+        if (material == null) yield break;
+        color.a = targetAlpha;
+        material.color = color;
     }
 
     private IEnumerator AnimateTileSpawnMovement(GameObject tile, Vector3 targetPosition, float movementDuration)
     {
         float elapsed = 0f;
+        Vector3 startPosition = tile.transform.position;
 
         while (elapsed < movementDuration)
         {
             float t = elapsed / movementDuration;
-            tile.transform.position = Vector3.Lerp(tile.transform.position, targetPosition, t);
+            tile.transform.position = Vector3.Lerp(startPosition, targetPosition, t);
             elapsed += Time.deltaTime;
             yield return null;
         }
