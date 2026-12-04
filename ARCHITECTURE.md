@@ -17,14 +17,14 @@ everything.
 
 - `Domain`: one namespace per layer.
   - `Domain/Models` (`Domain.Models`): the arena, attacks, player, coin, game
-    state, the attack definitions and placements, the spawning settings and
+    state, the move buffer and its settings, the attack definitions and placements, the spawning settings and
     sequences, and `RandomSource`, which every
     roll in the game goes through.
   - `Domain/Services` (`Domain.Services`): the services behind the driving
     ports, `RunSeeder`, which reseeds the run's `RandomSource`,
     `GameStateService`, which holds the game state and starts a run, finishes
-    its intro and its death and ends it, and `RunFlow`, which steps and moves
-    a run and reports the player's death. `AttackSpawner` under `Spawning`
+    its intro and its death and ends it, and `RunFlow`, which steps a run,
+    queues and applies its moves and reports the player's death. `AttackSpawner` under `Spawning`
     spawns waves through the attack definitions, and `CoinService` places coins,
     both as steps of `RunFlow`.
     Adapters change the state through `IGameStateService`, read it through
@@ -42,7 +42,7 @@ everything.
   including `ArenaSpace`, which maps tiles to world positions,
   `RunIntroPresenter`, which plays the start of a run, and the attack assets,
   each of which builds its attack's domain definition and draws its attacks.
-- `Adapter.Player`: player input and movement.
+- `Adapter.Player`: player input, one move per newly pressed direction.
 - `Adapter.UI`: menus, stats and the game over screen.
 - `Adapter.PlayerPrefsStorage`: implements `IStorage` with PlayerPrefs.
 - `Adapter.UnityLogging`: implements `ILogger` with the Unity console.
