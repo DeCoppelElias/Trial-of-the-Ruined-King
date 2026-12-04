@@ -110,7 +110,8 @@ public class GameBootstrap : MonoBehaviour
         _attackSpawner = new AttackSpawner(spawnSettings, _attackService, _runRandom);
         _gameStateService = new GameStateService(_runSeeder, _timeService, _attackService, _attackSpawner,
             _playerService, _coinService, _playerPersistence);
-        _runFlow = new RunFlow(_gameStateService, _timeService, _attackService, _attackSpawner, _coinService, _playerService);
+        _runFlow = new RunFlow(_gameStateService, _timeService, _attackService, _attackSpawner, _coinService, _playerService,
+            _runSettings.BuildMoveSettings());
     }
 
     private void WireGameplay()

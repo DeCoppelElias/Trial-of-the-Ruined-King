@@ -21,7 +21,7 @@ namespace Domain.Tests
 
         // Spawning and coins stay quiet unless a test hands in its own settings. Coins roll
         // runRandom, as GameBootstrap wires them.
-        public TestRun(int health = 1, int seed = 42, Func<IArena, SpawnSettings> spawn = null, CoinSettings coins = null)
+        public TestRun(int health = 1, int seed = 42, Func<IArena, SpawnSettings> spawn = null, CoinSettings coins = null, MoveSettings moves = null)
         {
             Arena = new RectangleArena(3, 4);
             Clock = TestClock.Create();
@@ -33,7 +33,7 @@ namespace Domain.Tests
             Spawner = new AttackSpawner(spawnSettings, Attacks, RunRandom);
             var stats = new PlayerStatsPersistence(Players, Storage);
             State = new GameStateService(new RunSeeder(RunRandom, Logger, seed), Clock, Attacks, Spawner, Players, Coins, stats);
-            Flow = new RunFlow(State, Clock, Attacks, Spawner, Coins, Players);
+            Flow = new RunFlow(State, Clock, Attacks, Spawner, Coins, Players, moves ?? TestSettings.InstantMoves);
         }
 
         // Starts a run and finishes its intro, as the intro presenter does in the scene.
@@ -41,6 +41,12 @@ namespace Domain.Tests
         {
             State.StartRun();
             State.FinishIntro();
+        }
+
+        // Advances the clock by one step, which applies a queued move.
+        public void Step()
+        {
+            Clock.Advance(Clock.StepLength);
         }
 
         // Kills the player with a hammer on their tile, the way a run ends in the scene.
