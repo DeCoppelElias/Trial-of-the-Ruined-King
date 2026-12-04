@@ -30,6 +30,12 @@ presentation.
 - Which guarantees, and what numbers?
 - Do the guarantees hold at every difficulty, or relax at the top?
 - What is the minimum Warning length, and does the difficulty multiplier scale it?
+- Is there a grace window, a hit held for a few steps and forgiven when the
+  player leaves the tile in that time? It would apply when danger arrives
+  under a standing player, never when the player steps into a live Impact.
+  It changes the hits in the [attacks](../adr/attacks.md) decision, and is
+  tuned together with the hit width, which already forgives some late dodges
+  against attacks that move.
 - Placement checks each attack's whole lifetime area, under the
   [spawning in the domain](../adr/domain-spawning.md) decision. Should it check
   when each tile is dangerous instead, allowing attacks that share a tile at

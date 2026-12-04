@@ -22,9 +22,12 @@ loudly when the first is wrong, since then the flow is broken. Listeners read
 the state and its change through a port of their own, which cannot change it.
 
 `RunFlow` holds what happens between changes: each step of the game clock and
-each move, in order. It reads the state, drops a move outside `Playing` or
-during a pause, and calls an intent on `GameStateService` when a step or a move
-ends the run, such as `PlayerDied` when a hit kills the player. The run's high
+each move, in order. It reads the state, drops a move outside `Playing`, and
+calls an intent on `GameStateService` when a step or a move ends the run, such
+as `PlayerDied` when a hit kills the player. A step runs in this order: a
+queued move applies, attacks advance, new attacks spawn, a coin is placed, and
+hits are checked. The [movement](movement.md) and
+[spawning in the domain](domain-spawning.md) decisions say why. The run's high
 score and gold are saved in that change, so closing the game on the game over
 screen loses nothing. The dependencies point one way, from `RunFlow` to
 `GameStateService` to the services, so the player's rules stay in

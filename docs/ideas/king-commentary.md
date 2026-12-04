@@ -25,7 +25,9 @@ how far his tone has come, and text or voice shown over the arena.
 - The first step is text lines only, shown in an epic way, with no warming up
   yet. How are they shown, on PC and on a phone?
 - Voice later?
-- What counts as a near miss? The [movement](movement.md) entry may define it.
+- What counts as a near miss? It need not be close to a hit: a dodge well
+  before an attack lands may count. The domain knows the step each move
+  happened on, under the [movement](../adr/movement.md) decision.
 - What counts as keeping trying: runs played, time played, or personal bests?
 - His story, and how the arc ends.
 - Later: dialogue driven by AI, and more Kings with their own personalities.

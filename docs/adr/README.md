@@ -26,6 +26,7 @@ Architecture:
 - [Randomness](randomness.md): one `RandomSource` class, a seeded instance for gameplay reseeded each run, a separate one for cosmetics, no `UnityEngine.Random`.
 - [Events](events.md): side effects fan out as plain C# events one level deep, ordered steps are calls in the flow that owns them, presenters react only to the domain, a subscription ends with whichever side goes first.
 - [Game state](game-state.md): one flat list of states, changed only through intents on `GameStateService`, steps and moves in `RunFlow`, the clock starting after the intro.
+- [Movement](movement.md): one tile to a neighbour, timed in the domain on the next step with a cooldown and a short buffer, moves from newly pressed directions, a graphic that never waits.
 - [Attacks](attacks.md): a stage list per attack from five kinds, only Impact hurts, the graphic drawn to match the hit, one asset per attack, broken content failing at startup.
 - [Composition root](composition-root.md): hand wiring in one ordered `Awake`, a loud check for any component never initialized, settings on the component that uses them, the root's own in one `RunSettings` asset, listeners subscribing themselves.
 - [Spawning in the domain](domain-spawning.md): waves and coins as steps in game time, waves never cancelled, difficulty read once per wave, each spawn exact to its schedule, broken assets failing at startup.

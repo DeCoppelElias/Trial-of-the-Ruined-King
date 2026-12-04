@@ -25,13 +25,10 @@ sequence then plays exactly as authored, scaled evenly.
 ## Exact spawn times
 
 Every spawn happens at its exact scheduled game time, not at the step it
-falls in. Each step runs in this order:
-
-1. Existing attacks advance by the whole step.
-2. The spawner creates every attack scheduled within the step and advances
-   each one by the time between its scheduled moment and the end of the step.
-3. A coin is placed if its timer ran out.
-4. Hits are checked.
+falls in. Within a step, existing attacks advance by the whole step first.
+The spawner then creates every attack scheduled within the step and advances
+each one by the time between its scheduled moment and the end of the step.
+The whole step is in the [game state](game-state.md) decision.
 
 ```
 step:        0 ms ........ 10 ms .......... 16.7 ms
