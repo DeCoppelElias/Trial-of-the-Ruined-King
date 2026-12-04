@@ -275,5 +275,36 @@ namespace Domain.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => _time.SlowTo(1.5f));
             Assert.Throws<ArgumentOutOfRangeException>(() => _time.SlowTo(-0.1f));
         }
+
+        [Test]
+        public void StepCount_CountsEveryStep_EvenWhilePaused()
+        {
+            TimeService clock = TestClock.Create();
+            clock.BeginRun();
+
+            clock.Advance(0.125f);
+            clock.Pause();
+            clock.Advance(0.1875f);
+
+            Assert.AreEqual(5, clock.StepCount);
+        }
+
+        [Test]
+        public void StepCount_StartsAtZeroEachRun()
+        {
+            TimeService clock = TestClock.Create();
+            clock.BeginRun();
+            clock.Advance(0.25f);
+
+            clock.BeginRun();
+
+            Assert.AreEqual(0, clock.StepCount);
+        }
+
+        [Test]
+        public void StepLength_IsOneOverTheStepsPerSecond()
+        {
+            Assert.AreEqual(0.0625f, TestClock.Create().StepLength);
+        }
     }
 }
