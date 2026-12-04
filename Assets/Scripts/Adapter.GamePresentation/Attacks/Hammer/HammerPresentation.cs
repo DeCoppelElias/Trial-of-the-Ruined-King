@@ -1,6 +1,4 @@
 using Domain.Models;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class HammerPresentation : AttackPresentationBase
@@ -12,7 +10,7 @@ public class HammerPresentation : AttackPresentationBase
     private readonly HammerVisualConfig _visualConfig;
     private readonly HammerAudioConfig _audioConfig;
 
-    private Renderer _renderer;
+    private Material _material;
     private Animator _animator;
     private ParticleSystem _impactParticles;
     private HorizontalDirection _direction;
@@ -27,11 +25,6 @@ public class HammerPresentation : AttackPresentationBase
     private bool impactAnimationTriggered = false;
 
     private bool arenaShook = false;
-
-    private string attackAnimationTrigger = "Attack";
-    private string telegraphAnimationName = "Hammer Telegraph";
-    private string commitAnimationName = "Hammer Commit";
-    private string impactAnimationName = "Hammer Impact";
 
     public HammerPresentation(
         HammerAttack attack,
@@ -88,6 +81,8 @@ public class HammerPresentation : AttackPresentationBase
     {
         if (_instance != null)
             Object.Destroy(_instance);
+        if (_material != null)
+            Object.Destroy(_material);
     }
 
     private void CalculateTelegraphPositions(HammerAttack attack)
@@ -134,18 +129,19 @@ public class HammerPresentation : AttackPresentationBase
 
     private void CacheHammerComponents()
     {
-        _renderer = _instance.GetComponentInChildren<Renderer>();
+        Renderer renderer = _instance.GetComponentInChildren<Renderer>();
+        if (renderer != null) _material = renderer.material;
         _animator = _instance.GetComponentInChildren<Animator>();
         _impactParticles = _instance.GetComponentInChildren<ParticleSystem>();
     }
 
     private void InitializeHammerAppearance()
     {
-        if (_renderer != null && _renderer.material != null)
+        if (_material != null)
         {
-            Color color = _renderer.material.color;
+            Color color = _material.color;
             color.a = 0f;
-            _renderer.material.color = color;
+            _material.color = color;
         }
     }
 
@@ -155,24 +151,24 @@ public class HammerPresentation : AttackPresentationBase
         MoveHammerToStrikePosition(elapsed);
         GrowHammer(elapsed);
 
-        if (!telegraphAnimationTriggered)
+        if (_animator != null && !telegraphAnimationTriggered)
         {
-            ChangeAnimatorSpeed(telegraphAnimationName, _leadInDuration);
-            _animator.SetTrigger(attackAnimationTrigger);
+            ChangeAnimatorSpeed(_visualConfig.TelegraphClip, _leadInDuration);
+            _animator.SetTrigger(_visualConfig.AttackTrigger);
             telegraphAnimationTriggered = true;
         }
     }
 
     private void FadeInHammer(float elapsed)
     {
-        if (_renderer == null || _renderer.material == null)
+        if (_material == null)
             return;
 
         float fadeInDuration = _leadInDuration * 0.1f;
         float fadeInProgress = Mathf.Clamp01(elapsed / fadeInDuration);
-        Color color = _renderer.material.color;
+        Color color = _material.color;
         color.a = Mathf.Lerp(0f, 1f, fadeInProgress);
-        _renderer.material.color = color;
+        _material.color = color;
     }
 
     private void MoveHammerToStrikePosition(float elapsed)
@@ -208,22 +204,14 @@ public class HammerPresentation : AttackPresentationBase
 
         if (!commitAnimationTriggered)
         {
-            ChangeAnimatorSpeed(commitAnimationName, attack.CurrentStageDuration);
+            ChangeAnimatorSpeed(_visualConfig.CommitClip, attack.CurrentStageDuration);
             commitAnimationTriggered = true;
         }
     }
 
-    private void ChangeAnimatorSpeed(string clipName, float stageDuration)
+    private void ChangeAnimatorSpeed(AnimationClip clip, float stageDuration)
     {
-        var clip = GetAnimationClip(clipName);
-
-        float animationLength = clip.length;
-        _animator.speed = animationLength / stageDuration;
-    }
-
-    private AnimationClip GetAnimationClip(string clipName)
-    {
-        return _animator.runtimeAnimatorController.animationClips.FirstOrDefault(c => c.name == clipName);
+        _animator.speed = clip.length / stageDuration;
     }
 
     private void UpdateImpactStage(Attack attack)
@@ -235,9 +223,9 @@ public class HammerPresentation : AttackPresentationBase
             arenaShook = true;
         }
 
-        if (!impactAnimationTriggered)
+        if (_animator != null && !impactAnimationTriggered)
         {
-            ChangeAnimatorSpeed(impactAnimationName, attack.CurrentStageDuration);
+            ChangeAnimatorSpeed(_visualConfig.ImpactClip, attack.CurrentStageDuration);
             impactAnimationTriggered = true;
         }
     }
@@ -249,7 +237,7 @@ public class HammerPresentation : AttackPresentationBase
 
     private void PlayImpactSound()
     {
-        _audioPlayer.Play(_audioConfig.HammerSlam);
+        if (_audioPlayer != null) _audioPlayer.Play(_audioConfig.HammerSlam);
     }
 
     private void HandleImpactParticles()

@@ -29,7 +29,7 @@ features start once these are done.
 Demo: the entries the first release needs, shared with friends and on itch.io.
 The [demo scope](../ideas/demo-scope.md) idea holds what the demo must prove.
 
-17. [Small fixes](small-fixes.md) not started.
+17. [Small fixes](small-fixes.md) done.
 18. [Movement](movement.md) not started.
 19. [Game over flow](game-over-flow.md) not started.
 20. [Fairness guarantees](fairness-guarantees.md) not started.

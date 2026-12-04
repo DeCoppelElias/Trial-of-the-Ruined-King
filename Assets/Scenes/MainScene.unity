@@ -5266,7 +5266,6 @@ MonoBehaviour:
   _arenaShaker: {fileID: 711624049}
   _tileVisualizer: {fileID: 1345053757}
   _audioPlayer: {fileID: 1707085251}
-  _commitAudioEvent: {fileID: 11400000, guid: cd7474074e50f854da0022724d52d46b, type: 2}
 --- !u!4 &1061730165
 Transform:
   m_ObjectHideFlags: 0

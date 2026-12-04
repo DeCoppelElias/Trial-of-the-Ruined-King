@@ -12,7 +12,6 @@ public class AttackPresenter : InitializableBehaviour
 
     [Header("Audio")]
     [SerializeField] private AudioPlayer _audioPlayer;
-    [SerializeField] private AudioEvent _commitAudioEvent;
 
     private IAttackService _attackService;
     private AttackPresentationContext _context;
