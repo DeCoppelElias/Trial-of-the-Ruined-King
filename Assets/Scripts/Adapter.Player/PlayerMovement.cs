@@ -1,85 +1,27 @@
 using Domain.Models;
 using Domain.Ports.Driving;
-using System.Collections;
-using UnityEngine;
 using UnityEngine.InputSystem;
 
-public enum MovementState
-{
-    Idle,
-    WindingUp,
-    Dodging,
-    Recovering
-}
-
+// Turns each newly pressed direction into one move. Releasing a key never moves the player,
+// and the domain owns the cooldown and the buffer. See docs/adr/movement.md.
 public class PlayerMovement : InitializableBehaviour
 {
-    [Header("Movement Settings")]
-    private float _recoveryDelay = 0.1f;
-
     private IRunFlow _runFlow;
-    private MovementState _state = MovementState.Idle;
-    private Vector2Int _pendingDirection;
-    private bool _hasPendingInput;
-    
+
     public void Initialize(IRunFlow runFlow)
     {
         _runFlow = runFlow;
         MarkInitialized();
     }
-    
-    public void OnMove(InputValue value)
-    {
-        Vector2 input = value.Get<Vector2>();
-        Vector2Int direction = Vector2Int.zero;
-        
-        if (Mathf.Abs(input.x) > Mathf.Abs(input.y))
-        {
-            direction = input.x > 0 ? Vector2Int.right : Vector2Int.left;
-        }
-        else if (input.y != 0)
-        {
-            direction = input.y > 0 ? Vector2Int.up : Vector2Int.down;
-        }
-        
-        if (direction != Vector2Int.zero)
-        {
-            if (_state != MovementState.Idle)
-            {
-                _pendingDirection = direction;
-                _hasPendingInput = true;
-            }
-            else
-            {
-                StartCoroutine(ExecuteMovement(direction));
-            }
-        }
-    }
-    
-    private IEnumerator ExecuteMovement(Vector2Int direction)
-    {
-        _hasPendingInput = false;
-        _runFlow.Move(ToGridDirection(direction));
-        
-        if (_recoveryDelay > 0f)
-        {
-            _state = MovementState.Recovering;
-            yield return new WaitForSeconds(_recoveryDelay);
-        }
-        
-        _state = MovementState.Idle;
-        if (_hasPendingInput)
-        {
-            StartCoroutine(ExecuteMovement(_pendingDirection));
-        }
-    }
 
-    private static GridDirection ToGridDirection(Vector2Int direction)
+    // PlayerInput sends these by message when each button action is pressed or released.
+    public void OnMoveUp(InputValue value) => Press(value, GridDirection.Up);
+    public void OnMoveDown(InputValue value) => Press(value, GridDirection.Down);
+    public void OnMoveLeft(InputValue value) => Press(value, GridDirection.Left);
+    public void OnMoveRight(InputValue value) => Press(value, GridDirection.Right);
+
+    private void Press(InputValue value, GridDirection direction)
     {
-        if (direction == Vector2Int.right) return GridDirection.Right;
-        if (direction == Vector2Int.left) return GridDirection.Left;
-        if (direction == Vector2Int.up) return GridDirection.Up;
-        if (direction == Vector2Int.down) return GridDirection.Down;
-        throw new System.ArgumentOutOfRangeException(nameof(direction), direction, "Not a grid direction");
+        if (value.isPressed) _runFlow.Move(direction);
     }
 }
