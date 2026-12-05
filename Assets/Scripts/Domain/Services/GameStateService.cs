@@ -53,7 +53,7 @@ namespace Domain.Services
         }
 
         // Not on IGameStateService: only RunFlow, which sees the killing hit, calls it.
-        // Attacks already in play finish during the death, but nothing new arrives.
+        // Game time ramps to a stop, so the killing attack finishes its movement and stays in view.
         public void PlayerDied()
         {
             if (CurrentState != GameState.Playing) return;
@@ -61,6 +61,8 @@ namespace Domain.Services
             _spawner.Stop();
             _coins.StopPlacing();
             _stats.Save();
+            // EndRun drops this hold along with every other.
+            _clock.SlowTo(0f, _holds.DeathRamp);
             Change(GameState.Playing, GameState.Death);
         }
 

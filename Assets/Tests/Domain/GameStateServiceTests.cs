@@ -249,19 +249,31 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void GameTime_PassesInDeath_AndStopsInGameOver()
+        public void GameTime_RampsToAStopInDeath()
         {
             _run.PlayUntilDeath();
             float atDeath = _run.Clock.TotalElapsedTime;
 
-            _run.Clock.Advance(1f);
-            Assert.Greater(_run.Clock.TotalElapsedTime, atDeath, "game time passes in Death");
+            _run.Clock.Advance(0.5f);
+            float afterRamp = _run.Clock.TotalElapsedTime;
+            Assert.Greater(afterRamp, atDeath, "the killing attack moves on during the ramp");
 
+            _run.Clock.Advance(1f);
+            Assert.AreEqual(afterRamp, _run.Clock.TotalElapsedTime, "game time has stopped");
+        }
+
+        [Test]
+        public void GameTime_StaysStoppedInGameOver()
+        {
+            _run.PlayUntilDeath();
+            _run.Clock.Advance(0.5f);
             _run.State.FinishDeath();
             float atGameOver = _run.Clock.TotalElapsedTime;
+
             _run.Clock.Advance(1f);
 
-            Assert.AreEqual(atGameOver, _run.Clock.TotalElapsedTime, "no game time passes in GameOver");
+            Assert.AreEqual(atGameOver, _run.Clock.TotalElapsedTime);
+            Assert.IsTrue(_run.Clock.IsPaused);
         }
 
         [Test]

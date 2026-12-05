@@ -263,14 +263,14 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void InDeath_AttacksKeepMoving()
+        public void InDeath_TheKillingAttackStaysInView()
         {
             _run.PlayUntilDeath();
             Assume.That(_run.Attacks.GetActiveAttacks(), Is.Not.Empty);
 
             for (int i = 0; i < 3; i++) _run.Clock.Advance(1f);
 
-            CollectionAssert.IsEmpty(_run.Attacks.GetActiveAttacks());
+            CollectionAssert.IsNotEmpty(_run.Attacks.GetActiveAttacks());
         }
 
         [Test]
