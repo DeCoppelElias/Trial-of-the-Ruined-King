@@ -44,6 +44,14 @@ How hard the run is at the moment. It rises over the course of a run.
 **Realm**:
 A phase of a run with its own environment and set of attacks, unlocked by reaching a high enough score.
 
+### Movement
+
+**Move cooldown**:
+The short wait after a move before the player can move again.
+
+**Move buffer**:
+The newest press, held until the move cooldown or a pause ends. A press held too long is dropped.
+
 ### Time
 
 **Game time**:
