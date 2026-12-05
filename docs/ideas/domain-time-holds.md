@@ -1,6 +1,7 @@
 # Time holds in the domain
 
-Status: idea.
+Status: planned, see the [game over flow](../roadmap/game-over-flow.md) roadmap
+entry. The [game clock](../adr/game-clock.md) decision now holds the rule.
 
 ## What it does
 
@@ -23,7 +24,4 @@ them, while a presenter setting can change them unseen.
 
 ## Open questions
 
-- Which flow requests each hold: `RunFlow` on the hit, `GameStateService` in
-  `PlayerDied`?
-- Builds on the [game clock](../adr/game-clock.md) decision and the
-  [spawning in the domain](../adr/domain-spawning.md) decision.
+None left. `RunFlow` requests hit stop and `PlayerDied` the death's ramp.

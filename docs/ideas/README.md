@@ -38,6 +38,7 @@ The game:
 - [Scoring](scoring.md): what a run's score counts.
 - [Invulnerability](invulnerability.md): a short window after a hit in which the player cannot be hurt.
 - [Death fall leak](death-fall-leak.md): the death fall keeps turning the next run's player.
+- [High score moment](high-score-moment.md): mark the moment a run passes the high score.
 
 Attack system:
 
@@ -49,7 +50,7 @@ code in line. The [roadmap](../roadmap/README.md) holds the order.
 
 - [Application layer](application-layer.md): use cases split from the domain model, once services orchestrate.
 - [Player port setters](player-port-setters.md): adapters read the player's stats but cannot set them.
-- [Time holds in the domain](domain-time-holds.md): hit stop and death slow motion lengths set by the domain, not presenters.
+- [Time holds in the domain](domain-time-holds.md): hit stop and the death's ramp requested by the domain, not presenters.
 
 Tooling:
 

@@ -33,4 +33,6 @@ the camera, lighting and post-processing, and the screen layout on PC.
 
 - What is the direction: its colours, lighting and mood?
 - Which parts gain most from a redesign?
+- The King's eyes lighting up during a death and at other moments, such as
+  when he speaks.
 - How big is it? Its plan may split it into smaller entries.

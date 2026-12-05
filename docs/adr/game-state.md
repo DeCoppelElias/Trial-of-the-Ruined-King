@@ -5,11 +5,14 @@ time passes, whether attacks spawn and whether the player can move. Two phases
 with the same rules are one state, whatever they show. The states form one
 flat list: `MainMenu`, `Intro`, `Playing`, `Death` and `GameOver`.
 
-`Death` runs from the killing hit to the game over screen. Game time passes and
-attacks in flight keep moving, but nothing else happens: no hits, spawning,
+`Death` runs from the killing hit to the game over screen. Game time slows to a
+stop over a short ramp, so the killing attack finishes its movement and stays
+in view, and then it stays stopped. Nothing else happens: no hits, spawning,
 coins, moves or score. `GameOver` is the screen after it, still inside the run.
-Game time stops there, and the only way out is ending the run, back to
-`MainMenu`.
+It has two ways out: retrying, which starts a new run at `Intro`, and ending the
+run, back to `MainMenu`. Both share one cleanup step, so a run left either way
+leaves nothing behind, and presenters reset when a run starts rather than when
+the menu shows.
 
 `GameStateService` holds the state and every flow that changes it, each with
 all of its steps in order, as the [events](events.md) decision sets out. It
@@ -38,8 +41,9 @@ reacts to it rather than to a presenter. Presentation reports when the intro is
 done, since only it knows when the arena is built, and when the death sequence
 is done. When a second thing must also finish first, such as a line from the
 King, the domain waits for every report or sets a length of its own. The
-domain pauses the clock on entering `GameOver`, so the rule holds whatever the
-death sequence does with game time. The [game clock](game-clock.md) starts when
+domain requests the death's ramp in `PlayerDied` and pauses the clock on
+entering `GameOver`, so no presenter decides how far an attack moves after the
+killing hit. The [game clock](game-clock.md) starts when
 the intro ends, so game time is time spent playing, and nothing that runs on
 its ticks needs to know the intro exists.
 

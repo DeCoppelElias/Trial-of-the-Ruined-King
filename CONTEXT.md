@@ -30,10 +30,13 @@ One attempt, from its start until the player leaves it after dying, or quits.
 The start of a run, before the player can move. No game time passes in it.
 
 **Death**:
-The sequence from the hit that kills the player to the game over screen. Attacks keep moving but nothing can happen to the player.
+The sequence from the hit that kills the player to the game over screen. Game time slows to a stop and nothing can happen to the player.
 
 **Game over**:
 The screen that ends a run, showing what it earned, before the player leaves it.
+
+**Retry**:
+Starting a new run straight from the game over screen.
 
 **Seed**:
 The number a run's rolls come from. Two runs with the same seed get the same attacks and coins, given the same inputs.
