@@ -21,6 +21,7 @@ public class ArenaPresenter : InitializableBehaviour
     private ArenaSpace _arenaSpace;
     private Dictionary<GridPosition, GameObject> _tileInstances;
     private readonly List<Material> _tileMaterials = new();
+    private readonly Dictionary<GridPosition, Color> _tileColors = new();
 
     public void Initialize(IArena arena, ArenaSpace arenaSpace, IGameState gameState)
     {
@@ -58,6 +59,25 @@ public class ArenaPresenter : InitializableBehaviour
         }
 
         _tileMaterials.Clear();
+        _tileColors.Clear();
+    }
+
+    // 0 leaves a tile's colour, 1 makes it a dark grey of the same brightness.
+    // Tiles in keep are left alone.
+    public void SetGrey(float amount, ICollection<GridPosition> keep)
+    {
+        foreach (KeyValuePair<GridPosition, GameObject> pair in _tileInstances)
+        {
+            if (pair.Value == null || keep.Contains(pair.Key)) continue;
+            if (!_tileColors.TryGetValue(pair.Key, out Color color)) continue;
+
+            var renderer = pair.Value.GetComponentInChildren<Renderer>();
+            if (renderer == null) continue;
+
+            float grey = color.grayscale * 0.45f;
+            Color target = new Color(grey, grey, grey, color.a);
+            renderer.material.color = Color.Lerp(color, target, amount);
+        }
     }
 
     private void OnStateChange(GameState oldState, GameState newState)
@@ -104,7 +124,7 @@ public class ArenaPresenter : InitializableBehaviour
                 _tileInstances[position] = tileInstance;
 
                 StartCoroutine(AnimateTileSpawnMovement(tileInstance, worldPosition, riseDuration));
-                StartCoroutine(AnimateTileSpawnColor(tileInstance, 1f, fadeDuration));
+                StartCoroutine(AnimateTileSpawnColor(position, tileInstance, 1f, fadeDuration));
             }
 
             yield return new WaitForSeconds(spawnDelay);
@@ -112,7 +132,7 @@ public class ArenaPresenter : InitializableBehaviour
 
     }
 
-    private IEnumerator AnimateTileSpawnColor(GameObject tile, float targetAlpha, float fadeDuration)
+    private IEnumerator AnimateTileSpawnColor(GridPosition position, GameObject tile, float targetAlpha, float fadeDuration)
     {
         float elapsed = 0f;
 
@@ -125,6 +145,7 @@ public class ArenaPresenter : InitializableBehaviour
 
         Color color = material.color;
         float startAlpha = color.a;
+        _tileColors[position] = new Color(color.r, color.g, color.b, targetAlpha);
 
         while (elapsed < fadeDuration)
         {

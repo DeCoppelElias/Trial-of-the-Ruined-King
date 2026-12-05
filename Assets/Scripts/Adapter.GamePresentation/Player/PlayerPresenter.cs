@@ -15,6 +15,7 @@ public class PlayerPresenter : InitializableBehaviour
     private IPlayerService _playerService;
 
     private Coroutine _aliveRoutine;
+    private Coroutine _fallRoutine;
     private Vector3 _originalScale;
 
     [Header("Player Movement Settings")]
@@ -50,6 +51,9 @@ public class PlayerPresenter : InitializableBehaviour
 
     public void SpawnPlayer(GridPosition position)
     {
+        // A retry never passes through the menu, so the last run's body may still be here.
+        DestroyPlayer();
+
         Vector3 playerStartPosition = _arenaSpace.GridToWorld(position) + new Vector3(0, _visualYOffset, 0);
 
         _playerInstance = Instantiate(_playerPrefab);
@@ -63,6 +67,9 @@ public class PlayerPresenter : InitializableBehaviour
 
     private void DestroyPlayer()
     {
+        if (_fallRoutine != null) StopCoroutine(_fallRoutine);
+        _fallRoutine = null;
+
         if (_aliveRoutine != null)
             StopCoroutine(_aliveRoutine);
         _aliveRoutine = null;
@@ -122,8 +129,9 @@ public class PlayerPresenter : InitializableBehaviour
         if (_aliveRoutine != null)
             StopCoroutine(_aliveRoutine);
         _aliveRoutine = null;
+        if (_fallRoutine != null) StopCoroutine(_fallRoutine);
 
-        StartCoroutine(AnimateDeathFall(deathFallDuration));
+        _fallRoutine = StartCoroutine(AnimateDeathFall(_playerInstance.transform, deathFallDuration));
     }
 
     private IEnumerator AnimateMoveWithOvershoot(Vector3 startPosition, Vector3 targetPosition, Vector3 direction)
@@ -189,27 +197,24 @@ public class PlayerPresenter : InitializableBehaviour
         );
     }
 
-    private IEnumerator AnimateDeathFall(float deathFallDuration)
+    // Turns only the body it started on, so it can never tip the next run's player.
+    private IEnumerator AnimateDeathFall(Transform body, float deathFallDuration)
     {
-        Quaternion startRotation = _playerInstance.transform.rotation;
+        Quaternion startRotation = body.rotation;
         Quaternion targetRotation = startRotation * Quaternion.Euler(-90f, 0f, 0f);
-        
         float elapsed = 0f;
 
-        // Real time: the fall plays at full speed while the world slows down around it.
-        while (elapsed < deathFallDuration)
+        // Real time: the fall plays at full speed while game time ramps to a stop.
+        while (elapsed < deathFallDuration && body != null)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / deathFallDuration);
-            
-            float easedT = 1f - Mathf.Pow(1f - t, 3f);
-            
-            _playerInstance.transform.rotation = Quaternion.Slerp(startRotation, targetRotation, easedT);
-            
+            body.rotation = Quaternion.Slerp(startRotation, targetRotation, 1f - Mathf.Pow(1f - t, 3f));
             yield return null;
         }
-        
-        _playerInstance.transform.rotation = targetRotation;
+
+        if (body != null) body.rotation = targetRotation;
+        _fallRoutine = null;
     }
 
     private IEnumerator FadeInPlayer(float duration)
