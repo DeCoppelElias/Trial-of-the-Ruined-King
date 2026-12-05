@@ -1,6 +1,7 @@
 # Death fall leak
 
-Status: idea.
+Status: planned, see the [game over flow](../roadmap/game-over-flow.md) roadmap
+entry.
 
 ## What it does
 
