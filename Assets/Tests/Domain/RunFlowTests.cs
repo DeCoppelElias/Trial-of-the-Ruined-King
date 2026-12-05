@@ -469,5 +469,35 @@ namespace Domain.Tests
 
             Assert.AreEqual(1, hits, "the Impact was live when the player stepped in");
         }
+
+        [Test]
+        public void AHitThatDoesNotKill_PausesForTheHitStop()
+        {
+            var run = new TestRun(health: 2, holds: new TimeHoldSettings(0.25f, 0.25f));
+            run.StartPlaying();
+            run.Attacks.SpawnAttack(run.Hammer(1, 1));
+
+            run.Clock.Advance(1f);
+            run.Clock.Advance(1f);
+            run.Clock.Advance(0.0625f);
+
+            Assume.That(run.Players.GetPlayerHealth(), Is.EqualTo(1));
+            Assert.IsTrue(run.Clock.IsPaused, "paused right after the hit");
+
+            run.Clock.Advance(0.5f);
+
+            Assert.IsFalse(run.Clock.IsPaused, "the hit stop has ended");
+        }
+
+        [Test]
+        public void TheKillingHit_GetsNoHitStop()
+        {
+            var run = new TestRun(holds: new TimeHoldSettings(0.25f, 0.25f));
+
+            run.PlayUntilDeath();
+
+            Assume.That(run.Players.IsPlayerAlive(), Is.False);
+            Assert.IsFalse(run.Clock.IsPaused);
+        }
     }
 }

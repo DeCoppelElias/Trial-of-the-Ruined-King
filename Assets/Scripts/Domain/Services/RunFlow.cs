@@ -13,10 +13,12 @@ namespace Domain.Services
         private readonly PlayerService _players;
 
         private readonly MoveBuffer _moves;
+        private readonly TimeHoldSettings _holds;
 
         public RunFlow(GameStateService state, TimeService clock, AttackService attacks, AttackSpawner spawner,
-            CoinService coins, PlayerService players, MoveSettings moves)
+            CoinService coins, PlayerService players, MoveSettings moves, TimeHoldSettings holds)
         {
+            _holds = holds;
             _state = state;
             _clock = clock;
             _attacks = attacks;
@@ -66,10 +68,13 @@ namespace Domain.Services
             CheckForHits();
         }
 
+        // A hit that kills gets the death's ramp from PlayerDied instead of a hit stop.
+        // See docs/adr/game-clock.md.
         private void CheckForHits()
         {
-            _players.CheckForHits();
+            bool hit = _players.CheckForHits();
             if (!_players.IsPlayerAlive()) _state.PlayerDied();
+            else if (hit && _holds.HitStop > 0f) _clock.Pause(_holds.HitStop);
         }
     }
 }

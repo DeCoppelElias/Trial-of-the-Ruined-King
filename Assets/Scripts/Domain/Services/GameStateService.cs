@@ -13,14 +13,16 @@ namespace Domain.Services
         private readonly PlayerService _players;
         private readonly CoinService _coins;
         private readonly PlayerStatsPersistence _stats;
+        private readonly TimeHoldSettings _holds;
 
         public GameState CurrentState { get; private set; } = GameState.MainMenu;
 
         public event Action<GameState, GameState> OnStateChanged;
 
         public GameStateService(RunSeeder seeder, TimeService clock, AttackService attacks, AttackSpawner spawner,
-            PlayerService players, CoinService coins, PlayerStatsPersistence stats)
+            PlayerService players, CoinService coins, PlayerStatsPersistence stats, TimeHoldSettings holds)
         {
+            _holds = holds;
             _seeder = seeder;
             _clock = clock;
             _attacks = attacks;

@@ -87,13 +87,14 @@ namespace Domain.Services
             return true;
         }
 
-        public void CheckForHits()
+        // Returns whether an attack hit the player, so the run can pause for it.
+        public bool CheckForHits()
         {
-            if (_attackService.CheckPlayerHit(_player.GridPosition))
-            {
-                DamagePlayer(1);
-                OnPlayerAttackHit?.Invoke();
-            }
+            if (!_attackService.CheckPlayerHit(_player.GridPosition)) return false;
+
+            DamagePlayer(1);
+            OnPlayerAttackHit?.Invoke();
+            return true;
         }
 
         public void GivePlayerScore(int amount)
