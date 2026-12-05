@@ -32,12 +32,12 @@ The game:
 - [New attacks](new-attacks.md): a brainstorm, then attacks until there are 3 to 5.
 - [Sword sweep](sword-sweep.md): a fast sword that sweeps three edge tiles.
 - [Pause menu](pause-menu.md): pause a run with Escape or a button, as a clock hold.
-- [Movement](movement.md): how a move feels and when it lands.
 - [Player animation](player-animation.md): transitions and stances that make the player look alive.
 - [Game over flow](game-over-flow.md): a redesign from the killing hit back into the next run.
 - [Revive](revive.md): a wounded recovery challenge instead of the game over screen.
 - [Scoring](scoring.md): what a run's score counts.
 - [Invulnerability](invulnerability.md): a short window after a hit in which the player cannot be hurt.
+- [Death fall leak](death-fall-leak.md): the death fall keeps turning the next run's player.
 
 Attack system:
 
