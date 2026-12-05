@@ -19,7 +19,9 @@ namespace Domain.Models
         public MoveBuffer(MoveSettings settings, float stepLength)
         {
             _cooldown = settings.Cooldown;
-            _maxAgeSteps = (long)Math.Round(settings.BufferMaxAge / stepLength);
+            // A press always gets the step after it, or a max age under half a step would
+            // drop every press.
+            _maxAgeSteps = Math.Max(1L, (long)Math.Round(settings.BufferMaxAge / stepLength));
         }
 
         public void Press(GridDirection direction, long step)

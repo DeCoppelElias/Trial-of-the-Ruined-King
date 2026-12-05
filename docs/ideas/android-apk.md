@@ -27,7 +27,10 @@ camera and UI layout on phones, and the release process.
 
 - From 2027, Android asks for verified developers even for installs outside
   a store. Does a free hobbyist developer account cover friends' phones?
-- A swipe is read only once it passes its distance threshold, which delays
-  the move. How short can the threshold be before swipes are misread?
+- Touch has no move bindings yet, since finger motion bound as presses made
+  several moves per swipe. Is a swipe read from a touch's start and end, along
+  its larger axis? It is read only once it passes its distance threshold,
+  which delays the move. How short can the threshold be before swipes are
+  misread?
 - The repository is public, so anyone can download a released APK. Is that
   fine?

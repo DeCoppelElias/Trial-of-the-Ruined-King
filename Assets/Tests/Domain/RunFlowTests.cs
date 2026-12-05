@@ -449,5 +449,25 @@ namespace Domain.Tests
 
             Assert.AreEqual(run.Start, run.Players.GetPlayerGridPosition());
         }
+
+        [Test]
+        public void SteppingIntoAnImpact_ThatEndsInTheSameStep_Hits()
+        {
+            int hits = 0;
+            _run.Players.OnPlayerAttackHit += () => hits++;
+            _run.StartPlaying();
+            // The hammer at (1,3) covers (1,2). Its Impact runs from 2 s to 2.97 s.
+            _run.Attacks.SpawnAttack(new HammerAttack(new GridPosition(1, 3), HorizontalDirection.LeftToRight,
+                TestSettings.Stages(1f, 0f, 1f, 0.97f, 1f), _run.Arena));
+            _run.Clock.Advance(1f);
+            _run.Clock.Advance(1f);
+            _run.Clock.Advance(0.9375f);
+            Assume.That(hits, Is.EqualTo(0));
+
+            _run.Flow.Move(GridDirection.Up);
+            _run.Step();
+
+            Assert.AreEqual(1, hits, "the Impact was live when the player stepped in");
+        }
     }
 }

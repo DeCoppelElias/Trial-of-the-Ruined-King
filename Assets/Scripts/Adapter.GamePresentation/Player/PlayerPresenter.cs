@@ -18,11 +18,11 @@ public class PlayerPresenter : InitializableBehaviour
     private Vector3 _originalScale;
 
     [Header("Player Movement Settings")]
-    [SerializeField] private float _dodgeDuration = 0.15f;
+    [SerializeField, Min(0.01f)] private float _dodgeDuration = 0.15f;
     [SerializeField] private float _overshootAmount = 0.1f;
     [SerializeField] private float _visualYOffset = 0.6f;
     [SerializeField] private float _bumpDistance = 0.15f;
-    [SerializeField] private float _bumpDuration = 0.09f;
+    [SerializeField, Min(0.01f)] private float _bumpDuration = 0.09f;
 
     [Header("Player Spawn Settings")]
     [SerializeField] private float _fadeInDuration = 0.5f;

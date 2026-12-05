@@ -23,10 +23,10 @@ the state and its change through a port of their own, which cannot change it.
 
 `RunFlow` holds what happens between changes: each step of the game clock and
 each move, in order. It reads the state, drops a move outside `Playing`, and
-calls an intent on `GameStateService` when a step or a move ends the run, such
-as `PlayerDied` when a hit kills the player. A step runs in this order: a
-queued move applies, attacks advance, new attacks spawn, a coin is placed, and
-hits are checked. The [movement](movement.md) and
+calls an intent on `GameStateService` when a step ends the run, such as
+`PlayerDied` when a hit kills the player. A step runs in this order: a queued
+move applies and its new tile is checked for hits, attacks advance, new attacks
+spawn, a coin is placed, and hits are checked again. The [movement](movement.md) and
 [spawning in the domain](domain-spawning.md) decisions say why. The run's high
 score and gold are saved in that change, so closing the game on the game over
 screen loses nothing. The dependencies point one way, from `RunFlow` to

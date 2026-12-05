@@ -118,5 +118,14 @@ namespace Domain.Tests
             Assert.Throws<System.ArgumentException>(() => new MoveSettings(-0.1f, 0.1f));
             Assert.Throws<System.ArgumentException>(() => new MoveSettings(0.1f, -0.1f));
         }
+
+        [Test]
+        public void WithAMaxAgeOfZero_APressStillLandsOnTheNextStep()
+        {
+            var moves = new MoveBuffer(new MoveSettings(cooldown: 0f, bufferMaxAge: 0f), Step);
+            moves.Press(GridDirection.Up, 0);
+
+            Assert.IsTrue(moves.TryTake(Step, 1, out _));
+        }
     }
 }

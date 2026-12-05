@@ -43,6 +43,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "MoveStick",
+                    "type": "Value",
+                    "id": "5e2ff68f-c683-421c-a3ee-ca64fbf23878",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
                     "name": "ToggleDebug",
                     "type": "Button",
                     "id": "6b79b859-448b-4e21-918f-80d4e004ff7c",
@@ -88,28 +97,6 @@
                 },
                 {
                     "name": "",
-                    "id": "4d04a4dc-b11e-4461-b492-e7c066b3f90a",
-                    "path": "<Gamepad>/leftStick/up",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Gamepad",
-                    "action": "MoveUp",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "3a174a45-a21e-4883-b5f8-9d75d2ac3505",
-                    "path": "<Touchscreen>/delta/up",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Touchscreen",
-                    "action": "MoveUp",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "36b66061-7dc0-466b-abfa-ba20836cf188",
                     "path": "<Keyboard>/s",
                     "interactions": "",
@@ -137,28 +124,6 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Gamepad",
-                    "action": "MoveDown",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "f78ed234-1125-4dce-b8e6-e96708f875dc",
-                    "path": "<Gamepad>/leftStick/down",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Gamepad",
-                    "action": "MoveDown",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "8f1a715c-36c8-4056-ac30-1984eca86685",
-                    "path": "<Touchscreen>/delta/down",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Touchscreen",
                     "action": "MoveDown",
                     "isComposite": false,
                     "isPartOfComposite": false
@@ -198,28 +163,6 @@
                 },
                 {
                     "name": "",
-                    "id": "8a2e9b48-cbef-4d7d-b6e4-c31790e9ea84",
-                    "path": "<Gamepad>/leftStick/left",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Gamepad",
-                    "action": "MoveLeft",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "0e2dfa51-2d6f-49bc-bd0e-1d4a800dc143",
-                    "path": "<Touchscreen>/delta/left",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Touchscreen",
-                    "action": "MoveLeft",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "61c4fc46-4c0a-4f15-a3be-daaea327f990",
                     "path": "<Keyboard>/d",
                     "interactions": "",
@@ -253,23 +196,12 @@
                 },
                 {
                     "name": "",
-                    "id": "a6cff7ad-e795-4e7b-a205-1e97c19042f8",
-                    "path": "<Gamepad>/leftStick/right",
+                    "id": "02c1a6a1-e34b-4074-a726-285afe5dd6ea",
+                    "path": "<Gamepad>/leftStick",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Gamepad",
-                    "action": "MoveRight",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "2fbecca2-3955-4cbc-8cea-901be39d27f6",
-                    "path": "<Touchscreen>/delta/right",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Touchscreen",
-                    "action": "MoveRight",
+                    "action": "MoveStick",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

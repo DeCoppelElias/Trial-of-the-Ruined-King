@@ -32,7 +32,8 @@ namespace Domain.Services
         // A queued move applies first, so it acts on the world the player saw when pressing.
         // Existing attacks move next. New attacks spawn after, each advanced only by the time
         // since its scheduled moment. A coin follows, so its rolls come after the attacks'.
-        // Hits come last, so a new attack is checked in the step it spawns.
+        // Hits are checked on the moved-to tile, then again last, so a new attack is checked
+        // in the step it spawns.
         // See docs/adr/game-state.md, docs/adr/movement.md and docs/adr/domain-spawning.md.
         public void Step(float gameDelta)
         {
@@ -52,8 +53,9 @@ namespace Domain.Services
         }
 
         // The move is reported before the hit is checked, so a coin on the tile is
-        // collected even when the same move kills the player. A blocked move starts no
-        // cooldown, so the next press corrects it at once.
+        // collected even when the same move kills the player. The new tile is checked
+        // before attacks advance, so stepping into an Impact that ends within this step
+        // still hits. A blocked move starts no cooldown, so the next press corrects it at once.
         private void ApplyQueuedMove(float gameDelta)
         {
             if (!_moves.TryTake(gameDelta, _clock.StepCount, out GridDirection direction)) return;
@@ -61,6 +63,7 @@ namespace Domain.Services
 
             _moves.StartCooldown();
             _attacks.Rearm();
+            CheckForHits();
         }
 
         private void CheckForHits()
