@@ -114,6 +114,17 @@ namespace Gameplay.Tests
             Assert.AreEqual(TileType.Floor, arena.GetTileType(settings.playerStart), "the player start is a floor tile");
         }
 
+        [Test]
+        public void TheRunSettingsAsset_BuildsItsHolds()
+        {
+            RunSettings settings = LoadRunSettings();
+
+            TimeHoldSettings holds = settings.BuildTimeHoldSettings();
+
+            Assert.AreEqual(settings.hitStop, holds.HitStop);
+            Assert.AreEqual(settings.deathRamp, holds.DeathRamp);
+        }
+
         // Grid positions are serialized by field name inside the placements.
         [Test]
         public void HammerPositions_LoadFromTheAsset()

@@ -23,6 +23,12 @@ public class RunSettings : ScriptableObject
     [Min(0f), Tooltip("Real seconds a press made during the cooldown or a pause waits at most before it is dropped.")]
     public float moveBufferMaxAge = 0.1f;
 
+    [Header("Time holds")]
+    [Min(0f), Tooltip("Real seconds the run pauses on a hit that does not kill.")]
+    public float hitStop = 0.2f;
+    [Min(0f), Tooltip("Real seconds game time takes to slow to a stop after the killing hit.")]
+    public float deathRamp = 0.3f;
+
     [Header("Randomness")]
     [Tooltip("Replay a run: copy its seed from the console, tick this and paste the seed below.")]
     public bool useFixedSeed;
@@ -120,5 +126,10 @@ public class RunSettings : ScriptableObject
     public MoveSettings BuildMoveSettings()
     {
         return new MoveSettings(moveCooldown, moveBufferMaxAge);
+    }
+
+    public TimeHoldSettings BuildTimeHoldSettings()
+    {
+        return new TimeHoldSettings(hitStop, deathRamp);
     }
 }
