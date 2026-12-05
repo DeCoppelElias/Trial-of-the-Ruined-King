@@ -118,7 +118,7 @@ public class GameBootstrap : MonoBehaviour
     private void WireGameplay()
     {
         _domainUpdater.Initialize(_timeService);
-        _playerMovement.Initialize(_runFlow);
+        _playerMovement.Initialize(_runFlow, _gameStateService, _gameStateService);
     }
 
     private void WirePresentation()
