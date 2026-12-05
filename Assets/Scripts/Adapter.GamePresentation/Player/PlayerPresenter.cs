@@ -18,10 +18,11 @@ public class PlayerPresenter : InitializableBehaviour
     private Vector3 _originalScale;
 
     [Header("Player Movement Settings")]
-    [SerializeField] private readonly float _windUpDelay = 0.05f;
-    [SerializeField] private readonly float _dodgeDuration = 0.15f;
-    [SerializeField] private readonly float _overshootAmount = 0.1f;
-    [SerializeField] private readonly float _visualYOffset = 0.6f;
+    [SerializeField, Min(0.01f)] private float _dodgeDuration = 0.15f;
+    [SerializeField] private float _overshootAmount = 0.1f;
+    [SerializeField] private float _visualYOffset = 0.6f;
+    [SerializeField] private float _bumpDistance = 0.15f;
+    [SerializeField, Min(0.01f)] private float _bumpDuration = 0.09f;
 
     [Header("Player Spawn Settings")]
     [SerializeField] private float _fadeInDuration = 0.5f;
@@ -35,6 +36,7 @@ public class PlayerPresenter : InitializableBehaviour
 
         gameState.OnStateChanged += OnStateChange;
         _playerService.OnPlayerMove += OnPlayerMove;
+        _playerService.OnPlayerMoveBlocked += OnPlayerMoveBlocked;
         MarkInitialized();
     }
 
@@ -61,6 +63,10 @@ public class PlayerPresenter : InitializableBehaviour
 
     private void DestroyPlayer()
     {
+        if (_aliveRoutine != null)
+            StopCoroutine(_aliveRoutine);
+        _aliveRoutine = null;
+
         if (_playerInstance != null)
         {
             Destroy(_playerInstance);
@@ -68,18 +74,45 @@ public class PlayerPresenter : InitializableBehaviour
         }
     }
 
+    // Slides from wherever the body is, so a move during a slide never jumps.
+    // See docs/adr/movement.md.
     private void OnPlayerMove(GridPosition oldPosition, GridPosition newPosition)
     {
         if (_playerInstance is null) return;
 
-        Vector3 oldWorld = _arenaSpace.GridToWorld(oldPosition) + new Vector3(0, _visualYOffset, 0);
-        Vector3 newWorld = _arenaSpace.GridToWorld(newPosition) + new Vector3(0, _visualYOffset, 0);
-        Vector3 moveDir = (newWorld - oldWorld).normalized;
+        Vector3 from = _playerInstance.transform.position;
+        Vector3 to = _arenaSpace.GridToWorld(newPosition) + new Vector3(0, _visualYOffset, 0);
+        Vector3 moveDir = (_arenaSpace.GridToWorld(newPosition) - _arenaSpace.GridToWorld(oldPosition)).normalized;
 
         if (_aliveRoutine != null)
             StopCoroutine(_aliveRoutine);
 
-        _aliveRoutine = StartCoroutine(AnimateMoveWithOvershoot(oldWorld, newWorld, moveDir));
+        _aliveRoutine = StartCoroutine(AnimateMoveWithOvershoot(from, to, moveDir));
+    }
+
+    // A press into a wall nudges the body toward it and back. A running slide wins.
+    private void OnPlayerMoveBlocked(GridDirection direction)
+    {
+        if (_playerInstance is null || _aliveRoutine != null) return;
+
+        Vector3 toward = (_arenaSpace.GridToWorld(direction.ApplyTo(_player.GridPosition))
+            - _arenaSpace.GridToWorld(_player.GridPosition)).normalized;
+        _aliveRoutine = StartCoroutine(AnimateBump(_playerInstance.transform.position, toward));
+    }
+
+    private IEnumerator AnimateBump(Vector3 rest, Vector3 toward)
+    {
+        float elapsed = 0f;
+        while (elapsed < _bumpDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / _bumpDuration);
+            _playerInstance.transform.position = rest + toward * (_bumpDistance * Mathf.Sin(t * Mathf.PI));
+            yield return null;
+        }
+
+        _playerInstance.transform.position = rest;
+        _aliveRoutine = null;
     }
 
     public void PlayDeathAnimation(float deathFallDuration)
@@ -88,19 +121,13 @@ public class PlayerPresenter : InitializableBehaviour
 
         if (_aliveRoutine != null)
             StopCoroutine(_aliveRoutine);
+        _aliveRoutine = null;
 
         StartCoroutine(AnimateDeathFall(deathFallDuration));
     }
 
     private IEnumerator AnimateMoveWithOvershoot(Vector3 startPosition, Vector3 targetPosition, Vector3 direction)
     {
-        float windUpElapsed = 0f;
-        while (windUpElapsed < _windUpDelay)
-        {
-            windUpElapsed += Time.deltaTime;
-            yield return null;
-        }
-
         Vector3 overshootPosition = targetPosition + direction * _overshootAmount;
 
         float elapsed = 0f;
@@ -137,8 +164,7 @@ public class PlayerPresenter : InitializableBehaviour
 
         _playerInstance.transform.position = targetPosition;
         _playerInstance.transform.localScale = _originalScale;
-
-        yield return StartCoroutine(LandingBounce());
+        _aliveRoutine = null;
     }
 
     private void AnimateAliveVisual(Vector3 moveDirection, float t)
@@ -161,27 +187,6 @@ public class PlayerPresenter : InitializableBehaviour
             stretchScale.y * _originalScale.y,
             stretchScale.z * _originalScale.z
         );
-    }
-
-    private IEnumerator LandingBounce()
-    {
-        float bounceDuration = 0.1f;
-        float timer = 0f;
-
-        Vector3 startPos = _playerInstance.transform.position;
-
-        while (timer < bounceDuration)
-        {
-            timer += Time.deltaTime;
-            float t = timer / bounceDuration;
-
-            float bounce = Mathf.Sin(t * Mathf.PI) * 0.1f;
-            _playerInstance.transform.position = startPos + Vector3.up * bounce;
-
-            yield return null;
-        }
-
-        _playerInstance.transform.position = startPos;
     }
 
     private IEnumerator AnimateDeathFall(float deathFallDuration)

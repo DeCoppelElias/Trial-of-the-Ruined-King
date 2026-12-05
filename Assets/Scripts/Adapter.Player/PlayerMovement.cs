@@ -1,85 +1,55 @@
 using Domain.Models;
 using Domain.Ports.Driving;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public enum MovementState
-{
-    Idle,
-    WindingUp,
-    Dodging,
-    Recovering
-}
-
+// Turns each newly pressed direction into one move. Releasing never moves the player,
+// and the domain owns the cooldown and the buffer. See docs/adr/movement.md.
 public class PlayerMovement : InitializableBehaviour
 {
-    [Header("Movement Settings")]
-    private float _recoveryDelay = 0.1f;
+    // How far the stick must lean to move, and how close to the centre it must come back
+    // before it can move again in the same direction. The gap keeps a stick resting near
+    // the edge from repeating.
+    private const float StickPress = 0.5f;
+    private const float StickRelease = 0.25f;
 
     private IRunFlow _runFlow;
-    private MovementState _state = MovementState.Idle;
-    private Vector2Int _pendingDirection;
-    private bool _hasPendingInput;
-    
+    private GridDirection? _stickDirection;
+
     public void Initialize(IRunFlow runFlow)
     {
         _runFlow = runFlow;
         MarkInitialized();
     }
-    
-    public void OnMove(InputValue value)
-    {
-        Vector2 input = value.Get<Vector2>();
-        Vector2Int direction = Vector2Int.zero;
-        
-        if (Mathf.Abs(input.x) > Mathf.Abs(input.y))
-        {
-            direction = input.x > 0 ? Vector2Int.right : Vector2Int.left;
-        }
-        else if (input.y != 0)
-        {
-            direction = input.y > 0 ? Vector2Int.up : Vector2Int.down;
-        }
-        
-        if (direction != Vector2Int.zero)
-        {
-            if (_state != MovementState.Idle)
-            {
-                _pendingDirection = direction;
-                _hasPendingInput = true;
-            }
-            else
-            {
-                StartCoroutine(ExecuteMovement(direction));
-            }
-        }
-    }
-    
-    private IEnumerator ExecuteMovement(Vector2Int direction)
-    {
-        _hasPendingInput = false;
-        _runFlow.Move(ToGridDirection(direction));
-        
-        if (_recoveryDelay > 0f)
-        {
-            _state = MovementState.Recovering;
-            yield return new WaitForSeconds(_recoveryDelay);
-        }
-        
-        _state = MovementState.Idle;
-        if (_hasPendingInput)
-        {
-            StartCoroutine(ExecuteMovement(_pendingDirection));
-        }
-    }
 
-    private static GridDirection ToGridDirection(Vector2Int direction)
+    // PlayerInput sends these by message when a key or d-pad button is pressed. It never
+    // sends a button's release.
+    public void OnMoveUp(InputValue value) => _runFlow.Move(GridDirection.Up);
+    public void OnMoveDown(InputValue value) => _runFlow.Move(GridDirection.Down);
+    public void OnMoveLeft(InputValue value) => _runFlow.Move(GridDirection.Left);
+    public void OnMoveRight(InputValue value) => _runFlow.Move(GridDirection.Right);
+
+    // The stick moves once along its larger axis when it leans past StickPress, so a
+    // diagonal push is one move, never two. A flick to another direction moves at once,
+    // even when no sample near the centre arrives between the two.
+    public void OnMoveStick(InputValue value)
     {
-        if (direction == Vector2Int.right) return GridDirection.Right;
-        if (direction == Vector2Int.left) return GridDirection.Left;
-        if (direction == Vector2Int.up) return GridDirection.Up;
-        if (direction == Vector2Int.down) return GridDirection.Down;
-        throw new System.ArgumentOutOfRangeException(nameof(direction), direction, "Not a grid direction");
+        Vector2 stick = value.Get<Vector2>();
+        float lean = stick.magnitude;
+
+        if (lean < StickRelease)
+        {
+            _stickDirection = null;
+            return;
+        }
+        if (lean < StickPress) return;
+
+        GridDirection direction = Mathf.Abs(stick.x) > Mathf.Abs(stick.y)
+            ? (stick.x > 0f ? GridDirection.Right : GridDirection.Left)
+            : (stick.y > 0f ? GridDirection.Up : GridDirection.Down);
+        if (_stickDirection.HasValue && _stickDirection.Value.Equals(direction)) return;
+
+        _stickDirection = direction;
+        _runFlow.Move(direction);
     }
 }

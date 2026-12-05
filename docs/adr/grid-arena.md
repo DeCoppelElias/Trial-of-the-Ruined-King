@@ -9,10 +9,7 @@ tiles. Mapping tiles to world positions is presentation and lives in
 `ArenaSpace`, per the [ports and adapters](ports-and-adapters.md) decision.
 
 The player stands on exactly one tile and moves from tile to tile, never
-between them. A move can only end on a `Floor` tile. Today a move is one tile
-up, down, left or right and happens at once in the domain, with the graphic
-catching up, but its reach and timing are open in the
-[movement](../ideas/movement.md) idea.
+between them. A move can only end on a `Floor` tile.
 
 Hits and pickups are checked per tile, never with physics. An attack threatens
 a set of tiles, and the player is hit when their tile is in it. Per-tile hits

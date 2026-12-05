@@ -19,6 +19,11 @@ namespace Domain.Services
         public event Action<float> OnTick;
 
         public float TotalElapsedTime { get; private set; }
+
+        // Steps since the run started, paused ones included, so it counts real time.
+        public long StepCount { get; private set; }
+
+        public float StepLength => _stepLength;
         public bool IsPaused => _inRun && _holds.Exists(hold => hold.IsPause);
         public float Speed => IsPaused ? 0f : SpeedIgnoringPauses();
 
@@ -45,6 +50,7 @@ namespace Domain.Services
             _inRun = true;
             _pendingRealTime = 0f;
             TotalElapsedTime = 0f;
+            StepCount = 0;
         }
 
         public void EndRun()
@@ -104,6 +110,7 @@ namespace Domain.Services
 
         private void Step()
         {
+            StepCount++;
             bool paused = IsPaused;
             float gameDelta = Speed * _stepLength;
 

@@ -18,6 +18,10 @@ public class RunSettings : ScriptableObject
     [Min(1)] public int playerHealth = 1;
     [Range(0f, 1f), Tooltip("How wide the player counts when an attack moves across their tile. 1 is the whole tile, 0 its centre.")]
     public float playerHitWidth = 0.5f;
+    [Min(0f), Tooltip("Game seconds after a move before the next one.")]
+    public float moveCooldown = 0.1f;
+    [Min(0f), Tooltip("Real seconds a press made during the cooldown or a pause waits at most before it is dropped.")]
+    public float moveBufferMaxAge = 0.1f;
 
     [Header("Randomness")]
     [Tooltip("Replay a run: copy its seed from the console, tick this and paste the seed below.")]
@@ -111,5 +115,10 @@ public class RunSettings : ScriptableObject
     public CoinSettings BuildCoinSettings()
     {
         return new CoinSettings(coinCooldown, coinMinDistanceFromPlayer, coinGoldValue);
+    }
+
+    public MoveSettings BuildMoveSettings()
+    {
+        return new MoveSettings(moveCooldown, moveBufferMaxAge);
     }
 }

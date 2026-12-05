@@ -110,6 +110,7 @@ namespace Gameplay.Tests
                 new AttackSpawner(spawn, new AttackService(), new RandomSource(1));
             });
             Assert.DoesNotThrow(() => settings.BuildCoinSettings());
+            Assert.DoesNotThrow(() => settings.BuildMoveSettings());
             Assert.AreEqual(TileType.Floor, arena.GetTileType(settings.playerStart), "the player start is a floor tile");
         }
 

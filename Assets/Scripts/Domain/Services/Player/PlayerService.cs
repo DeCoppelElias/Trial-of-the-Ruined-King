@@ -20,6 +20,7 @@ namespace Domain.Services
 
         public event Action OnPlayerAttackHit;
         public event Action<GridPosition, GridPosition> OnPlayerMove;
+        public event Action<GridDirection> OnPlayerMoveBlocked;
         public event Action OnPlayerDied;
         public event Action<int> OnPlayerScoreChange;
         public event Action<int> OnPlayerHighScoreChange;
@@ -70,7 +71,10 @@ namespace Domain.Services
         
         public bool MovePlayer(GridDirection direction)
         {
-            return MovePlayer(direction.ApplyTo(_player.GridPosition));
+            if (MovePlayer(direction.ApplyTo(_player.GridPosition))) return true;
+
+            OnPlayerMoveBlocked?.Invoke(direction);
+            return false;
         }
 
         public bool MovePlayer(GridPosition newPosition)

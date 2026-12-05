@@ -185,5 +185,29 @@ namespace Domain.Tests
             Assert.Throws<ArgumentException>(() =>
                 new PlayerService(new Player(1, new GridPosition(5, 0)), new RectangleArena(3, 4), new AttackService()));
         }
+
+        [Test]
+        public void MovePlayer_OffTheArena_ReportsTheBlockedDirection()
+        {
+            var blocked = new List<GridDirection>();
+            _player.OnPlayerMoveBlocked += blocked.Add;
+            _player.MovePlayer(new GridPosition(0, 1));
+
+            _player.MovePlayer(GridDirection.Left);
+
+            Assert.AreEqual(1, blocked.Count);
+            Assert.AreEqual(GridDirection.Left.DeltaX, blocked[0].DeltaX);
+        }
+
+        [Test]
+        public void MovePlayer_OntoAFloorTile_ReportsNoBlock()
+        {
+            int blocked = 0;
+            _player.OnPlayerMoveBlocked += direction => blocked++;
+
+            _player.MovePlayer(GridDirection.Up);
+
+            Assert.AreEqual(0, blocked);
+        }
     }
 }

@@ -57,6 +57,9 @@ namespace Domain.Tests
 
         public static CoinSettings QuietCoins => new CoinSettings(1e6f, 3f, 1);
 
+        // No cooldown and a buffer that never ages, so a move lands on the next step.
+        public static MoveSettings InstantMoves => new MoveSettings(0f, 1e6f);
+
         public static CoinSettings Coins(float cooldown = 5f, float minDistance = 3f, int gold = 1)
         {
             return new CoinSettings(cooldown, minDistance, gold);

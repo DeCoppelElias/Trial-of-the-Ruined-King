@@ -145,6 +145,7 @@ namespace Domain.Tests
         {
             _run.StartPlaying();
             _run.Flow.Move(GridDirection.Up);
+            _run.Step();
             _run.Players.DamagePlayer(1);
             _run.State.EndRun();
 
