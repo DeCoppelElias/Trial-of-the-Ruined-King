@@ -24,6 +24,9 @@ how far his tone has come, and text or voice shown over the arena.
 
 - The first step is text lines only, shown in an epic way, with no warming up
   yet. How are they shown, on PC and on a phone?
+- A line after each death and on a new best, in the space the
+  game over screen leaves free above the arena. What does he
+  say?
 - Voice later?
 - What counts as a near miss? It need not be close to a hit: a dodge well
   before an attack lands may count. The domain knows the step each move

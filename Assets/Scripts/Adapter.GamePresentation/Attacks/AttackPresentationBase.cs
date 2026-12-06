@@ -71,7 +71,7 @@ public abstract class AttackPresentationBase : IAttackPresentation
         OnTileWarningShown();
     }
 
-    private void HideTileWarning()
+    public void HideTileWarning()
     {
         if (!_tileWarningShown) return;
 

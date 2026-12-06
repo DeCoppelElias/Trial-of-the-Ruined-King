@@ -39,6 +39,13 @@ where it stopped. When a run ends the clock drops every hold and the speed
 returns to 1, so nothing in the next run waits on a speed left at 0.
 Releasing a dropped hold does nothing.
 
+A hold that changes how a run plays is requested by the domain flow it belongs
+to, with its length in `RunSettings`. `RunFlow` requests hit stop on a hit that
+does not kill, and `PlayerDied` requests the death's ramp to 0 on one that
+does. Hit stop delays every later attack, so its length is part of the run and
+same-seed runs depend on it. A presenter that held it could change a run
+unseen. Presenters request no holds of their own and only show them.
+
 The clock steps 60 times per second of real time, set in one place, and
 carries what is left to the next frame. Each step advances game time by the
 speed times 1/60 of a second, and by nothing during a pause. A frame can fire

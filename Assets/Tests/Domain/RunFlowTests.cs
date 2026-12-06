@@ -263,14 +263,14 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void InDeath_AttacksKeepMoving()
+        public void InDeath_TheKillingAttackStaysInView()
         {
             _run.PlayUntilDeath();
             Assume.That(_run.Attacks.GetActiveAttacks(), Is.Not.Empty);
 
             for (int i = 0; i < 3; i++) _run.Clock.Advance(1f);
 
-            CollectionAssert.IsEmpty(_run.Attacks.GetActiveAttacks());
+            CollectionAssert.IsNotEmpty(_run.Attacks.GetActiveAttacks());
         }
 
         [Test]
@@ -468,6 +468,60 @@ namespace Domain.Tests
             _run.Step();
 
             Assert.AreEqual(1, hits, "the Impact was live when the player stepped in");
+        }
+
+        [Test]
+        public void AHitThatDoesNotKill_PausesForTheHitStop()
+        {
+            var run = new TestRun(health: 2, holds: new TimeHoldSettings(0.25f, 0.25f));
+            run.StartPlaying();
+            run.Attacks.SpawnAttack(run.Hammer(1, 1));
+
+            run.Clock.Advance(1f);
+            run.Clock.Advance(1f);
+            run.Clock.Advance(0.0625f);
+
+            Assume.That(run.Players.GetPlayerHealth(), Is.EqualTo(1));
+            Assert.IsTrue(run.Clock.IsPaused, "paused right after the hit");
+
+            run.Clock.Advance(0.5f);
+
+            Assert.IsFalse(run.Clock.IsPaused, "the hit stop has ended");
+        }
+
+        [Test]
+        public void AHitThenAKillInOneStep_GetsTheRampNotAHitStop()
+        {
+            // Two hammers that cover the tile above but not the start, the second one step
+            // behind. The move into the first one's Impact hits, then the second enters
+            // its Impact and kills.
+            var run = new TestRun(health: 2, holds: new TimeHoldSettings(0.25f, 0.25f));
+            run.StartPlaying();
+            HammerAttack first = run.Hammer(0, 2);
+            run.Attacks.SpawnAttack(first);
+            run.Clock.Advance(0.0625f);
+            run.Attacks.SpawnAttack(run.Hammer(0, 2));
+            var above = new GridPosition(1, 2);
+            for (int i = 0; i < 200 && !first.IsPositionUnderAttack(above); i++) run.Clock.Advance(0.0625f);
+            Assume.That(first.IsPositionUnderAttack(above), Is.True);
+
+            run.Flow.Move(GridDirection.Up);
+            run.Clock.Advance(0.0625f);
+
+            Assume.That(run.Players.IsPlayerAlive(), Is.False);
+            Assert.IsFalse(run.Clock.IsPaused, "no hit stop holds the death's ramp");
+            Assert.Greater(run.Clock.Speed, 0f, "the ramp has only just begun");
+        }
+
+        [Test]
+        public void TheKillingHit_GetsNoHitStop()
+        {
+            var run = new TestRun(holds: new TimeHoldSettings(0.25f, 0.25f));
+
+            run.PlayUntilDeath();
+
+            Assume.That(run.Players.IsPlayerAlive(), Is.False);
+            Assert.IsFalse(run.Clock.IsPaused);
         }
     }
 }

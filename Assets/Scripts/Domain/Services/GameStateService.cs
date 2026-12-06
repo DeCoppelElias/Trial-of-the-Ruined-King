@@ -13,14 +13,16 @@ namespace Domain.Services
         private readonly PlayerService _players;
         private readonly CoinService _coins;
         private readonly PlayerStatsPersistence _stats;
+        private readonly TimeHoldSettings _holds;
 
         public GameState CurrentState { get; private set; } = GameState.MainMenu;
 
         public event Action<GameState, GameState> OnStateChanged;
 
         public GameStateService(RunSeeder seeder, TimeService clock, AttackService attacks, AttackSpawner spawner,
-            PlayerService players, CoinService coins, PlayerStatsPersistence stats)
+            PlayerService players, CoinService coins, PlayerStatsPersistence stats, TimeHoldSettings holds)
         {
+            _holds = holds;
             _seeder = seeder;
             _clock = clock;
             _attacks = attacks;
@@ -34,10 +36,17 @@ namespace Domain.Services
         {
             if (CurrentState != GameState.MainMenu) return;
 
-            _seeder.Reseed();
-            _players.ResetPlayer();
-            _attacks.ClearAllAttacks();
+            BeginRun();
             Change(GameState.MainMenu, GameState.Intro);
+        }
+
+        public void RetryRun()
+        {
+            if (CurrentState != GameState.GameOver) return;
+
+            ClearRun();
+            BeginRun();
+            Change(GameState.GameOver, GameState.Intro);
         }
 
         public void FinishIntro()
@@ -51,7 +60,7 @@ namespace Domain.Services
         }
 
         // Not on IGameStateService: only RunFlow, which sees the killing hit, calls it.
-        // Attacks already in play finish during the death, but nothing new arrives.
+        // Game time ramps to a stop, so the killing attack finishes its movement and stays in view.
         public void PlayerDied()
         {
             if (CurrentState != GameState.Playing) return;
@@ -59,6 +68,8 @@ namespace Domain.Services
             _spawner.Stop();
             _coins.StopPlacing();
             _stats.Save();
+            // EndRun and RetryRun drop this hold along with every other.
+            _clock.SlowTo(0f, _holds.DeathRamp);
             Change(GameState.Playing, GameState.Death);
         }
 
@@ -66,25 +77,38 @@ namespace Domain.Services
         {
             if (CurrentState != GameState.Death) return;
 
-            // EndRun drops this hold along with every other.
+            // EndRun and RetryRun drop this hold along with every other.
             _clock.Pause();
             Change(GameState.Death, GameState.GameOver);
         }
 
-        // A quit from the intro or from play never passes through PlayerDied, so this stops spawning too.
+        // A quit from the intro or from play never passes through PlayerDied, so ClearRun stops spawning too.
         public void EndRun()
         {
             if (CurrentState != GameState.Intro && CurrentState != GameState.Playing
                 && CurrentState != GameState.GameOver) return;
 
             GameState from = CurrentState;
+            ClearRun();
+            Change(from, GameState.MainMenu);
+        }
+
+        // Every way out of a run leaves nothing behind for the next one.
+        private void ClearRun()
+        {
             _clock.EndRun();
             _spawner.Stop();
             _coins.StopPlacing();
             _attacks.ClearAllAttacks();
             _coins.ClearCoin();
             _stats.Save();
-            Change(from, GameState.MainMenu);
+        }
+
+        private void BeginRun()
+        {
+            _seeder.Reseed();
+            _players.ResetPlayer();
+            _attacks.ClearAllAttacks();
         }
 
         private void Change(GameState from, GameState to)

@@ -4,187 +4,80 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// The tablet: it rises below the arena with the run's numbers already final, and
+// sinks when the player leaves.
 public class GameOverUI : UIElementBase
 {
+    [SerializeField] private RectTransform _tablet;
     [SerializeField] private CanvasGroup _canvasGroup;
-    [SerializeField] private Button _mainMenuButton;
-
-    [SerializeField] private TextMeshProUGUI _collectedGoldText;
+    [SerializeField] private Button _retryButton;
+    [SerializeField] private Button _menuButton;
     [SerializeField] private TextMeshProUGUI _scoreText;
-    [SerializeField] private TextMeshProUGUI _newHighscoreText;
+    [SerializeField] private TextMeshProUGUI _bestText;
+    [SerializeField] private TextMeshProUGUI _goldText;
+    [SerializeField] private GameObject _newBestFrame;
+
+    [Header("Rise and Sink")]
+    [SerializeField] private float _riseDistance = 60f;
+    [SerializeField] private float _riseDuration = 0.3f;
+    [SerializeField] private float _sinkDuration = 0.2f;
 
     private IGameStateService _gameStateService;
-
-    [Header("Fade Settings")]
-    [SerializeField] private float _fadeDuration = 1.0f;
-
-    [Header("Stats Animation Settings")]
-    [SerializeField] private float _goldCountDuration = 1.0f;
-    [SerializeField] private float _scoreCountDuration = 1.2f;
-    [SerializeField] private float _delayBetweenStats = 0.3f;
-    [SerializeField] private AnimationCurve _countCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
-    
-    [Header("Highscore Animation Settings")]
-    [SerializeField] private float _highscorePopScale = 1.2f;
-    [SerializeField] private float _highscorePopDuration = 0.5f;
-    [SerializeField] private float _highscorePulseDuration = 0.8f;
-
     private IPlayerService _playerService;
+    private Vector2 _restPosition;
 
     public void Initialize(IGameStateService gameStateService, IPlayerService playerService)
     {
         _gameStateService = gameStateService;
         _playerService = playerService;
-        _mainMenuButton.onClick.AddListener(OnMainMenuButtonClicked);
+        _restPosition = _tablet.anchoredPosition;
+        _retryButton.onClick.AddListener(_gameStateService.RetryRun);
+        _menuButton.onClick.AddListener(_gameStateService.EndRun);
+        SetShown(0f, interactable: false);
         MarkInitialized();
-    }
-    
-    private void OnMainMenuButtonClicked()
-    {
-        _gameStateService.EndRun();
     }
 
     public override void Show()
     {
-        if (_canvasGroup != null)
-        {
-            if (_newHighscoreText != null)
-            {
-                _newHighscoreText.gameObject.SetActive(false);
-            }
+        bool newBest = _playerService.IsNewHighScore;
+        _scoreText.text = _playerService.Score.ToString();
+        _bestText.text = newBest ? "New best" : $"Best {_playerService.HighScore}";
+        _goldText.text = $"+{_playerService.GoldThisRun} gold";
+        _newBestFrame.SetActive(newBest);
 
-            _collectedGoldText.text = "0";
-            _scoreText.text = "0";
-
-            StartCoroutine(ShowSequence());
-        }
+        StopAllCoroutines();
+        StartCoroutine(Slide(0f, 1f, _riseDuration, interactable: true));
     }
 
     public override void Hide()
     {
         StopAllCoroutines();
-
-        if (_canvasGroup != null)
-        {
-            _canvasGroup.alpha = 0f;
-            _canvasGroup.interactable = false;
-            _canvasGroup.blocksRaycasts = false;
-        }
-
-        if (_newHighscoreText != null)
-        {
-            _newHighscoreText.gameObject.SetActive(false);
-        }
+        if (isActiveAndEnabled && _canvasGroup.alpha > 0f)
+            StartCoroutine(Slide(_canvasGroup.alpha, 0f, _sinkDuration, interactable: false));
+        else
+            SetShown(0f, interactable: false);
     }
 
-    private IEnumerator ShowSequence()
+    // Real time: game time is stopped on this screen.
+    private IEnumerator Slide(float from, float to, float duration, bool interactable)
     {
-        yield return StartCoroutine(FadeIn());
-
-        yield return new WaitForSecondsRealtime(0.2f);
-
-        yield return StartCoroutine(CountUpNumber(_collectedGoldText, 0, _playerService.GoldThisRun, _goldCountDuration));
-
-        yield return new WaitForSecondsRealtime(_delayBetweenStats);
-
-        yield return StartCoroutine(CountUpNumber(_scoreText, 0, _playerService.Score, _scoreCountDuration));
-
-        if (_playerService.IsNewHighScore && _newHighscoreText != null)
-        {
-            yield return new WaitForSecondsRealtime(0.2f);
-            yield return StartCoroutine(AnimateHighscoreText());
-        }
-    }
-
-    private IEnumerator FadeIn()
-    {
-        _canvasGroup.blocksRaycasts = true;
-
+        SetShown(from, interactable: false);
         float elapsed = 0f;
-        while (elapsed < _fadeDuration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / _fadeDuration);
-            _canvasGroup.alpha = Mathf.Lerp(0f, 1f, t);
-            yield return null;
-        }
-
-        _canvasGroup.alpha = 1f;
-        _canvasGroup.interactable = true;
-    }
-
-    private IEnumerator CountUpNumber(TextMeshProUGUI textField, int startValue, int endValue, float duration)
-    {
-        float elapsed = 0f;
-
         while (elapsed < duration)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
-            float curveValue = _countCurve.Evaluate(t);
-            
-            int currentValue = Mathf.RoundToInt(Mathf.Lerp(startValue, endValue, curveValue));
-            textField.text = currentValue.ToString();
-
+            SetShown(Mathf.Lerp(from, to, 1f - Mathf.Pow(1f - t, 3f)), interactable: false);
             yield return null;
         }
-
-        textField.text = endValue.ToString();
+        SetShown(to, interactable);
     }
 
-    private IEnumerator AnimateHighscoreText()
+    private void SetShown(float shown, bool interactable)
     {
-        _newHighscoreText.gameObject.SetActive(true);
-        Transform textTransform = _newHighscoreText.transform;
-        textTransform.localScale = Vector3.zero;
-
-        float elapsed = 0f;
-        while (elapsed < _highscorePopDuration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / _highscorePopDuration);
-            
-            float scale = Mathf.Lerp(0f, _highscorePopScale, t);
-            if (t > 0.7f)
-            {
-                float overshootT = (t - 0.7f) / 0.3f;
-                scale = Mathf.Lerp(_highscorePopScale, 1f, overshootT);
-            }
-            
-            textTransform.localScale = Vector3.one * scale;
-            yield return null;
-        }
-
-        textTransform.localScale = Vector3.one;
-
-        StartCoroutine(PulseHighscoreText(textTransform));
-    }
-
-    private IEnumerator PulseHighscoreText(Transform textTransform)
-    {
-        while (textTransform.gameObject.activeSelf)
-        {
-            float elapsed = 0f;
-            
-            while (elapsed < _highscorePulseDuration / 2f)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(elapsed / (_highscorePulseDuration / 2f));
-                float scale = Mathf.Lerp(1f, 1.1f, t);
-                textTransform.localScale = Vector3.one * scale;
-                yield return null;
-            }
-
-            elapsed = 0f;
-            
-            while (elapsed < _highscorePulseDuration / 2f)
-            {
-                elapsed += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(elapsed / (_highscorePulseDuration / 2f));
-                float scale = Mathf.Lerp(1.1f, 1f, t);
-                textTransform.localScale = Vector3.one * scale;
-                yield return null;
-            }
-        }
+        _canvasGroup.alpha = shown;
+        _canvasGroup.interactable = interactable;
+        _canvasGroup.blocksRaycasts = interactable;
+        _tablet.anchoredPosition = _restPosition + Vector2.down * (_riseDistance * (1f - shown));
     }
 }

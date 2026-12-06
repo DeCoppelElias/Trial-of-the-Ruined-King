@@ -60,6 +60,9 @@ namespace Domain.Tests
         // No cooldown and a buffer that never ages, so a move lands on the next step.
         public static MoveSettings InstantMoves => new MoveSettings(0f, 1e6f);
 
+        // No hit stop, so hit tests are not paused, and a death ramp of 4 test steps.
+        public static TimeHoldSettings Holds => new TimeHoldSettings(0f, 0.25f);
+
         public static CoinSettings Coins(float cooldown = 5f, float minDistance = 3f, int gold = 1)
         {
             return new CoinSettings(cooldown, minDistance, gold);

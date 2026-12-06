@@ -32,5 +32,8 @@ camera and UI layout on phones, and the release process.
   its larger axis? It is read only once it passes its distance threshold,
   which delays the move. How short can the threshold be before swipes are
   misread?
+- On the game over screen a newly pressed direction retries. Does a swipe
+  retry the same way, and how does a phone player reach the menu without
+  Escape?
 - The repository is public, so anyone can download a released APK. Is that
   fine?

@@ -17,14 +17,15 @@ everything.
 
 - `Domain`: one namespace per layer.
   - `Domain/Models` (`Domain.Models`): the arena, attacks, player, coin, game
-    state, the move buffer and its settings, the attack definitions and placements, the spawning settings and
+    state, the move buffer and its settings, the lengths of the time holds, the attack definitions and placements, the spawning settings and
     sequences, and `RandomSource`, which every
     roll in the game goes through.
   - `Domain/Services` (`Domain.Services`): the services behind the driving
     ports, `RunSeeder`, which reseeds the run's `RandomSource`,
     `GameStateService`, which holds the game state and starts a run, finishes
-    its intro and its death and ends it, and `RunFlow`, which steps a run,
-    queues and applies its moves and reports the player's death. `AttackSpawner` under `Spawning`
+    its intro and its death, retries it and ends it, and `RunFlow`, which steps
+    a run, queues and applies its moves, pauses for a hit and reports the
+    player's death. `AttackSpawner` under `Spawning`
     spawns waves through the attack definitions, and `CoinService` places coins,
     both as steps of `RunFlow`.
     Adapters change the state through `IGameStateService`, read it through
@@ -40,10 +41,13 @@ everything.
   built from, and the attack sequence assets.
 - `Adapter.GamePresentation`: everything the player sees and hears of a run,
   including `ArenaSpace`, which maps tiles to world positions,
-  `RunIntroPresenter`, which plays the start of a run, and the attack assets,
+  `RunIntroPresenter`, which plays the start of a run, `DeathPresenter`, which
+  plays its death, `ArenaPresenter`, which builds the arena and crumbles it
+  when a run is left, and the attack assets,
   each of which builds its attack's domain definition and draws its attacks.
-- `Adapter.Player`: player input, one move per newly pressed direction.
-- `Adapter.UI`: menus, stats and the game over screen.
+- `Adapter.Player`: player input, one move per newly pressed direction. On the
+  game over screen a direction retries and Back returns to the menu.
+- `Adapter.UI`: menus, stats and the game over tablet.
 - `Adapter.PlayerPrefsStorage`: implements `IStorage` with PlayerPrefs.
 - `Adapter.UnityLogging`: implements `ILogger` with the Unity console.
 - `Shared`: a library, not an adapter. It holds the base class of the attack

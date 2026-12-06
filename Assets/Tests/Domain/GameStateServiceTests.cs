@@ -249,19 +249,31 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void GameTime_PassesInDeath_AndStopsInGameOver()
+        public void GameTime_RampsToAStopInDeath()
         {
             _run.PlayUntilDeath();
             float atDeath = _run.Clock.TotalElapsedTime;
 
-            _run.Clock.Advance(1f);
-            Assert.Greater(_run.Clock.TotalElapsedTime, atDeath, "game time passes in Death");
+            _run.Clock.Advance(0.5f);
+            float afterRamp = _run.Clock.TotalElapsedTime;
+            Assert.Greater(afterRamp, atDeath, "the killing attack moves on during the ramp");
 
+            _run.Clock.Advance(1f);
+            Assert.AreEqual(afterRamp, _run.Clock.TotalElapsedTime, "game time has stopped");
+        }
+
+        [Test]
+        public void GameTime_StaysStoppedInGameOver()
+        {
+            _run.PlayUntilDeath();
+            _run.Clock.Advance(0.5f);
             _run.State.FinishDeath();
             float atGameOver = _run.Clock.TotalElapsedTime;
+
             _run.Clock.Advance(1f);
 
-            Assert.AreEqual(atGameOver, _run.Clock.TotalElapsedTime, "no game time passes in GameOver");
+            Assert.AreEqual(atGameOver, _run.Clock.TotalElapsedTime);
+            Assert.IsTrue(_run.Clock.IsPaused);
         }
 
         [Test]
@@ -277,8 +289,7 @@ namespace Domain.Tests
         [Test]
         public void EndRun_FromGameOver_ReturnsToTheMenu()
         {
-            _run.PlayUntilDeath();
-            _run.State.FinishDeath();
+            PlayUntilGameOver();
 
             _run.State.EndRun();
 
@@ -289,14 +300,86 @@ namespace Domain.Tests
         [Test]
         public void TheRunAfterAGameOver_HasGameTimeAgain()
         {
-            _run.PlayUntilDeath();
-            _run.State.FinishDeath();
+            PlayUntilGameOver();
             _run.State.EndRun();
 
             _run.StartPlaying();
             _run.Clock.Advance(1f);
 
             Assert.AreEqual(1f, _run.Clock.TotalElapsedTime);
+        }
+
+        private void PlayUntilGameOver()
+        {
+            _run.PlayUntilDeath();
+            _run.Clock.Advance(0.5f);
+            _run.State.FinishDeath();
+        }
+
+        [Test]
+        public void RetryRun_FromGameOver_EntersTheIntro()
+        {
+            PlayUntilGameOver();
+
+            _run.State.RetryRun();
+
+            Assert.AreEqual(GameState.Intro, _run.State.CurrentState);
+            Assert.AreEqual((GameState.GameOver, GameState.Intro), _changes[4]);
+        }
+
+        [Test]
+        public void RetryRun_OutsideGameOver_IsIgnored()
+        {
+            _run.State.RetryRun();
+            _run.StartPlaying();
+            _run.State.RetryRun();
+            _run.PlayUntilDeath();
+            _run.State.RetryRun();
+
+            Assert.AreEqual(GameState.Death, _run.State.CurrentState);
+        }
+
+        [Test]
+        public void RetryRun_ClearsTheField_AndSavesTheStats()
+        {
+            _run.PlayUntilDeath();
+            _run.Coins.CreateCoinAtRandomPosition(0);
+            _run.Players.GivePlayerGold(3);
+            _run.Clock.Advance(0.5f);
+            _run.State.FinishDeath();
+            Assume.That(_run.Attacks.GetActiveAttacks(), Is.Not.Empty);
+
+            _run.State.RetryRun();
+
+            CollectionAssert.IsEmpty(_run.Attacks.GetActiveAttacks());
+            Assert.AreEqual(0, _run.Coins.CoinCount);
+            Assert.AreEqual(3, _run.Storage.Load<int>(StorageKeys.Gold.ToString()));
+        }
+
+        [Test]
+        public void RetryRun_ReseedsAndResetsThePlayer()
+        {
+            PlayUntilGameOver();
+            _run.RunRandom.Range(0, 100);
+
+            _run.State.RetryRun();
+
+            Assert.AreEqual(42, _run.RunRandom.Seed);
+            Assert.IsTrue(_run.Players.IsPlayerAlive());
+            Assert.AreEqual(_run.Start, _run.Players.GetPlayerGridPosition());
+        }
+
+        [Test]
+        public void TheRunAfterARetry_HasGameTimeAgain()
+        {
+            PlayUntilGameOver();
+            _run.State.RetryRun();
+
+            _run.State.FinishIntro();
+            _run.Clock.Advance(1f);
+
+            Assert.AreEqual(1f, _run.Clock.TotalElapsedTime);
+            Assert.IsTrue(_run.Spawner.IsRunning);
         }
 
         [Test]

@@ -5,6 +5,7 @@ namespace Domain.Ports.Driving
         void StartRun();
         void FinishIntro();
         void FinishDeath();
+        void RetryRun();
         void EndRun();
     }
 }

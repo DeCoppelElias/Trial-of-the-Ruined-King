@@ -21,11 +21,11 @@ is the map: read it to find which decisions bear on a piece of work.
 Architecture:
 
 - [Ports and adapters](ports-and-adapters.md): a Unity-free domain, driving and driven ports, adapters that never reference each other.
-- [Game clock](game-clock.md): the domain owns game time, holds for pauses and speed, fixed steps, game time or real time stated for every timer.
+- [Game clock](game-clock.md): the domain owns game time, holds for pauses and speed, the domain requesting the holds that change a run, fixed steps, game time or real time stated for every timer.
 - [Grid arena](grid-arena.md): a rectangle of tiles where any can be missing, the player on one floor tile, hits and pickups per tile with no physics.
 - [Randomness](randomness.md): one `RandomSource` class, a seeded instance for gameplay reseeded each run, a separate one for cosmetics, no `UnityEngine.Random`.
 - [Events](events.md): side effects fan out as plain C# events one level deep, ordered steps are calls in the flow that owns them, presenters react only to the domain, a subscription ends with whichever side goes first.
-- [Game state](game-state.md): one flat list of states, changed only through intents on `GameStateService`, steps and moves in `RunFlow`, the clock starting after the intro.
+- [Game state](game-state.md): one flat list of states, changed only through intents on `GameStateService`, steps and moves in `RunFlow`, the clock starting after the intro and ramping to a stop on a death, retry or menu out of game over.
 - [Movement](movement.md): one tile to a neighbour, timed in the domain on the next step with a cooldown and a short buffer, moves from newly pressed directions, a graphic that never waits.
 - [Attacks](attacks.md): a stage list per attack from five kinds, only Impact hurts, the graphic drawn to match the hit, one asset per attack, broken content failing at startup.
 - [Composition root](composition-root.md): hand wiring in one ordered `Awake`, a loud check for any component never initialized, settings on the component that uses them, the root's own in one `RunSettings` asset, listeners subscribing themselves.

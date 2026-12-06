@@ -21,7 +21,9 @@ any one service. Raise it again when either happens.
 
 The [game state](../adr/game-state.md) decision puts starting and ending a run
 in `GameStateService` and each step and move in `RunFlow`. They are the first
-plain use cases, and the place this idea's grill starts from.
+plain use cases, and the place this idea's grill starts from. `PlayerDied` is
+one: it stops spawning and coins, saves the stats and asks the clock for the
+death's ramp.
 
 ## What it would touch
 

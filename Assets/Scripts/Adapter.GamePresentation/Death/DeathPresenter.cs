@@ -1,39 +1,42 @@
 using Domain.Models;
 using Domain.Ports.Driving;
-using UnityEngine;
-using UnityEngine.Serialization;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
 
+// Plays the death: the fall, then once the domain's ramp has stopped game time, the
+// arena darkens around the player and the killing attack. Those tiles are taken at the hit and keep their warning until the run is left, since the attack
+// itself may end during the ramp.
 public class DeathPresenter : InitializableBehaviour
 {
-    [Header("Slow Motion Settings")]
-    [Tooltip("Real seconds for time to slow to a stop. Capped at the zoom-in, so time has stopped before the camera zooms out.")]
-    [SerializeField] private float _slowDownDuration = 1.5f;
-
-    [Header("Death Animation Settings")]   
     [SerializeField] private float _deathFallDuration = 0.5f;
+    [Tooltip("Real seconds the arena takes to drain to grey once game time has stopped.")]
+    [SerializeField] private float _greyDuration = 0.45f;
 
-    [Header("Camera Effects Settings")]
-    [SerializeField] private float _zoomInDuration = 2f;
-    [SerializeField] private float _zoomOutDuration = 0.5f;
-    [SerializeField] private float _zoomAmount = 10f;
-    [SerializeField] private float _rotationAmount = 5f;
-
-    [Header("Death Sequence Settings")]
-    [FormerlySerializedAs("_gameOverUIDelay")]
-    [SerializeField] private float _deathSequenceDuration = 2.5f;
-
-    private ITimeService _timeService;
     private IGameStateService _gameStateService;
-    private CameraEffectsPresenter _cameraEffectsPresenter;
+    private ITimeService _timeService;
+    private IPlayerService _playerService;
+    private IAttackService _attackService;
     private PlayerPresenter _playerPresenter;
+    private ArenaPresenter _arenaPresenter;
+    private TileVisualizer _tileVisualizer;
+    // The killing attack's tiles, which keep their warning, and those plus the player's
+    // tile, which stay lit.
+    private HashSet<GridPosition> _warned;
+    private HashSet<GridPosition> _lit;
 
-    public void Initialize(IGameState gameState, IGameStateService gameStateService, CameraEffectsPresenter cameraEffectsPresenter, ITimeService timeService, PlayerPresenter playerPresenter)
+    public void Initialize(IGameState gameState, IGameStateService gameStateService, ITimeService timeService,
+        IPlayerService playerService, IAttackService attackService, PlayerPresenter playerPresenter,
+        ArenaPresenter arenaPresenter, TileVisualizer tileVisualizer)
     {
+        _tileVisualizer = tileVisualizer;
         _gameStateService = gameStateService;
-        _cameraEffectsPresenter = cameraEffectsPresenter;
         _timeService = timeService;
+        _playerService = playerService;
+        _attackService = attackService;
         _playerPresenter = playerPresenter;
+        _arenaPresenter = arenaPresenter;
 
         gameState.OnStateChanged += HandleStateChanged;
         MarkInitialized();
@@ -41,22 +44,50 @@ public class DeathPresenter : InitializableBehaviour
 
     private void HandleStateChanged(GameState from, GameState to)
     {
-        if (to == GameState.Death) PlayDeath();
+        if (to == GameState.Death)
+        {
+            _warned = KillingTiles();
+            _lit = new HashSet<GridPosition>(_warned) { _playerService.GetPlayerGridPosition() };
+            _tileVisualizer.EnableDangerIndicators(_warned);
+            StartCoroutine(PlayDeath());
+        }
+        else if (from == GameState.GameOver || to == GameState.MainMenu)
+        {
+            StopAllCoroutines();
+            if (_warned != null) _tileVisualizer.DisableDangerIndicators(_warned);
+            _warned = null;
+            _lit = null;
+        }
     }
 
-    private void PlayDeath()
+    private IEnumerator PlayDeath()
     {
-        // The clock drops this hold when the run ends, so it is never released here.
-        _timeService.SlowTo(0f, Mathf.Min(_slowDownDuration, _zoomInDuration));
-        _cameraEffectsPresenter.ZoomAndRotateCamera(_zoomInDuration, _zoomOutDuration, _zoomAmount, _rotationAmount);
         _playerPresenter.PlayDeathAnimation(_deathFallDuration);
 
-        StartCoroutine(FinishDeathAfterDelay());
+        while (_timeService.Speed > 0f) yield return null;
+
+        float elapsed = 0f;
+        while (elapsed < _greyDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            _arenaPresenter.SetGrey(Mathf.Clamp01(elapsed / _greyDuration), _lit);
+            yield return null;
+        }
+        _arenaPresenter.SetGrey(1f, _lit);
+
+        _gameStateService.FinishDeath();
     }
 
-    private IEnumerator FinishDeathAfterDelay()
+    // The tiles of every attack whose Impact is on the player at the hit. An attack only
+    // warning over the player did not kill them.
+    private HashSet<GridPosition> KillingTiles()
     {
-        yield return new WaitForSecondsRealtime(_deathSequenceDuration);
-        _gameStateService.FinishDeath();
+        GridPosition player = _playerService.GetPlayerGridPosition();
+        var tiles = new HashSet<GridPosition>();
+        foreach (Attack attack in _attackService.GetActiveAttacks())
+        {
+            if (attack.IsPositionUnderAttack(player)) tiles.UnionWith(attack.WarnedTiles);
+        }
+        return tiles;
     }
 }

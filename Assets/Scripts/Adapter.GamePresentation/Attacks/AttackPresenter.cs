@@ -1,6 +1,7 @@
 using Domain.Models;
 using Domain.Ports.Driving;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,14 +18,21 @@ public class AttackPresenter : InitializableBehaviour
     private AttackPresentationContext _context;
     private Dictionary<AttackDefinition, AttackDefinitionAsset> _assets;
     private Dictionary<Attack, IAttackPresentation> _activeVisuals;
+    // Attacks that ran to their end. Any other removal is the run being cleared.
+    private readonly HashSet<Attack> _completed = new();
+
+    private ArenaPresenter _arenaPresenter;
+    private ArenaSpace _arenaSpace;
 
     public event Action<GameObject> OnAttackSpawned;
 
     // Throws when an attack the run uses cannot be drawn, so the game refuses to start.
     // See docs/adr/attacks.md.
-    public void Initialize(IAttackService attackService, ArenaSpace arenaSpace,
+    public void Initialize(IAttackService attackService, ArenaSpace arenaSpace, ArenaPresenter arenaPresenter,
         IReadOnlyDictionary<AttackDefinitionAssetBase, AttackDefinition> definitions)
     {
+        _arenaPresenter = arenaPresenter;
+        _arenaSpace = arenaSpace;
         _assets = new Dictionary<AttackDefinition, AttackDefinitionAsset>();
         foreach (KeyValuePair<AttackDefinitionAssetBase, AttackDefinition> built in definitions)
         {
@@ -41,6 +49,7 @@ public class AttackPresenter : InitializableBehaviour
 
         _attackService.OnAttackAdded += OnAttackAdded;
         _attackService.OnAttackRemoved += OnAttackRemoved;
+        _attackService.OnAttackCompleted += OnAttackCompleted;
 
         MarkInitialized();
     }
@@ -51,6 +60,7 @@ public class AttackPresenter : InitializableBehaviour
         {
             _attackService.OnAttackAdded -= OnAttackAdded;
             _attackService.OnAttackRemoved -= OnAttackRemoved;
+            _attackService.OnAttackCompleted -= OnAttackCompleted;
         }
 
         ClearVisualization();
@@ -74,10 +84,31 @@ public class AttackPresenter : InitializableBehaviour
         CreateVisualForAttack(attack);
     }
 
+    private void OnAttackCompleted(Attack attack) => _completed.Add(attack);
+
     private void OnAttackRemoved(Attack attack)
     {
         attack.OnStageChanged -= OnAttackStageChanged;
+        bool cleared = !_completed.Remove(attack);
+        if (cleared && _activeVisuals.TryGetValue(attack, out IAttackPresentation presentation)
+            && presentation is AttackPresentationBase visual && visual._instance != null)
+        {
+            _activeVisuals.Remove(attack);
+            // Its warning goes now, while the tiles it counted on are still indexed.
+            visual.HideTileWarning();
+            StartCoroutine(SinkThenDestroy(visual));
+            return;
+        }
         RemoveVisualForAttack(attack);
+    }
+
+    // The run ended under this attack, so it sinks with the tile below it instead of vanishing.
+    private IEnumerator SinkThenDestroy(AttackPresentationBase visual)
+    {
+        Transform root = visual._instance.transform;
+        GridPosition tile = _arenaSpace.WorldToGrid(root.position);
+        yield return _arenaPresenter.Sink(root, _arenaPresenter.FallDelayOf(tile));
+        visual.Destroy();
     }
 
     private void OnAttackStageChanged(Attack attack, AttackStage newStage)

@@ -34,11 +34,10 @@ The game:
 - [Sword sweep](sword-sweep.md): a fast sword that sweeps three edge tiles.
 - [Pause menu](pause-menu.md): pause a run with Escape or a button, as a clock hold.
 - [Player animation](player-animation.md): transitions and stances that make the player look alive.
-- [Game over flow](game-over-flow.md): a redesign from the killing hit back into the next run.
 - [Revive](revive.md): a wounded recovery challenge instead of the game over screen.
 - [Scoring](scoring.md): what a run's score counts.
 - [Invulnerability](invulnerability.md): a short window after a hit in which the player cannot be hurt.
-- [Death fall leak](death-fall-leak.md): the death fall keeps turning the next run's player.
+- [High score moment](high-score-moment.md): mark the moment a run passes the high score.
 
 Attack system:
 
@@ -50,7 +49,6 @@ code in line. The [roadmap](../roadmap/README.md) holds the order.
 
 - [Application layer](application-layer.md): use cases split from the domain model, once services orchestrate.
 - [Player port setters](player-port-setters.md): adapters read the player's stats but cannot set them.
-- [Time holds in the domain](domain-time-holds.md): hit stop and death slow motion lengths set by the domain, not presenters.
 
 Tooling:
 

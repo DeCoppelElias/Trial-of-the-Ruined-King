@@ -66,6 +66,20 @@ what the branch changed, and a finding it did not cause goes into
 implementation plan goes in `plans/`, whatever a planning skill's default is,
 and is never committed.
 
+When a plan runs inline with `superpowers:executing-plans`, each task ends
+with a self-check: reread its diff against the plan and run the tests. Fix
+small things at once, and stop to ask EliasDeCoppel only about large ones.
+A fix found at an editor check that is more than a tweak goes into the plan
+as a task, with its flows before and after, before it is built.
+
+After the last task, a subagent reviews the branch against `main` and the
+plan, through `superpowers:requesting-code-review`. It lists every finding
+with its severity (important, nit or pre-existing) and a proposed fix.
+EliasDeCoppel approves the fixes or comments on them, and nothing is fixed
+before that. A new review then covers the fix commits and the code they
+touch, and rounds repeat until one finds nothing important. EliasDeCoppel
+plays the game once more after the last round.
+
 When a roadmap entry's code is written, or EliasDeCoppel asks to wrap it up,
 finish it with `groundwork:finishing-a-roadmap-entry` before any general
 finishing skill. Steps this project adds go after this line.
@@ -80,6 +94,8 @@ document review read them first.
 
 - `ARCHITECTURE.md` maps the code, although a document otherwise never repeats it.
 - A plan draws every flow it changes as a text diagram, before and after.
+- Finishing a roadmap entry skips its code review step, since the code is
+  reviewed after implementation.
 
 ## Build and run
 

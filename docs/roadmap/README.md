@@ -31,7 +31,7 @@ The [demo scope](../ideas/demo-scope.md) idea holds what the demo must prove.
 
 17. [Small fixes](small-fixes.md) done.
 18. [Movement](movement.md) done.
-19. [Game over flow](game-over-flow.md) not started.
+19. [Game over flow](game-over-flow.md) done.
 20. [Fairness guarantees](fairness-guarantees.md) not started.
 21. [Difficulty curve](difficulty-curve.md) not started.
 22. [Unity MCP](unity-mcp.md) not started.

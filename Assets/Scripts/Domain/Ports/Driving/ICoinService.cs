@@ -8,6 +8,9 @@ namespace Domain.Ports.Driving
         int CoinCount { get; }
 
         event Action<Coin> OnCoinCreated;
+        // Fires just before OnCoinRemoved, for a coin the player picked up. A coin
+        // cleared with the run is removed without it.
+        event Action<Coin> OnCoinCollected;
         event Action<Coin> OnCoinRemoved;
     }
 }

@@ -15,6 +15,7 @@ public class PlayerPresenter : InitializableBehaviour
     private IPlayerService _playerService;
 
     private Coroutine _aliveRoutine;
+    private Coroutine _fallRoutine;
     private Vector3 _originalScale;
 
     [Header("Player Movement Settings")]
@@ -27,29 +28,42 @@ public class PlayerPresenter : InitializableBehaviour
     [Header("Player Spawn Settings")]
     [SerializeField] private float _fadeInDuration = 0.5f;
 
-    public void Initialize(Player player, ArenaSpace arenaSpace, IGameState gameState, ITimeService timeService, IPlayerService playerService)
+    public void Initialize(Player player, ArenaSpace arenaSpace, ITimeService timeService, IPlayerService playerService)
     {
         _player = player;
         _arenaSpace = arenaSpace;
         _timeService = timeService;
         _playerService = playerService;
 
-        gameState.OnStateChanged += OnStateChange;
         _playerService.OnPlayerMove += OnPlayerMove;
         _playerService.OnPlayerMoveBlocked += OnPlayerMoveBlocked;
         MarkInitialized();
     }
 
-    private void OnStateChange(GameState previousState, GameState newState)
+    // Sinks the body with the tile under it, then destroys it. The arena calls this as
+    // its crumble starts, so both use one timing.
+    public void SinkPlayer(ArenaPresenter arena)
     {
-        if (newState == GameState.MainMenu)
-        {
-            DestroyPlayer();
-        }
+        if (_playerInstance == null) return;
+
+        if (_aliveRoutine != null) StopCoroutine(_aliveRoutine);
+        _aliveRoutine = null;
+        if (_fallRoutine != null) StopCoroutine(_fallRoutine);
+        _fallRoutine = null;
+
+        GameObject body = _playerInstance;
+        _playerInstance = null;
+        // On a retry the domain has already put the player back on the start tile,
+        // so the body's own place says which tile it falls with.
+        GridPosition tile = _arenaSpace.WorldToGrid(body.transform.position);
+        arena.StartCoroutine(arena.SinkAndDestroy(body, arena.FallDelayOf(tile)));
     }
 
     public void SpawnPlayer(GridPosition position)
     {
+        // Normally the crumble has sunk the last body already. This makes sure no path leaves two.
+        DestroyPlayer();
+
         Vector3 playerStartPosition = _arenaSpace.GridToWorld(position) + new Vector3(0, _visualYOffset, 0);
 
         _playerInstance = Instantiate(_playerPrefab);
@@ -63,6 +77,9 @@ public class PlayerPresenter : InitializableBehaviour
 
     private void DestroyPlayer()
     {
+        if (_fallRoutine != null) StopCoroutine(_fallRoutine);
+        _fallRoutine = null;
+
         if (_aliveRoutine != null)
             StopCoroutine(_aliveRoutine);
         _aliveRoutine = null;
@@ -122,8 +139,9 @@ public class PlayerPresenter : InitializableBehaviour
         if (_aliveRoutine != null)
             StopCoroutine(_aliveRoutine);
         _aliveRoutine = null;
+        if (_fallRoutine != null) StopCoroutine(_fallRoutine);
 
-        StartCoroutine(AnimateDeathFall(deathFallDuration));
+        _fallRoutine = StartCoroutine(AnimateDeathFall(_playerInstance.transform, deathFallDuration));
     }
 
     private IEnumerator AnimateMoveWithOvershoot(Vector3 startPosition, Vector3 targetPosition, Vector3 direction)
@@ -189,27 +207,24 @@ public class PlayerPresenter : InitializableBehaviour
         );
     }
 
-    private IEnumerator AnimateDeathFall(float deathFallDuration)
+    // Turns only the body it started on, so it can never tip the next run's player.
+    private IEnumerator AnimateDeathFall(Transform body, float deathFallDuration)
     {
-        Quaternion startRotation = _playerInstance.transform.rotation;
+        Quaternion startRotation = body.rotation;
         Quaternion targetRotation = startRotation * Quaternion.Euler(-90f, 0f, 0f);
-        
         float elapsed = 0f;
 
-        // Real time: the fall plays at full speed while the world slows down around it.
-        while (elapsed < deathFallDuration)
+        // Real time: the fall plays at full speed while game time ramps to a stop.
+        while (elapsed < deathFallDuration && body != null)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / deathFallDuration);
-            
-            float easedT = 1f - Mathf.Pow(1f - t, 3f);
-            
-            _playerInstance.transform.rotation = Quaternion.Slerp(startRotation, targetRotation, easedT);
-            
+            body.rotation = Quaternion.Slerp(startRotation, targetRotation, 1f - Mathf.Pow(1f - t, 3f));
             yield return null;
         }
-        
-        _playerInstance.transform.rotation = targetRotation;
+
+        if (body != null) body.rotation = targetRotation;
+        _fallRoutine = null;
     }
 
     private IEnumerator FadeInPlayer(float duration)

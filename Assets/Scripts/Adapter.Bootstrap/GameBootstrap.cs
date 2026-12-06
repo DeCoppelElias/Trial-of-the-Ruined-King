@@ -108,16 +108,17 @@ public class GameBootstrap : MonoBehaviour
         _attackDefinitions = _runSettings.BuildAttackDefinitions(_arena, _player.HitWidth);
         SpawnSettings spawnSettings = _runSettings.BuildSpawnSettings(_attackDefinitions);
         _attackSpawner = new AttackSpawner(spawnSettings, _attackService, _runRandom);
+        TimeHoldSettings holds = _runSettings.BuildTimeHoldSettings();
         _gameStateService = new GameStateService(_runSeeder, _timeService, _attackService, _attackSpawner,
-            _playerService, _coinService, _playerPersistence);
+            _playerService, _coinService, _playerPersistence, holds);
         _runFlow = new RunFlow(_gameStateService, _timeService, _attackService, _attackSpawner, _coinService, _playerService,
-            _runSettings.BuildMoveSettings());
+            _runSettings.BuildMoveSettings(), holds);
     }
 
     private void WireGameplay()
     {
         _domainUpdater.Initialize(_timeService);
-        _playerMovement.Initialize(_runFlow);
+        _playerMovement.Initialize(_runFlow, _gameStateService, _gameStateService);
     }
 
     private void WirePresentation()
@@ -130,14 +131,15 @@ public class GameBootstrap : MonoBehaviour
             floating.Initialize(_cosmeticRandom);
 
         _tileVisualizer.Initialize(_arena, _arenaSpace);
-        _attackPresenter.Initialize(_attackService, _arenaSpace, _attackDefinitions);
-        _arenaPresenter.Initialize(_arena, _arenaSpace, _gameStateService);
-        _playerHitPresenter.Initialize(_timeService, _playerService);
+        _attackPresenter.Initialize(_attackService, _arenaSpace, _arenaPresenter, _attackDefinitions);
+        _arenaPresenter.Initialize(_arena, _arenaSpace, _gameStateService, _playerPresenter);
+        _playerHitPresenter.Initialize(_playerService);
         _arenaShaker.Initialize(_timeService, _cosmeticRandom);
-        _playerPresenter.Initialize(_player, _arenaSpace, _gameStateService, _timeService, _playerService);
+        _playerPresenter.Initialize(_player, _arenaSpace, _timeService, _playerService);
         _runIntroPresenter.Initialize(_gameStateService, _gameStateService, _playerService, _arenaPresenter, _tileVisualizer, _playerPresenter);
-        _deathPresenter.Initialize(_gameStateService, _gameStateService, _cameraEffectsPresenter, _timeService, _playerPresenter);
-        _coinsPresenter.Initialize(_coinService, _arenaSpace, _audioPlayer, _cosmeticRandom);
+        _deathPresenter.Initialize(_gameStateService, _gameStateService, _timeService, _playerService,
+            _attackService, _playerPresenter, _arenaPresenter, _tileVisualizer);
+        _coinsPresenter.Initialize(_coinService, _arenaSpace, _arenaPresenter, _audioPlayer, _cosmeticRandom);
         _debugAttackPresenter.Initialize(_attackService, _arenaSpace);
     }
 
