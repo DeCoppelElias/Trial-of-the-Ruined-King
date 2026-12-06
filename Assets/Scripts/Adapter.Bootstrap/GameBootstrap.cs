@@ -132,14 +132,14 @@ public class GameBootstrap : MonoBehaviour
 
         _tileVisualizer.Initialize(_arena, _arenaSpace);
         _attackPresenter.Initialize(_attackService, _arenaSpace, _attackDefinitions);
-        _arenaPresenter.Initialize(_arena, _arenaSpace, _gameStateService);
+        _arenaPresenter.Initialize(_arena, _arenaSpace, _gameStateService, _playerPresenter);
         _playerHitPresenter.Initialize(_playerService);
         _arenaShaker.Initialize(_timeService, _cosmeticRandom);
-        _playerPresenter.Initialize(_player, _arenaSpace, _gameStateService, _timeService, _playerService);
+        _playerPresenter.Initialize(_player, _arenaSpace, _timeService, _playerService);
         _runIntroPresenter.Initialize(_gameStateService, _gameStateService, _playerService, _arenaPresenter, _tileVisualizer, _playerPresenter);
         _deathPresenter.Initialize(_gameStateService, _gameStateService, _timeService, _playerService,
-            _attackService, _playerPresenter, _arenaPresenter);
-        _coinsPresenter.Initialize(_coinService, _arenaSpace, _audioPlayer, _cosmeticRandom);
+            _attackService, _playerPresenter, _arenaPresenter, _tileVisualizer);
+        _coinsPresenter.Initialize(_coinService, _playerService, _arenaSpace, _arenaPresenter, _audioPlayer, _cosmeticRandom);
         _debugAttackPresenter.Initialize(_attackService, _arenaSpace);
     }
 

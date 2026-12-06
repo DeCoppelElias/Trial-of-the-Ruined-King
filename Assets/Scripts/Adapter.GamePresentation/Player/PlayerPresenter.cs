@@ -28,30 +28,40 @@ public class PlayerPresenter : InitializableBehaviour
     [Header("Player Spawn Settings")]
     [SerializeField] private float _fadeInDuration = 0.5f;
 
-    public void Initialize(Player player, ArenaSpace arenaSpace, IGameState gameState, ITimeService timeService, IPlayerService playerService)
+    public void Initialize(Player player, ArenaSpace arenaSpace, ITimeService timeService, IPlayerService playerService)
     {
         _player = player;
         _arenaSpace = arenaSpace;
         _timeService = timeService;
         _playerService = playerService;
 
-        gameState.OnStateChanged += OnStateChange;
         _playerService.OnPlayerMove += OnPlayerMove;
         _playerService.OnPlayerMoveBlocked += OnPlayerMoveBlocked;
         MarkInitialized();
     }
 
-    private void OnStateChange(GameState previousState, GameState newState)
+    // Sinks the body with the tile under it, then destroys it. The arena calls this as
+    // its crumble starts, so both use one timing.
+    public void SinkPlayer(ArenaPresenter arena)
     {
-        if (newState == GameState.MainMenu)
-        {
-            DestroyPlayer();
-        }
+        if (_playerInstance == null) return;
+
+        if (_aliveRoutine != null) StopCoroutine(_aliveRoutine);
+        _aliveRoutine = null;
+        if (_fallRoutine != null) StopCoroutine(_fallRoutine);
+        _fallRoutine = null;
+
+        GameObject body = _playerInstance;
+        _playerInstance = null;
+        // The domain has already put the player back on the start tile, so the body's
+        // own place says which tile it falls with.
+        GridPosition tile = _arenaSpace.WorldToGrid(body.transform.position);
+        arena.StartCoroutine(arena.SinkAndDestroy(body, arena.FallDelayOf(tile)));
     }
 
     public void SpawnPlayer(GridPosition position)
     {
-        // A retry never passes through the menu, so the last run's body may still be here.
+        // Normally the crumble has sunk the last body already. This makes sure no path leaves two.
         DestroyPlayer();
 
         Vector3 playerStartPosition = _arenaSpace.GridToWorld(position) + new Vector3(0, _visualYOffset, 0);

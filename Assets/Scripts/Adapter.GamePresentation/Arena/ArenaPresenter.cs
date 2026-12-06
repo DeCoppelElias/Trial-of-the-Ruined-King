@@ -17,15 +17,26 @@ public class ArenaPresenter : InitializableBehaviour
     [SerializeField] private float _riseDuration = 0.3f;
     [SerializeField] private float _fadeDuration = 0.3f;
 
+    [Header("Crumble Settings")]
+    [Tooltip("Real seconds from the first tile falling to the last.")]
+    [SerializeField] private float _crumbleSpread = 0.5f;
+    [SerializeField] private float _tileFallDuration = 0.3f;
+    [SerializeField] private float _tileFallDepth = 1.5f;
+    [Tooltip("Real seconds of darkness after the last tile falls.")]
+    [SerializeField] private float _darkBeat = 0.2f;
+
     private IArena _arena;
     private ArenaSpace _arenaSpace;
+    private PlayerPresenter _playerPresenter;
+    private Coroutine _crumble;
     private Dictionary<GridPosition, GameObject> _tileInstances;
     private readonly List<Material> _tileMaterials = new();
     // Each renderer's colour before the first grey-out, so any amount can be set from it.
     private readonly Dictionary<Renderer, Color> _ungreyed = new();
 
-    public void Initialize(IArena arena, ArenaSpace arenaSpace, IGameState gameState)
+    public void Initialize(IArena arena, ArenaSpace arenaSpace, IGameState gameState, PlayerPresenter playerPresenter)
     {
+        _playerPresenter = playerPresenter;
         _arenaSpace = arenaSpace;
         _tileInstances = new Dictionary<GridPosition, GameObject>();
         _arena = arena;
@@ -92,13 +103,94 @@ public class ArenaPresenter : InitializableBehaviour
 
     private void OnStateChange(GameState oldState, GameState newState)
     {
-        if (newState == GameState.MainMenu) ClearAllTiles();
+        if (newState == GameState.MainMenu) _crumble = StartCoroutine(Crumble());
+    }
+
+    // Every run ends this way, by retry or by the menu. The player sinks with their
+    // tile, and the arena falls in the reverse of its build order. Real time throughout,
+    // since leaving the run has just set game time back to full speed.
+    public IEnumerator Crumble()
+    {
+        _playerPresenter.SinkPlayer(this);
+
+        foreach (KeyValuePair<GridPosition, GameObject> pair in _tileInstances)
+        {
+            if (pair.Value != null) StartCoroutine(SinkAndDestroy(pair.Value, FallDelayOf(pair.Key)));
+        }
+
+        float falling = _crumbleSpread + _tileFallDuration;
+        // The falling tiles keep their materials until they are gone, even when a new
+        // build starts meanwhile.
+        StartCoroutine(DestroyAfter(new List<Material>(_tileMaterials), falling));
+        _tileMaterials.Clear();
+        _ungreyed.Clear();
+        _tileInstances.Clear();
+
+        yield return new WaitForSecondsRealtime(falling + _darkBeat);
+    }
+
+    // How long after the crumble starts the tile at position falls: the farther from
+    // the build's first tile, the sooner, so the first tile built falls last.
+    public float FallDelayOf(GridPosition position)
+    {
+        int maxDistance = _arena.GetAllTiles()
+            .Where(t => t.tileType != TileType.None)
+            .Select(t => DistanceFromBuildStart(t.position))
+            .DefaultIfEmpty(0)
+            .Max();
+        if (maxDistance == 0) return 0f;
+        return _crumbleSpread * (maxDistance - DistanceFromBuildStart(position)) / maxDistance;
+    }
+
+    public IEnumerator SinkAndDestroy(GameObject target, float delay)
+    {
+        if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+        if (target == null) yield break;
+
+        Vector3 start = target.transform.position;
+        Vector3 end = start + Vector3.down * _tileFallDepth;
+        float elapsed = 0f;
+        while (elapsed < _tileFallDuration && target != null)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / _tileFallDuration);
+            target.transform.position = Vector3.Lerp(start, end, t * t);
+            yield return null;
+        }
+        if (target != null) Destroy(target);
+    }
+
+    private IEnumerator DestroyAfter(List<Material> materials, float delay)
+    {
+        yield return new WaitForSecondsRealtime(delay + 0.1f);
+        foreach (Material material in materials)
+        {
+            if (material != null) Destroy(material);
+        }
+    }
+
+    private int DistanceFromBuildStart(GridPosition position)
+    {
+        GridPosition start = BuildStartTile();
+        return Math.Abs(position.GridY - start.GridY) + Math.Abs(position.GridX - start.GridX);
+    }
+
+    // The bottom row's middle tile, where the build begins.
+    private GridPosition BuildStartTile()
+    {
+        var tiles = _arena.GetAllTiles().Where(t => t.tileType != TileType.None).Select(t => t.position).ToList();
+        int minY = tiles.Min(p => p.GridY);
+        var lowest = tiles.Where(p => p.GridY == minY).OrderBy(p => p.GridX).ToList();
+        return lowest[lowest.Count / 2];
     }
 
     public IEnumerator BuildArena()
     {
         if (_lightTilePrefab == null || _darkTilePrefab == null) yield break;
 
+        // A crumble from the menu may still be waiting out its dark beat.
+        if (_crumble != null) StopCoroutine(_crumble);
+        _crumble = null;
         ClearAllTiles();
 
         var tiles = _arena.GetAllTiles()
@@ -106,12 +198,7 @@ public class ArenaPresenter : InitializableBehaviour
             .Select(t => t.position)
             .ToList();
 
-        int minY = tiles.Min(p => p.GridY);
-        var lowestYTiles = tiles.Where(p => p.GridY == minY).ToList();
-        var orderedByX = lowestYTiles.OrderBy(p => p.GridX).ToList();
-        var centerTile = orderedByX[orderedByX.Count / 2];
-
-        yield return BuildTilesCoroutine(centerTile, tiles, _spawnDelay, _riseDuration, _fadeDuration);
+        yield return BuildTilesCoroutine(BuildStartTile(), tiles, _spawnDelay, _riseDuration, _fadeDuration);
     }
 
     private IEnumerator BuildTilesCoroutine(GridPosition centerTile, List<GridPosition> tiles, float spawnDelay, float riseDuration, float fadeDuration)
@@ -176,7 +263,8 @@ public class ArenaPresenter : InitializableBehaviour
         float elapsed = 0f;
         Vector3 startPosition = tile.transform.position;
 
-        while (elapsed < movementDuration)
+        // A quit during the build crumbles the tile while it still rises.
+        while (elapsed < movementDuration && tile != null && _tileInstances.ContainsValue(tile))
         {
             float t = elapsed / movementDuration;
             tile.transform.position = Vector3.Lerp(startPosition, targetPosition, t);
@@ -184,6 +272,6 @@ public class ArenaPresenter : InitializableBehaviour
             yield return null;
         }
 
-        tile.transform.position = targetPosition;
+        if (tile != null && _tileInstances.ContainsValue(tile)) tile.transform.position = targetPosition;
     }
 }

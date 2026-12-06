@@ -26,12 +26,14 @@ public class RunIntroPresenter : InitializableBehaviour
 
     private void HandleStateChanged(GameState previous, GameState next)
     {
-        if (next == GameState.Intro) StartCoroutine(PlayIntro());
+        if (next == GameState.Intro) StartCoroutine(PlayIntro(previous == GameState.GameOver));
         else if (next == GameState.MainMenu) StopAllCoroutines();
     }
 
-    private IEnumerator PlayIntro()
+    // A retry crumbles the last run's arena first, as leaving for the menu does.
+    private IEnumerator PlayIntro(bool afterARun)
     {
+        if (afterARun) yield return _arenaPresenter.Crumble();
         yield return _arenaPresenter.BuildArena();
         _tileVisualizer.IndexTiles();
         _playerPresenter.SpawnPlayer(_playerService.GetPlayerGridPosition());

@@ -12,11 +12,16 @@ public class CoinsPresenter : InitializableBehaviour
 
     private GameObject _coinInstance;
     private ArenaSpace _arenaSpace;
+    private IPlayerService _playerService;
+    private ArenaPresenter _arenaPresenter;
     private AudioPlayer _audioPlayer;
     private RandomSource _cosmeticRandom;
     
-    public void Initialize(ICoinService coinService, ArenaSpace arenaSpace, AudioPlayer audioPlayer, RandomSource cosmeticRandom)
+    public void Initialize(ICoinService coinService, IPlayerService playerService, ArenaSpace arenaSpace,
+        ArenaPresenter arenaPresenter, AudioPlayer audioPlayer, RandomSource cosmeticRandom)
     {
+        _playerService = playerService;
+        _arenaPresenter = arenaPresenter;
         _arenaSpace = arenaSpace;
         _audioPlayer = audioPlayer;
         _cosmeticRandom = cosmeticRandom;
@@ -40,13 +45,23 @@ public class CoinsPresenter : InitializableBehaviour
         StartCoroutine(FadeInCoin(_coinInstance));
     }
 
+    // Collected only when the player stands on it. A coin cleared by the run's end sinks
+    // silently with the arena. The domain resets the player after clearing the coin, so
+    // the position read here is still where the run ended.
     private void HandleCoinRemoved(Coin coin)
     {
-        if (_coinInstance != null)
+        if (_coinInstance == null) return;
+
+        GameObject removed = _coinInstance;
+        _coinInstance = null;
+        if (_playerService.GetPlayerGridPosition().Equals(coin.Position))
         {
             _audioPlayer.Play(_coinCollectSound);
-            Destroy(_coinInstance);
-            _coinInstance = null;
+            Destroy(removed);
+        }
+        else
+        {
+            _arenaPresenter.StartCoroutine(_arenaPresenter.SinkAndDestroy(removed, 0f));
         }
     }
 

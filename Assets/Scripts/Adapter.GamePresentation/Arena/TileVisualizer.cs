@@ -22,8 +22,11 @@ public class TileVisualizer : InitializableBehaviour
         MarkInitialized();
     }
 
+    // Each build makes new tiles, so the last run's entries go first.
     public void IndexTiles()
     {
+        _tiles.Clear();
+        _dangerReferenceCounts.Clear();
         Tile[] tiles = _tileParent.GetComponentsInChildren<Tile>();
         foreach (Tile tile in tiles)
         {

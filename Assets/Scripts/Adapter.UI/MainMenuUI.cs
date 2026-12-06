@@ -73,10 +73,12 @@ public class MainMenuUI : UIElementBase
         _container.SetActive(false);
     }
 
-    private void SetVisible(float alpha, bool interactable)
+    // Blocks clicks rather than turning the menu non-interactable, which would show the
+    // full-screen Start button in its visible disabled colour.
+    private void SetVisible(float alpha, bool clickable)
     {
         Group.alpha = alpha;
-        Group.interactable = interactable;
+        Group.blocksRaycasts = clickable;
     }
 
     private IEnumerator FadeIn()

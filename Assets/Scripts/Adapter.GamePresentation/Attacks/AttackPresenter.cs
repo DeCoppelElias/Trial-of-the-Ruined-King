@@ -1,6 +1,7 @@
 using Domain.Models;
 using Domain.Ports.Driving;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,6 +18,11 @@ public class AttackPresenter : InitializableBehaviour
     private AttackPresentationContext _context;
     private Dictionary<AttackDefinition, AttackDefinitionAsset> _assets;
     private Dictionary<Attack, IAttackPresentation> _activeVisuals;
+    // Attacks that ran to their end. Any other removal is the run being cleared.
+    private readonly HashSet<Attack> _completed = new();
+
+    [Tooltip("Real seconds an attack cleared by the run's end takes to sink.")]
+    [SerializeField] private float _clearedSinkDuration = 0.4f;
 
     public event Action<GameObject> OnAttackSpawned;
 
@@ -41,6 +47,7 @@ public class AttackPresenter : InitializableBehaviour
 
         _attackService.OnAttackAdded += OnAttackAdded;
         _attackService.OnAttackRemoved += OnAttackRemoved;
+        _attackService.OnAttackCompleted += OnAttackCompleted;
 
         MarkInitialized();
     }
@@ -51,6 +58,7 @@ public class AttackPresenter : InitializableBehaviour
         {
             _attackService.OnAttackAdded -= OnAttackAdded;
             _attackService.OnAttackRemoved -= OnAttackRemoved;
+            _attackService.OnAttackCompleted -= OnAttackCompleted;
         }
 
         ClearVisualization();
@@ -74,10 +82,36 @@ public class AttackPresenter : InitializableBehaviour
         CreateVisualForAttack(attack);
     }
 
+    private void OnAttackCompleted(Attack attack) => _completed.Add(attack);
+
     private void OnAttackRemoved(Attack attack)
     {
         attack.OnStageChanged -= OnAttackStageChanged;
+        bool cleared = !_completed.Remove(attack);
+        if (cleared && _activeVisuals.TryGetValue(attack, out IAttackPresentation presentation)
+            && presentation is AttackPresentationBase visual && visual._instance != null)
+        {
+            _activeVisuals.Remove(attack);
+            StartCoroutine(SinkThenDestroy(visual));
+            return;
+        }
         RemoveVisualForAttack(attack);
+    }
+
+    // The run ended under this attack, so it sinks with the arena instead of vanishing.
+    private IEnumerator SinkThenDestroy(AttackPresentationBase visual)
+    {
+        Transform root = visual._instance.transform;
+        Vector3 start = root.position;
+        float elapsed = 0f;
+        while (elapsed < _clearedSinkDuration && root != null)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / _clearedSinkDuration);
+            root.position = start + Vector3.down * (1.5f * t * t);
+            yield return null;
+        }
+        visual.Destroy();
     }
 
     private void OnAttackStageChanged(Attack attack, AttackStage newStage)

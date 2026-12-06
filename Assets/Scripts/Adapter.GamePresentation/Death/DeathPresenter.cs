@@ -6,7 +6,9 @@ using System.Linq;
 using UnityEngine;
 
 // Plays The Verdict: the fall, then once the domain's ramp has stopped game time,
-// the arena drains to grey around the player and the killing attack.
+// the arena darkens around the player and the killing attack. The verdict's tiles are
+// taken at the hit and keep their warning until the run is left, since the attack
+// itself may end during the ramp.
 // See docs/ideas/game-over-flow.md.
 public class DeathPresenter : InitializableBehaviour
 {
@@ -20,11 +22,17 @@ public class DeathPresenter : InitializableBehaviour
     private IAttackService _attackService;
     private PlayerPresenter _playerPresenter;
     private ArenaPresenter _arenaPresenter;
+    private TileVisualizer _tileVisualizer;
+    // The killing attack's tiles, which keep their warning, and those plus the player's
+    // tile, which stay lit.
+    private HashSet<GridPosition> _warned;
+    private HashSet<GridPosition> _lit;
 
     public void Initialize(IGameState gameState, IGameStateService gameStateService, ITimeService timeService,
         IPlayerService playerService, IAttackService attackService, PlayerPresenter playerPresenter,
-        ArenaPresenter arenaPresenter)
+        ArenaPresenter arenaPresenter, TileVisualizer tileVisualizer)
     {
+        _tileVisualizer = tileVisualizer;
         _gameStateService = gameStateService;
         _timeService = timeService;
         _playerService = playerService;
@@ -38,8 +46,20 @@ public class DeathPresenter : InitializableBehaviour
 
     private void HandleStateChanged(GameState from, GameState to)
     {
-        if (to == GameState.Death) StartCoroutine(PlayDeath());
-        else if (from == GameState.GameOver || to == GameState.MainMenu) StopAllCoroutines();
+        if (to == GameState.Death)
+        {
+            _warned = KillingTiles();
+            _lit = new HashSet<GridPosition>(_warned) { _playerService.GetPlayerGridPosition() };
+            _tileVisualizer.EnableDangerIndicators(_warned);
+            StartCoroutine(PlayDeath());
+        }
+        else if (from == GameState.GameOver || to == GameState.MainMenu)
+        {
+            StopAllCoroutines();
+            if (_warned != null) _tileVisualizer.DisableDangerIndicators(_warned);
+            _warned = null;
+            _lit = null;
+        }
     }
 
     private IEnumerator PlayDeath()
@@ -48,29 +68,28 @@ public class DeathPresenter : InitializableBehaviour
 
         while (_timeService.Speed > 0f) yield return null;
 
-        HashSet<GridPosition> keep = KeptTiles();
         float elapsed = 0f;
         while (elapsed < _greyDuration)
         {
             elapsed += Time.unscaledDeltaTime;
-            _arenaPresenter.SetGrey(Mathf.Clamp01(elapsed / _greyDuration), keep);
+            _arenaPresenter.SetGrey(Mathf.Clamp01(elapsed / _greyDuration), _lit);
             yield return null;
         }
-        _arenaPresenter.SetGrey(1f, keep);
+        _arenaPresenter.SetGrey(1f, _lit);
 
         _gameStateService.FinishDeath();
     }
 
-    // The player's tile and the tiles of every attack that covers it keep their colour.
-    private HashSet<GridPosition> KeptTiles()
+    // The tiles of every attack whose warning covers the player at the hit.
+    private HashSet<GridPosition> KillingTiles()
     {
         GridPosition player = _playerService.GetPlayerGridPosition();
-        var keep = new HashSet<GridPosition> { player };
+        var tiles = new HashSet<GridPosition>();
         foreach (Attack attack in _attackService.GetActiveAttacks())
         {
-            List<GridPosition> tiles = attack.WarnedTiles.ToList();
-            if (tiles.Contains(player)) keep.UnionWith(tiles);
+            List<GridPosition> warned = attack.WarnedTiles.ToList();
+            if (warned.Contains(player)) tiles.UnionWith(warned);
         }
-        return keep;
+        return tiles;
     }
 }
