@@ -11,8 +11,7 @@ in view, and then it stays stopped. Nothing else happens: no hits, spawning,
 coins, moves or score. `GameOver` is the screen after it, still inside the run.
 It has two ways out: retrying, which starts a new run at `Intro`, and ending the
 run, back to `MainMenu`. Both share one cleanup step, so a run left either way
-leaves nothing behind, and presenters reset when a run starts rather than when
-the menu shows.
+leaves nothing behind.
 
 `GameStateService` holds the state and every flow that changes it, each with
 all of its steps in order, as the [events](events.md) decision sets out. It
