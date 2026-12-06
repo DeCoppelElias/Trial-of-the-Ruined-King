@@ -21,7 +21,8 @@ public class ArenaPresenter : InitializableBehaviour
     private ArenaSpace _arenaSpace;
     private Dictionary<GridPosition, GameObject> _tileInstances;
     private readonly List<Material> _tileMaterials = new();
-    private readonly Dictionary<GridPosition, Color> _tileColors = new();
+    // Each renderer's colour before the first grey-out, so any amount can be set from it.
+    private readonly Dictionary<Renderer, Color> _ungreyed = new();
 
     public void Initialize(IArena arena, ArenaSpace arenaSpace, IGameState gameState)
     {
@@ -59,24 +60,33 @@ public class ArenaPresenter : InitializableBehaviour
         }
 
         _tileMaterials.Clear();
-        _tileColors.Clear();
+        _ungreyed.Clear();
     }
 
-    // 0 leaves a tile's colour, 1 makes it a dark grey of the same brightness.
-    // Tiles in keep are left alone.
+    [Header("Death Grey-out")]
+    [Range(0f, 1f), Tooltip("How bright a fully greyed tile is, compared with its own grey value.")]
+    [SerializeField] private float _greyBrightness = 0.35f;
+
+    // 0 leaves every tile as it is, 1 makes it a dark grey. Tiles in keep are left alone.
     public void SetGrey(float amount, ICollection<GridPosition> keep)
     {
         foreach (KeyValuePair<GridPosition, GameObject> pair in _tileInstances)
         {
             if (pair.Value == null || keep.Contains(pair.Key)) continue;
-            if (!_tileColors.TryGetValue(pair.Key, out Color color)) continue;
 
-            var renderer = pair.Value.GetComponentInChildren<Renderer>();
-            if (renderer == null) continue;
+            foreach (Renderer renderer in pair.Value.GetComponentsInChildren<Renderer>())
+            {
+                Material material = renderer.material;
+                if (!_ungreyed.TryGetValue(renderer, out Color color))
+                {
+                    color = material.color;
+                    _ungreyed[renderer] = color;
+                    if (!_tileMaterials.Contains(material)) _tileMaterials.Add(material);
+                }
 
-            float grey = color.grayscale * 0.45f;
-            Color target = new Color(grey, grey, grey, color.a);
-            renderer.material.color = Color.Lerp(color, target, amount);
+                float grey = color.grayscale * _greyBrightness;
+                material.color = Color.Lerp(color, new Color(grey, grey, grey, color.a), amount);
+            }
         }
     }
 
@@ -124,7 +134,7 @@ public class ArenaPresenter : InitializableBehaviour
                 _tileInstances[position] = tileInstance;
 
                 StartCoroutine(AnimateTileSpawnMovement(tileInstance, worldPosition, riseDuration));
-                StartCoroutine(AnimateTileSpawnColor(position, tileInstance, 1f, fadeDuration));
+                StartCoroutine(AnimateTileSpawnColor(tileInstance, 1f, fadeDuration));
             }
 
             yield return new WaitForSeconds(spawnDelay);
@@ -132,7 +142,7 @@ public class ArenaPresenter : InitializableBehaviour
 
     }
 
-    private IEnumerator AnimateTileSpawnColor(GridPosition position, GameObject tile, float targetAlpha, float fadeDuration)
+    private IEnumerator AnimateTileSpawnColor(GameObject tile, float targetAlpha, float fadeDuration)
     {
         float elapsed = 0f;
 
@@ -145,7 +155,6 @@ public class ArenaPresenter : InitializableBehaviour
 
         Color color = material.color;
         float startAlpha = color.a;
-        _tileColors[position] = new Color(color.r, color.g, color.b, targetAlpha);
 
         while (elapsed < fadeDuration)
         {

@@ -35,4 +35,11 @@ the camera, lighting and post-processing, and the screen layout on PC.
 - Which parts gain most from a redesign?
 - The King's eyes lighting up during a death and at other moments, such as
   when he speaks.
+- The death only darkens the tiles around the verdict today, since a material
+  tint cannot take colour out of a textured, warmly lit tile. Does the real
+  grey come from lighting, such as dimming the hall around a light on the
+  verdict, or from post-processing?
+- Do mood effects such as darkening, highlights and light changes go through
+  one presenter with tunable settings, so a later change of technique leaves
+  the game's flow alone?
 - How big is it? Its plan may split it into smaller entries.
