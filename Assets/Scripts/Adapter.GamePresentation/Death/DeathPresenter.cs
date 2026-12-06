@@ -78,15 +78,15 @@ public class DeathPresenter : InitializableBehaviour
         _gameStateService.FinishDeath();
     }
 
-    // The tiles of every attack whose warning covers the player at the hit.
+    // The tiles of every attack whose Impact is on the player at the hit. An attack only
+    // warning over the player did not kill them.
     private HashSet<GridPosition> KillingTiles()
     {
         GridPosition player = _playerService.GetPlayerGridPosition();
         var tiles = new HashSet<GridPosition>();
         foreach (Attack attack in _attackService.GetActiveAttacks())
         {
-            List<GridPosition> warned = attack.WarnedTiles.ToList();
-            if (warned.Contains(player)) tiles.UnionWith(warned);
+            if (attack.IsPositionUnderAttack(player)) tiles.UnionWith(attack.WarnedTiles);
         }
         return tiles;
     }

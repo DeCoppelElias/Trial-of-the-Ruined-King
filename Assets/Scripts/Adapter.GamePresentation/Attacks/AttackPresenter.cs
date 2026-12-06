@@ -94,6 +94,8 @@ public class AttackPresenter : InitializableBehaviour
             && presentation is AttackPresentationBase visual && visual._instance != null)
         {
             _activeVisuals.Remove(attack);
+            // Its warning goes now, while the tiles it counted on are still indexed.
+            visual.HideTileWarning();
             StartCoroutine(SinkThenDestroy(visual));
             return;
         }

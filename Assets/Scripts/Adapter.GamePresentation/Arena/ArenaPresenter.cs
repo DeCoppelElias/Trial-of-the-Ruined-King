@@ -117,7 +117,10 @@ public class ArenaPresenter : InitializableBehaviour
 
         foreach (KeyValuePair<GridPosition, GameObject> pair in _tileInstances)
         {
-            if (pair.Value != null) StartCoroutine(SinkAndDestroy(pair.Value, FallDelayOf(pair.Key)));
+            if (pair.Value == null) continue;
+            // Out of the arena's parent, so indexing a new build never finds a falling tile.
+            pair.Value.transform.SetParent(null, true);
+            StartCoroutine(SinkAndDestroy(pair.Value, FallDelayOf(pair.Key)));
         }
 
         float falling = _crumbleSpread + _tileFallDuration;

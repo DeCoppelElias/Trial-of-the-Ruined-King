@@ -490,6 +490,30 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void AHitThenAKillInOneStep_GetsTheRampNotAHitStop()
+        {
+            // Two hammers that cover the tile above but not the start, the second one step
+            // behind. The move into the first one's Impact hits, then the second enters
+            // its Impact and kills.
+            var run = new TestRun(health: 2, holds: new TimeHoldSettings(0.25f, 0.25f));
+            run.StartPlaying();
+            HammerAttack first = run.Hammer(0, 2);
+            run.Attacks.SpawnAttack(first);
+            run.Clock.Advance(0.0625f);
+            run.Attacks.SpawnAttack(run.Hammer(0, 2));
+            var above = new GridPosition(1, 2);
+            for (int i = 0; i < 200 && !first.IsPositionUnderAttack(above); i++) run.Clock.Advance(0.0625f);
+            Assume.That(first.IsPositionUnderAttack(above), Is.True);
+
+            run.Flow.Move(GridDirection.Up);
+            run.Clock.Advance(0.0625f);
+
+            Assume.That(run.Players.IsPlayerAlive(), Is.False);
+            Assert.IsFalse(run.Clock.IsPaused, "no hit stop holds the death's ramp");
+            Assert.Greater(run.Clock.Speed, 0f, "the ramp has only just begun");
+        }
+
+        [Test]
         public void TheKillingHit_GetsNoHitStop()
         {
             var run = new TestRun(holds: new TimeHoldSettings(0.25f, 0.25f));

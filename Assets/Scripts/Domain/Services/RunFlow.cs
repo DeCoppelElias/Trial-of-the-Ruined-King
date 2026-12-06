@@ -14,6 +14,7 @@ namespace Domain.Services
 
         private readonly MoveBuffer _moves;
         private readonly TimeHoldSettings _holds;
+        private bool _hitThisStep;
 
         public RunFlow(GameStateService state, TimeService clock, AttackService attacks, AttackSpawner spawner,
             CoinService coins, PlayerService players, MoveSettings moves, TimeHoldSettings holds)
@@ -39,11 +40,13 @@ namespace Domain.Services
         // See docs/adr/game-state.md, docs/adr/movement.md and docs/adr/domain-spawning.md.
         public void Step(float gameDelta)
         {
+            _hitThisStep = false;
             if (_state.CurrentState == GameState.Playing) ApplyQueuedMove(gameDelta);
             _attacks.Advance(gameDelta);
             _spawner.Step(gameDelta);
             _coins.Step(gameDelta);
             if (_state.CurrentState == GameState.Playing) CheckForHits();
+            RequestHitStop();
         }
 
         // Only queues the press. The next step applies it, after the cooldown.
@@ -68,13 +71,19 @@ namespace Domain.Services
             CheckForHits();
         }
 
-        // A hit that kills gets the death's ramp from PlayerDied instead of a hit stop.
-        // See docs/adr/game-clock.md.
         private void CheckForHits()
         {
-            bool hit = _players.CheckForHits();
+            if (_players.CheckForHits()) _hitThisStep = true;
             if (!_players.IsPlayerAlive()) _state.PlayerDied();
-            else if (hit && _holds.HitStop > 0f) _clock.Pause(_holds.HitStop);
+        }
+
+        // Once per step, after both hit checks, so a hit followed by a kill in the same
+        // step gets the death's ramp from PlayerDied and no hit stop on top of it.
+        // See docs/adr/game-clock.md.
+        private void RequestHitStop()
+        {
+            if (_hitThisStep && _state.CurrentState == GameState.Playing && _holds.HitStop > 0f)
+                _clock.Pause(_holds.HitStop);
         }
     }
 }

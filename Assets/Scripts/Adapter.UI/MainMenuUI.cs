@@ -15,6 +15,8 @@ public class MainMenuUI : UIElementBase
     private IGameStateService _gameStateService;
     private CanvasGroup _canvasGroup;
     private bool _shownBefore;
+    // False while the menu fades in after a run, so no click or Submit starts a run early.
+    private bool _ready = true;
 
     // Found on first use: the bootstrap can show the menu before this object's Awake runs.
     private CanvasGroup Group
@@ -50,6 +52,7 @@ public class MainMenuUI : UIElementBase
 
     private void OnStartButtonClicked()
     {
+        if (!_ready) return;
         _gameStateService.StartRun();
     }
 
@@ -79,6 +82,7 @@ public class MainMenuUI : UIElementBase
     {
         Group.alpha = alpha;
         Group.blocksRaycasts = clickable;
+        _ready = clickable;
     }
 
     private IEnumerator FadeIn()
