@@ -16,6 +16,7 @@ Each idea gets one line below, a link and a few words.
 The game:
 
 - [King commentary](king-commentary.md): the Ruined King comments on your play and warms up across runs.
+- [King story](king-story.md): the mad King's child dodges him, hoping he sees what he does.
 - [Realms](realms.md): environments with their own attacks, reached and unlocked by score.
 - [Gold spending](gold-spending.md): what gold buys.
 - [Playable characters](playable-characters.md): characters to unlock.

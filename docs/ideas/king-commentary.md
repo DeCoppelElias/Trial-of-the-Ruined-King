@@ -29,5 +29,6 @@ how far his tone has come, and text or voice shown over the arena.
   before an attack lands may count. The domain knows the step each move
   happened on, under the [movement](../adr/movement.md) decision.
 - What counts as keeping trying: runs played, time played, or personal bests?
-- His story, and how the arc ends.
+- His story, and how the arc ends. The [King story](king-story.md) is one
+  direction.
 - Later: dialogue driven by AI, and more Kings with their own personalities.
