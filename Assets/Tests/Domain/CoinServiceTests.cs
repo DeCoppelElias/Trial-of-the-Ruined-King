@@ -103,6 +103,31 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void SteppingOnTheCoin_ReportsItCollected()
+        {
+            _coins.CreateCoinAtRandomPosition(0);
+            var coin = _created[0];
+            var collected = new List<Coin>();
+            _coins.OnCoinCollected += collected.Add;
+
+            _player.MovePlayer(coin.Position);
+
+            CollectionAssert.AreEqual(new[] { coin }, collected);
+        }
+
+        [Test]
+        public void ClearCoin_DoesNotReportItCollected()
+        {
+            _coins.CreateCoinAtRandomPosition(0);
+            var collected = new List<Coin>();
+            _coins.OnCoinCollected += collected.Add;
+
+            _coins.ClearCoin();
+
+            CollectionAssert.IsEmpty(collected);
+        }
+
+        [Test]
         public void CreateCoin_NeverLandsOnAMissingTile()
         {
             var missing = new[] { new GridPosition(0, 0), new GridPosition(2, 3), new GridPosition(0, 3) };

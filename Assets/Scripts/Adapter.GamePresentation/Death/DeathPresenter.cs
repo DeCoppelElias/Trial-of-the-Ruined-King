@@ -5,11 +5,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Plays The Verdict: the fall, then once the domain's ramp has stopped game time,
-// the arena darkens around the player and the killing attack. The verdict's tiles are
-// taken at the hit and keep their warning until the run is left, since the attack
+// Plays the death: the fall, then once the domain's ramp has stopped game time, the
+// arena darkens around the player and the killing attack. Those tiles are taken at the hit and keep their warning until the run is left, since the attack
 // itself may end during the ramp.
-// See docs/ideas/game-over-flow.md.
 public class DeathPresenter : InitializableBehaviour
 {
     [SerializeField] private float _deathFallDuration = 0.5f;

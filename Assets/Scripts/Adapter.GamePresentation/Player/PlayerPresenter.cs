@@ -53,8 +53,8 @@ public class PlayerPresenter : InitializableBehaviour
 
         GameObject body = _playerInstance;
         _playerInstance = null;
-        // The domain has already put the player back on the start tile, so the body's
-        // own place says which tile it falls with.
+        // On a retry the domain has already put the player back on the start tile,
+        // so the body's own place says which tile it falls with.
         GridPosition tile = _arenaSpace.WorldToGrid(body.transform.position);
         arena.StartCoroutine(arena.SinkAndDestroy(body, arena.FallDelayOf(tile)));
     }

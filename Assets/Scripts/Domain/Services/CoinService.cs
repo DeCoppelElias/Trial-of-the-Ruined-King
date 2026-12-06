@@ -24,6 +24,7 @@ namespace Domain.Services
         public bool IsPlacing { get; private set; }
 
         public event Action<Coin> OnCoinCreated;
+        public event Action<Coin> OnCoinCollected;
         public event Action<Coin> OnCoinRemoved;
 
         public CoinService(ILogger logger, IArena arena, IPlayerService playerService, RandomSource random, CoinSettings settings)
@@ -100,6 +101,7 @@ namespace Domain.Services
 
                 _playerService.GivePlayerGold(_settings.GoldValue);
 
+                OnCoinCollected?.Invoke(collectedCoin);
                 OnCoinRemoved?.Invoke(collectedCoin);
             }
         }

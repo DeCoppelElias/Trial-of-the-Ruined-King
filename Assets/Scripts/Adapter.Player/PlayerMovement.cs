@@ -14,6 +14,10 @@ public class PlayerMovement : InitializableBehaviour
     private const float StickPress = 0.5f;
     private const float StickRelease = 0.25f;
 
+    [Tooltip("Real seconds after the game over screen appears before a direction retries, so presses made while dodging never skip it.")]
+    [SerializeField] private float _retryDelay = 0.4f;
+    private float _gameOverSince;
+
     private IRunFlow _runFlow;
     private IGameState _gameState;
     private IGameStateService _gameStateService;
@@ -24,6 +28,10 @@ public class PlayerMovement : InitializableBehaviour
         _runFlow = runFlow;
         _gameState = gameState;
         _gameStateService = gameStateService;
+        _gameState.OnStateChanged += (from, to) =>
+        {
+            if (to == GameState.GameOver) _gameOverSince = Time.unscaledTime;
+        };
         MarkInitialized();
     }
 
@@ -64,11 +72,11 @@ public class PlayerMovement : InitializableBehaviour
         Press(direction);
     }
 
-    // On the game over screen any direction retries. Everywhere else it is a move,
-    // which the run drops outside Playing.
+    // On the game over screen a direction retries once the screen has had time to
+    // show. Everywhere else it is a move, which the run drops outside Playing.
     private void Press(GridDirection direction)
     {
-        if (_gameState.CurrentState == GameState.GameOver) _gameStateService.RetryRun();
-        else _runFlow.Move(direction);
+        if (_gameState.CurrentState != GameState.GameOver) _runFlow.Move(direction);
+        else if (Time.unscaledTime - _gameOverSince >= _retryDelay) _gameStateService.RetryRun();
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // The tablet: it rises below the arena with the run's numbers already final, and
-// sinks when the player leaves. See docs/ideas/game-over-flow.md.
+// sinks when the player leaves.
 public class GameOverUI : UIElementBase
 {
     [SerializeField] private RectTransform _tablet;

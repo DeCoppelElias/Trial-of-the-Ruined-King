@@ -21,16 +21,18 @@ public class AttackPresenter : InitializableBehaviour
     // Attacks that ran to their end. Any other removal is the run being cleared.
     private readonly HashSet<Attack> _completed = new();
 
-    [Tooltip("Real seconds an attack cleared by the run's end takes to sink.")]
-    [SerializeField] private float _clearedSinkDuration = 0.4f;
+    private ArenaPresenter _arenaPresenter;
+    private ArenaSpace _arenaSpace;
 
     public event Action<GameObject> OnAttackSpawned;
 
     // Throws when an attack the run uses cannot be drawn, so the game refuses to start.
     // See docs/adr/attacks.md.
-    public void Initialize(IAttackService attackService, ArenaSpace arenaSpace,
+    public void Initialize(IAttackService attackService, ArenaSpace arenaSpace, ArenaPresenter arenaPresenter,
         IReadOnlyDictionary<AttackDefinitionAssetBase, AttackDefinition> definitions)
     {
+        _arenaPresenter = arenaPresenter;
+        _arenaSpace = arenaSpace;
         _assets = new Dictionary<AttackDefinition, AttackDefinitionAsset>();
         foreach (KeyValuePair<AttackDefinitionAssetBase, AttackDefinition> built in definitions)
         {
@@ -98,19 +100,12 @@ public class AttackPresenter : InitializableBehaviour
         RemoveVisualForAttack(attack);
     }
 
-    // The run ended under this attack, so it sinks with the arena instead of vanishing.
+    // The run ended under this attack, so it sinks with the tile below it instead of vanishing.
     private IEnumerator SinkThenDestroy(AttackPresentationBase visual)
     {
         Transform root = visual._instance.transform;
-        Vector3 start = root.position;
-        float elapsed = 0f;
-        while (elapsed < _clearedSinkDuration && root != null)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(elapsed / _clearedSinkDuration);
-            root.position = start + Vector3.down * (1.5f * t * t);
-            yield return null;
-        }
+        GridPosition tile = _arenaSpace.WorldToGrid(root.position);
+        yield return _arenaPresenter.Sink(root, _arenaPresenter.FallDelayOf(tile));
         visual.Destroy();
     }
 

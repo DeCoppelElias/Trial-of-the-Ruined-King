@@ -29,6 +29,8 @@ public class ArenaPresenter : InitializableBehaviour
     private ArenaSpace _arenaSpace;
     private PlayerPresenter _playerPresenter;
     private Coroutine _crumble;
+    private GridPosition? _buildStart;
+    private int _farthestFromStart;
     private Dictionary<GridPosition, GameObject> _tileInstances;
     private readonly List<Material> _tileMaterials = new();
     // Each renderer's colour before the first grey-out, so any amount can be set from it.
@@ -133,31 +135,35 @@ public class ArenaPresenter : InitializableBehaviour
     // the build's first tile, the sooner, so the first tile built falls last.
     public float FallDelayOf(GridPosition position)
     {
-        int maxDistance = _arena.GetAllTiles()
-            .Where(t => t.tileType != TileType.None)
-            .Select(t => DistanceFromBuildStart(t.position))
-            .DefaultIfEmpty(0)
-            .Max();
-        if (maxDistance == 0) return 0f;
-        return _crumbleSpread * (maxDistance - DistanceFromBuildStart(position)) / maxDistance;
+        if (_buildStart == null) MeasureBuild();
+        if (_farthestFromStart == 0) return 0f;
+        float delay = _crumbleSpread * (_farthestFromStart - DistanceFromBuildStart(position)) / _farthestFromStart;
+        return Mathf.Max(0f, delay);
     }
 
     public IEnumerator SinkAndDestroy(GameObject target, float delay)
     {
+        if (target == null) yield break;
+        yield return Sink(target.transform, delay);
+        if (target != null) Destroy(target);
+    }
+
+    // Drops the target with the tiles' fall, after the delay. It stays where it lands.
+    public IEnumerator Sink(Transform target, float delay)
+    {
         if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
         if (target == null) yield break;
 
-        Vector3 start = target.transform.position;
+        Vector3 start = target.position;
         Vector3 end = start + Vector3.down * _tileFallDepth;
         float elapsed = 0f;
         while (elapsed < _tileFallDuration && target != null)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / _tileFallDuration);
-            target.transform.position = Vector3.Lerp(start, end, t * t);
+            target.position = Vector3.Lerp(start, end, t * t);
             yield return null;
         }
-        if (target != null) Destroy(target);
     }
 
     private IEnumerator DestroyAfter(List<Material> materials, float delay)
@@ -171,18 +177,29 @@ public class ArenaPresenter : InitializableBehaviour
 
     private int DistanceFromBuildStart(GridPosition position)
     {
-        GridPosition start = BuildStartTile();
+        GridPosition start = _buildStart ?? BuildStartTile();
         return Math.Abs(position.GridY - start.GridY) + Math.Abs(position.GridX - start.GridX);
+    }
+
+    // The arena never changes shape, so its build start and farthest tile are found once.
+    private void MeasureBuild()
+    {
+        _buildStart = BuildStartTile();
+        _farthestFromStart = FloorTiles().Select(DistanceFromBuildStart).DefaultIfEmpty(0).Max();
     }
 
     // The bottom row's middle tile, where the build begins.
     private GridPosition BuildStartTile()
     {
-        var tiles = _arena.GetAllTiles().Where(t => t.tileType != TileType.None).Select(t => t.position).ToList();
+        var tiles = FloorTiles().ToList();
+        if (tiles.Count == 0) throw new InvalidOperationException("The arena has no tiles to build");
         int minY = tiles.Min(p => p.GridY);
         var lowest = tiles.Where(p => p.GridY == minY).OrderBy(p => p.GridX).ToList();
         return lowest[lowest.Count / 2];
     }
+
+    private IEnumerable<GridPosition> FloorTiles() =>
+        _arena.GetAllTiles().Where(t => t.tileType != TileType.None).Select(t => t.position);
 
     public IEnumerator BuildArena()
     {
