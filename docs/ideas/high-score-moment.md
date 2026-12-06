@@ -10,8 +10,7 @@ player knows mid-run that they are on a new best.
 ## Why it is interesting
 
 A new best is what sends a player into one more run. The
-[game over flow](game-over-flow.md) marks it on the tablet after the death,
-with no delay. A mark while it happens makes the rest of that run feel like
+game over tablet marks it after the death, with no delay. A mark while it happens makes the rest of that run feel like
 extra.
 
 ## What it would touch
