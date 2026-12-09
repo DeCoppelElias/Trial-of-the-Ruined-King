@@ -107,7 +107,7 @@ namespace Gameplay.Tests
                 var player = new Player(settings.playerHealth, settings.playerStart, null, settings.playerHitWidth);
                 var definitions = settings.BuildAttackDefinitions(arena, player.HitWidth);
                 SpawnSettings spawn = settings.BuildSpawnSettings(definitions);
-                new AttackSpawner(spawn, new AttackService(), new RandomSource(1));
+                new AttackSpawner(spawn, new AttackService(), arena, new RandomSource(1));
             });
             Assert.DoesNotThrow(() => settings.BuildCoinSettings());
             Assert.DoesNotThrow(() => settings.BuildMoveSettings());

@@ -109,27 +109,60 @@ namespace Domain.Tests
             Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, randomAttacks: new AttackDefinition[0]));
         }
 
+        private Attack Row(int row, SpearDirection direction = SpearDirection.LeftToRight) =>
+            TestSettings.Spear(direction, row, TestSettings.Stages(), _arena);
+
         [Test]
-        public void PlacementRule_TileOfAnyActiveAttack_IsTaken()
+        public void PlacementRule_Fits_WhenEnoughOfTheArenaStaysFree()
         {
-            var first = TestSettings.Spear(SpearDirection.LeftToRight, 0, TestSettings.Stages(), _arena);
-            var second = TestSettings.Spear(SpearDirection.RightToLeft, 0, TestSettings.Stages(), _arena);
+            var taken = new[] { Row(0), Row(1) };
 
-            var rule = new PlacementRule(new Attack[] { first, second }, 0.5f);
-
-            Assert.IsFalse(rule.IsFree(new GridPosition(1, 0)));
-            Assert.IsTrue(rule.IsFree(new GridPosition(1, 1)));
+            // Rows 0 to 2 cover 9 of 12 tiles, so 3 stay free.
+            Assert.IsTrue(new PlacementRule(taken, _arena, 0.25f, false).Fits(Row(2)));
+            Assert.IsFalse(new PlacementRule(taken, _arena, 0.26f, false).Fits(Row(2)));
         }
 
         [Test]
-        public void PlacementRule_Fits_WhenEnoughOfItsAreaIsFree()
+        public void PlacementRule_IgnoresAttacksThatCanNoLongerHurt()
+        {
+            var spent = new Attack[]
+            {
+                TestSettings.SpentSpear(SpearDirection.LeftToRight, 0, _arena),
+                TestSettings.SpentSpear(SpearDirection.LeftToRight, 1, _arena),
+                TestSettings.SpentSpear(SpearDirection.LeftToRight, 2, _arena)
+            };
+
+            Assert.IsTrue(new PlacementRule(spent, _arena, 0.25f, true).Fits(Row(3)));
+            Assert.IsTrue(new PlacementRule(spent, _arena, 0.25f, true).Fits(Row(0)), "a spent attack is no duplicate");
+        }
+
+        [Test]
+        public void PlacementRule_BlocksAnAttackOnExactlyTheTilesOfAnActiveOne()
+        {
+            var taken = new[] { Row(0) };
+
+            Assert.IsFalse(new PlacementRule(taken, _arena, 0f, true).Fits(Row(0, SpearDirection.RightToLeft)));
+            Assert.IsTrue(new PlacementRule(taken, _arena, 0f, false).Fits(Row(0, SpearDirection.RightToLeft)));
+        }
+
+        [Test]
+        public void PlacementRule_AllowsAttacksToCross()
         {
             var column = TestSettings.Spear(SpearDirection.TopToBottom, 0, TestSettings.Stages(), _arena);
-            var row = TestSettings.Spear(SpearDirection.LeftToRight, 0, TestSettings.Stages(), _arena);
 
-            // The row shares one of its three tiles with the column: two thirds are free.
-            Assert.IsTrue(new PlacementRule(new Attack[] { column }, 0.6f).Fits(row));
-            Assert.IsFalse(new PlacementRule(new Attack[] { column }, 0.7f).Fits(row));
+            Assert.IsTrue(new PlacementRule(new[] { column }, _arena, 0.25f, true).Fits(Row(0)));
+        }
+
+        [Test]
+        public void PlacementRule_CountsOnlyFloorTiles()
+        {
+            var missingTopRow = new ArenaWithMissingTiles(3, 4,
+                new GridPosition(0, 3), new GridPosition(1, 3), new GridPosition(2, 3));
+            Attack row = TestSettings.Spear(SpearDirection.LeftToRight, 0, TestSettings.Stages(), missingTopRow);
+
+            // A full arena keeps 9 of 12 free and needs 9. Without the top row it keeps 6 of 9 and needs 7.
+            Assert.IsTrue(new PlacementRule(new Attack[0], _arena, 0.67f, false).Fits(Row(0)));
+            Assert.IsFalse(new PlacementRule(new Attack[0], missingTopRow, 0.67f, false).Fits(row));
         }
 
         [Test]

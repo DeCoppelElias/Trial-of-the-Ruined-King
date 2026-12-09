@@ -14,6 +14,7 @@ namespace Domain.Services
 
         private readonly SpawnSettings _settings;
         private readonly AttackService _attacks;
+        private readonly IArena _arena;
         private readonly RandomSource _random;
         private readonly List<ScheduledSpawn> _wave = new List<ScheduledSpawn>();
 
@@ -24,10 +25,11 @@ namespace Domain.Services
 
         public bool IsRunning { get; private set; }
 
-        public AttackSpawner(SpawnSettings settings, AttackService attacks, RandomSource random)
+        public AttackSpawner(SpawnSettings settings, AttackService attacks, IArena arena, RandomSource random)
         {
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _attacks = attacks;
+            _arena = arena ?? throw new ArgumentNullException(nameof(arena));
             _random = random;
         }
 
@@ -121,7 +123,8 @@ namespace Domain.Services
         private Attack CreateRandomAttack(float multiplier)
         {
             AttackDefinition definition = _random.Pick(_settings.RandomAttacks);
-            var rule = new PlacementRule(_attacks.GetActiveAttacks(), _settings.MinFreeShare);
+            FairnessSettings fairness = _settings.Fairness;
+            var rule = new PlacementRule(_attacks.GetActiveAttacks(), _arena, fairness.MinFreeShare, fairness.BlockDuplicates);
             return definition.CreateRandomAttack(multiplier, rule, _random);
         }
 

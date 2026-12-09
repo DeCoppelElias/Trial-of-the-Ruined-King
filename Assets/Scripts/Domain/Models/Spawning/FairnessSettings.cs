@@ -17,8 +17,6 @@ namespace Domain.Models
         // Game time of Warning and Commit before each Impact, at the fastest timing.
         public float MinWarningTime { get; }
 
-        public static FairnessSettings None => new FairnessSettings(0f, false, 0f, 0f);
-
         public FairnessSettings(float minFreeShare, bool blockDuplicates, float minReadTime, float minWarningTime)
         {
             if (!(minFreeShare >= 0f && minFreeShare <= 1f))

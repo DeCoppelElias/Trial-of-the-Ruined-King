@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace Domain.Models
 {
@@ -33,12 +32,6 @@ namespace Domain.Models
                 for (int line = 0; line < lines; line++)
                     yield return new SpearPlacement(direction, line);
             }
-        }
-
-        // Only a line with no taken tile at all.
-        protected override bool MayGo(Attack attack, PlacementRule rule)
-        {
-            return attack.Pattern.GetAffectedArea().All(rule.IsFree) && rule.Fits(attack);
         }
 
         protected override Attack Create(Placement placement, AttackStages stages)

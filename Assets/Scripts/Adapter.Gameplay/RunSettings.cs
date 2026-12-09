@@ -47,11 +47,20 @@ public class RunSettings : ScriptableObject
     public int maxSimultaneousAttacks = 4;
     public float minAttackOffset = 0.1f;
     public float maxAttackOffset = 0.5f;
-    [Range(0.5f, 1f)] public float minFreePercentage = 0.5f;
     [Range(0f, 1f), Tooltip("Probability of a burst of random attacks rather than a sequence.")]
     public float randomAttackWeight = 0.8f;
     public List<AttackDefinitionAssetBase> attackDefinitions = new List<AttackDefinitionAssetBase>();
     public List<AttackSequenceDefinition> attackSequences = new List<AttackSequenceDefinition>();
+
+    [Header("Fairness")]
+    [Range(0f, 1f), Tooltip("Share of the arena's tiles a random attack leaves outside every attack that can still hurt.")]
+    public float minFreeArenaShare = 0.25f;
+    [Tooltip("A random attack never covers exactly the tiles of an attack that can still hurt.")]
+    public bool blockDuplicateAttacks = true;
+    [Min(0f), Tooltip("Game seconds from an attack spawning to its first Impact, at the fastest timing. A shorter one logs a warning and fails a test.")]
+    public float minReadTime = 0.5f;
+    [Min(0f), Tooltip("Game seconds of Warning and Commit before each Impact, at the fastest timing. A shorter one logs a warning and fails a test.")]
+    public float minWarningTime = 0.2f;
 
     [Header("Coins")]
     public float coinCooldown = 5f;
@@ -106,7 +115,8 @@ public class RunSettings : ScriptableObject
             : throw new ArgumentException($"{name} has an empty attack sequence slot"));
 
         return new SpawnSettings(initialDelay, difficulty, minSimultaneousAttacks, maxSimultaneousAttacks,
-            minAttackOffset, maxAttackOffset, minFreePercentage, randomAttackWeight, randomAttacks, sequences);
+            minAttackOffset, maxAttackOffset,
+            new FairnessSettings(minFreeArenaShare, blockDuplicateAttacks, minReadTime, minWarningTime), randomAttackWeight, randomAttacks, sequences);
     }
 
     private AttackDefinition DefinitionOf(AttackDefinitionAssetBase asset,

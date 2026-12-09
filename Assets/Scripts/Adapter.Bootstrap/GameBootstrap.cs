@@ -107,7 +107,7 @@ public class GameBootstrap : MonoBehaviour
         _coinService = new CoinService(_logger, _arena, _playerService, _runRandom, _runSettings.BuildCoinSettings());
         _attackDefinitions = _runSettings.BuildAttackDefinitions(_arena, _player.HitWidth);
         SpawnSettings spawnSettings = _runSettings.BuildSpawnSettings(_attackDefinitions);
-        _attackSpawner = new AttackSpawner(spawnSettings, _attackService, _runRandom);
+        _attackSpawner = new AttackSpawner(spawnSettings, _attackService, _arena, _runRandom);
         TimeHoldSettings holds = _runSettings.BuildTimeHoldSettings();
         _gameStateService = new GameStateService(_runSeeder, _timeService, _attackService, _attackSpawner,
             _playerService, _coinService, _playerPersistence, holds);

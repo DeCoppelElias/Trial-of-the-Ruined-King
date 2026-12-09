@@ -53,7 +53,7 @@ namespace Domain.Models
             foreach (Placement placement in RandomPlacements())
             {
                 Attack attack = Create(placement, stages);
-                if (MayGo(attack, rule)) candidates.Add(attack);
+                if (rule.Fits(attack)) candidates.Add(attack);
             }
             if (candidates.Count == 0) return null;
 
@@ -66,8 +66,6 @@ namespace Domain.Models
 
         // Every place a random attack may go, in a fixed order so the same seed picks the same one.
         protected abstract IEnumerable<Placement> RandomPlacements();
-
-        protected virtual bool MayGo(Attack attack, PlacementRule rule) => rule.Fits(attack);
 
         protected abstract Attack Create(Placement placement, AttackStages stages);
 

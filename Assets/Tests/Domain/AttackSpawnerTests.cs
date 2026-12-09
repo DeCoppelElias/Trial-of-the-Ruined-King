@@ -22,7 +22,7 @@ namespace Domain.Tests
             _attacks = new AttackService();
             _spawned = new List<Attack>();
             var random = new RandomSource(seed);
-            _spawner = new AttackSpawner(settings, _attacks, random);
+            _spawner = new AttackSpawner(settings, _attacks, _arena, random);
             _attacks.OnAttackAdded += _spawned.Add;
         }
 
@@ -124,9 +124,9 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void RandomAttacks_AvoidTheAreaOfActiveAttacks()
+        public void RandomAttacks_KeepTheFreeShareOfTheArena()
         {
-            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f, minFreeShare: 1f,
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f, minFreeShare: 0.25f,
                 randomAttacks: new[] { TestSettings.SpearDef(_arena) }));
             AttackStages longStages = TestSettings.Stages(10f, 1f, 1f, 1f, 1f);
             for (int row = 0; row < 3; row++)
@@ -137,22 +137,21 @@ namespace Domain.Tests
 
             Assert.AreEqual(4, _spawned.Count);
             SpearPlacement placed = ((SpearAttack)_spawned[3]).Placement;
-            Assert.IsTrue(placed.AlongRow, "every column crosses a taken row");
-            Assert.AreEqual(3, placed.Line);
+            Assert.IsTrue(placed.AlongRow && placed.Line < 3, "row 3 or a column would leave fewer than 3 tiles free");
         }
 
         [Test]
         public void RandomAttack_WithNoRoom_IsSkipped()
         {
-            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f, minFreeShare: 1f,
-                randomAttacks: new[] { TestSettings.SpearDef(_arena) }));
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f, minFreeShare: 0.25f,
+                blockDuplicates: true, randomAttacks: new[] { TestSettings.SpearDef(_arena) }));
             AttackStages longStages = TestSettings.Stages(10f, 1f, 1f, 1f, 1f);
-            for (int row = 0; row < 4; row++)
+            for (int row = 0; row < 3; row++)
                 _attacks.SpawnAttack(TestSettings.Spear(SpearDirection.LeftToRight, row, longStages, _arena));
             _spawner.Start();
 
             Assert.DoesNotThrow(() => RunFor(StepLength));
-            Assert.AreEqual(4, _spawned.Count);
+            Assert.AreEqual(3, _spawned.Count);
         }
 
         [Test]

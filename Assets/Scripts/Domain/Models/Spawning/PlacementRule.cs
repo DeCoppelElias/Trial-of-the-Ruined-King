@@ -1,33 +1,49 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Domain.Models
 {
-    // Where a random attack may go: at least a share of its own area outside the lifetime
-    // area of every active attack. Built fresh at each placement from the active attacks,
-    // so a tile two attacks share stays taken until both end. See docs/adr/domain-spawning.md.
+    // Where a random attack may go, judged against the active attacks that can still hurt.
+    // Built fresh at each placement. See docs/adr/fairness.md.
     public sealed class PlacementRule
     {
+        private const float Tolerance = 1e-4f;
+
+        private readonly List<HashSet<GridPosition>> _areas;
         private readonly HashSet<GridPosition> _occupied;
+        private readonly List<GridPosition> _floor;
         private readonly float _minFreeShare;
+        private readonly bool _blockDuplicates;
 
-        public static PlacementRule Anywhere => new PlacementRule(Enumerable.Empty<Attack>(), 0f);
+        public static PlacementRule Anywhere => new PlacementRule(Enumerable.Empty<Attack>(), null, 0f, false);
 
-        public PlacementRule(IEnumerable<Attack> activeAttacks, float minFreeShare)
+        public PlacementRule(IEnumerable<Attack> activeAttacks, IArena arena, float minFreeShare, bool blockDuplicates)
         {
-            _occupied = new HashSet<GridPosition>(activeAttacks.SelectMany(attack => attack.Pattern.GetAffectedArea()));
-            _minFreeShare = minFreeShare;
-        }
+            if (minFreeShare > 0f && arena == null) throw new ArgumentNullException(nameof(arena));
 
-        public bool IsFree(GridPosition position) => !_occupied.Contains(position);
+            _areas = activeAttacks
+                .Where(attack => attack.CanStillHurt)
+                .Select(attack => new HashSet<GridPosition>(attack.Pattern.GetAffectedArea()))
+                .ToList();
+            _occupied = new HashSet<GridPosition>(_areas.SelectMany(area => area));
+            _floor = arena == null
+                ? new List<GridPosition>()
+                : arena.GetAllTiles().Where(tile => tile.tileType == TileType.Floor).Select(tile => tile.position).ToList();
+            _minFreeShare = minFreeShare;
+            _blockDuplicates = blockDuplicates;
+        }
 
         public bool Fits(Attack attack)
         {
-            var area = attack.Pattern.GetAffectedArea().ToList();
+            var area = new HashSet<GridPosition>(attack.Pattern.GetAffectedArea());
             if (area.Count == 0) return false;
+            if (_blockDuplicates && _areas.Any(taken => taken.SetEquals(area))) return false;
+            if (_minFreeShare <= 0f) return true;
 
-            int free = area.Count(IsFree);
-            return (float)free / area.Count >= _minFreeShare;
+            int required = (int)Math.Ceiling(_minFreeShare * _floor.Count - Tolerance);
+            int free = _floor.Count(tile => !_occupied.Contains(tile) && !area.Contains(tile));
+            return free >= required;
         }
     }
 }
