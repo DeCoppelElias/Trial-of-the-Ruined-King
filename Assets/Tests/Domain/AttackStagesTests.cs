@@ -127,6 +127,24 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void WarningTimes_DropAWarningARecoveryEnds()
+        {
+            var stages = new AttackStages(new[] { T(), W(0.3f), R(0.2f), W(0.05f), I(), R() });
+
+            CollectionAssert.AreEqual(new[] { 0.05f }, stages.WarningTimes);
+        }
+
+        [Test]
+        public void AStageListWithNoImpact_HasNoLastImpactOrWarningTimes()
+        {
+            var stages = new AttackStages(new[] { T(), W(), R() });
+
+            Assert.AreEqual(-1, stages.LastImpactIndex);
+            Assert.AreEqual(0f, stages.EndOfLastImpact);
+            CollectionAssert.IsEmpty(stages.WarningTimes);
+        }
+
+        [Test]
         public void TimeUntilFirst_OfAnAbsentKind_IsTheWholeAttack()
         {
             var stages = new AttackStages(new[] { T(), W(), I(), R() });

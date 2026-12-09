@@ -8,6 +8,7 @@ namespace Domain.Models
     // Built fresh at each placement. See docs/adr/fairness.md.
     public sealed class PlacementRule
     {
+        // Absorbs float error so a share that lands on a whole tile count is not rounded up past it.
         private const float Tolerance = 1e-4f;
 
         private readonly List<HashSet<GridPosition>> _areas;

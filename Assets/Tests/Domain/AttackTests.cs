@@ -106,6 +106,17 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void AnAttackWithNoImpact_CanNeverHurt()
+        {
+            var attack = new ListedAttack(S(AttackStage.Telegraph, 1f), S(AttackStage.Recovery, 1f));
+
+            Assert.IsFalse(attack.CanStillHurt);
+            attack.Start();
+            Assert.IsFalse(attack.CanStillHurt);
+            Assert.AreEqual(0f, attack.TimeUntilHarmless);
+        }
+
+        [Test]
         public void CanStillHurt_BeforeItStarts()
         {
             Assert.IsTrue(TripleStrike().CanStillHurt);

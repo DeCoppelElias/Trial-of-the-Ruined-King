@@ -179,6 +179,22 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void ASequence_WaitingForAnImpactThatEndsMidStep_SpawnsExactlyThen()
+        {
+            Build(OneSequenceAt(0f));
+            // Its Impact ends 2.03 s in, inside the step from 2 to 2.0625.
+            _attacks.SpawnAttack(Leftover(TestSettings.Stages(1f, 0.5f, 0.25f, 0.28f, 0.5f)));
+            _spawner.Start();
+
+            RunFor(2f);
+            Assert.AreEqual(1, _spawned.Count);
+
+            RunFor(StepLength);
+            Assert.AreEqual(2, _spawned.Count);
+            Assert.AreEqual(0.0325f, _spawned[1].ElapsedTime, 1e-4f, "as old as the time since the Impact ended");
+        }
+
+        [Test]
         public void ASequence_DoesNotWaitForAnAttackInItsLastRecovery()
         {
             Build(OneSequenceAt(1.5f));

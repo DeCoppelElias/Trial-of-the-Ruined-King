@@ -74,5 +74,19 @@ namespace Domain.Tests
             Assert.AreEqual(1, breaks.Count, string.Join("\n", breaks));
             StringAssert.Contains("quick spear", breaks[0]);
         }
+
+        [Test]
+        public void ARandomAttack_IsCheckedAtTheFastestTiming_WhenTimingSlowsOverTheRun()
+        {
+            var quickSpear = new SpearDefinition("quick spear", TestSettings.OneStrike(1f, 0.2f, 0f, 0.25f, 0.5f),
+                TestSettings.Flight, TestSettings.HitWidth, _arena);
+            SpawnSettings settings = TestSettings.Spawn(_arena, startMultiplier: 0.5f, endMultiplier: 1f,
+                randomAttacks: new AttackDefinition[] { quickSpear }, minReadTime: 0.5f, minWarningTime: 0.2f);
+
+            var breaks = TimingFloors.Breaks(settings);
+
+            Assert.AreEqual(1, breaks.Count, string.Join("\n", breaks));
+            StringAssert.Contains("at timing 0.5", breaks[0]);
+        }
     }
 }

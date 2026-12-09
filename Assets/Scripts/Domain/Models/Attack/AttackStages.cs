@@ -58,7 +58,11 @@ namespace Domain.Models
                     throw new ArgumentException($"Stage {i} is a second Telegraph");
 
                 if (stage.Stage == AttackStage.Warning) warned = true;
-                if (stage.Stage == AttackStage.Recovery) warned = false;
+                if (stage.Stage == AttackStage.Recovery)
+                {
+                    warned = false;
+                    warningTime = 0f;
+                }
                 if (stage.Stage == AttackStage.Warning || stage.Stage == AttackStage.Commit)
                     warningTime += stage.Duration;
                 if (stage.Stage == AttackStage.Impact)
