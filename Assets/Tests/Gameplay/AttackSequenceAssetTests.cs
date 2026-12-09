@@ -115,6 +115,18 @@ namespace Gameplay.Tests
         }
 
         [Test]
+        public void RunSettings_EveryAttackMeetsTheTimingFloors()
+        {
+            var settings = LoadRunSettings();
+            var arena = new RectangleArena(settings.arenaWidth, settings.arenaHeight);
+            SpawnSettings spawn = settings.BuildSpawnSettings(settings.BuildAttackDefinitions(arena, settings.playerHitWidth));
+
+            IReadOnlyList<string> breaks = TimingFloors.Breaks(spawn);
+
+            Assert.IsEmpty(breaks, string.Join("\n", breaks));
+        }
+
+        [Test]
         public void TheRunSettingsAsset_BuildsItsHolds()
         {
             RunSettings settings = LoadRunSettings();

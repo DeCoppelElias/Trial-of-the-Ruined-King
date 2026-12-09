@@ -16,7 +16,7 @@ MonoBehaviour:
   - Stage: 1
     Duration: 0.75
   - Stage: 2
-    Duration: 0.25
+    Duration: 0.4
   - Stage: 3
     Duration: 0
   - Stage: 4
