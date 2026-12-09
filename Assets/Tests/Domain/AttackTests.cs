@@ -74,6 +74,44 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void CanStillHurt_UntilItsLastImpactEnds()
+        {
+            ListedAttack attack = TripleStrike();
+            attack.Start();
+
+            attack.OnTick(2.5f);
+            Assert.IsTrue(attack.CanStillHurt);
+            Assert.AreEqual(5.5f, attack.TimeUntilHarmless, 1e-5f);
+
+            attack.OnTick(6f);
+            Assert.AreEqual(AttackStage.Recovery, attack.CurrentStage);
+            Assert.IsFalse(attack.CanStillHurt);
+            Assert.AreEqual(0f, attack.TimeUntilHarmless);
+        }
+
+        [Test]
+        public void CanStillHurt_InARecoveryBetweenStrikes()
+        {
+            var attack = new ListedAttack(
+                S(AttackStage.Telegraph, 1f), S(AttackStage.Warning, 1f), S(AttackStage.Impact, 1f),
+                S(AttackStage.Recovery, 1f), S(AttackStage.Warning, 1f), S(AttackStage.Impact, 1f),
+                S(AttackStage.Recovery, 1f));
+            attack.Start();
+
+            attack.OnTick(3.5f);
+
+            Assert.AreEqual(AttackStage.Recovery, attack.CurrentStage);
+            Assert.IsTrue(attack.CanStillHurt);
+            Assert.AreEqual(2.5f, attack.TimeUntilHarmless, 1e-5f);
+        }
+
+        [Test]
+        public void CanStillHurt_BeforeItStarts()
+        {
+            Assert.IsTrue(TripleStrike().CanStillHurt);
+        }
+
+        [Test]
         public void NewAttack_HasNotStarted()
         {
             var attack = OneSecondStages();

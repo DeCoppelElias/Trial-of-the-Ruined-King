@@ -38,6 +38,12 @@ namespace Domain.Models
                 ? Pattern.GetImpactTiles(CurrentImpactIndex)
                 : Enumerable.Empty<GridPosition>();
 
+        // Whether an Impact is under way or still to come. See docs/adr/fairness.md.
+        public bool CanStillHurt => !_complete && Stages.LastImpactIndex >= 0 && _stageIndex <= Stages.LastImpactIndex;
+
+        // Game time until the end of its last Impact, or 0 once it cannot hurt.
+        public float TimeUntilHarmless => CanStillHurt ? Math.Max(0f, Stages.EndOfLastImpact - ElapsedTime) : 0f;
+
         private bool InAStage => _stageIndex >= 0 && !_complete;
 
         public event Action<Attack, AttackStage> OnStageChanged;
