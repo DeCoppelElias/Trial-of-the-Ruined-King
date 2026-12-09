@@ -32,8 +32,9 @@ the stage list alone decides whether the red stays on between strikes. The
 domain answers which tiles it shows, so presenters and fairness rules read the
 same answer.
 Warning is a stage with its own length, not a moment at the end of
-Telegraph, because that length is the player's time to react, and fairness
-rules need it in the domain.
+Telegraph, because it starts the player's time to react to the exact tiles.
+That time runs through Commit to the Impact, and the
+[fairness](fairness.md) decision sets its floor from the stage lengths.
 
 A stage list is valid only when it starts with one Telegraph and has no other,
 ends with Recovery, has a Warning before every Impact since the start or the

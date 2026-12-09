@@ -16,6 +16,10 @@ designed to be learned, and a long sequence pushes the next wave back. A fixed
 cadence with overlapping waves was rejected because two sequences on top of
 each other make screens no one designed or checked for fairness.
 
+A wave that rolls a sequence waits until no active attack can still hurt
+before its first attack spawns, so the gap before a sequence can stretch. The
+[fairness](fairness.md) decision says why.
+
 The difficulty is a level from 0 to 1 read from the game time since
 `FinishIntro`, and both the gap and the attack timing multiplier come from
 it. A wave reads the level once when it starts and keeps it to its end, for
@@ -50,13 +54,9 @@ within a step, which the [randomness](randomness.md) decision needs.
 
 ## Placement
 
-A random attack is placed against the area of every active attack, which the
-spawner asks `AttackService` for at that moment rather than tracking itself.
-At least the set share of the new attack's own area must lie outside it.
-Sequence attacks skip the check, since their tiles are authored. The area is
-each attack's whole lifetime, not the tiles in danger now, which is coarse
-in both directions. Placing by when each tile is dangerous is the
-[fairness guarantees](../ideas/fairness-guarantees.md) idea.
+A random attack is placed against the attacks active at that moment, which
+the spawner asks `AttackService` for rather than tracking itself. The rules
+it must pass are in the [fairness](fairness.md) decision.
 
 ## Settings and assets
 

@@ -84,7 +84,7 @@ One step of an attack's life, of one of five kinds: Telegraph, Warning, Commit, 
 The first attack stage, where the attack shows itself coming and cannot hurt yet.
 
 **Warning**:
-The attack stage where the tile warning first marks the tiles of the coming Impact. Its length is the player's time to react.
+The attack stage where the tile warning first marks the tiles of the coming Impact. It starts the warning time.
 
 **Commit**:
 The attack stage where the attack winds up for a strike and cannot hurt yet.
@@ -97,6 +97,12 @@ The attack stage where the attack winds down after a strike and cannot hurt.
 
 **Tile warning**:
 Tiles marked red to show where an attack's coming or current Impact hits. It shows during Warning, Commit and Impact.
+
+**Read time**:
+The time from an attack appearing to its first Impact, in which the player sees what spawned and picks where to go.
+
+**Warning time**:
+The time the tile warning shows before an Impact, in which the player confirms the exact tiles and steps off them.
 
 **Danger tile**:
 A tile that hurts the player right now.
