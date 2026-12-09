@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace Domain.Services
 {
     // Spawns waves in game time. A wave is never cancelled, reads the difficulty once when
-    // it starts, and every attack spawns at its exact scheduled moment. Its step runs after
+    // it is due, and every attack spawns at its exact scheduled moment. Its step runs after
     // the attacks advance. A sequence waits until no active attack can hurt. See
     // docs/adr/domain-spawning.md and docs/adr/fairness.md.
     public class AttackSpawner

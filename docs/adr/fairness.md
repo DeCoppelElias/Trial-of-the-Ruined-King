@@ -19,8 +19,8 @@ ignored.
 - It does not cover exactly the tiles of an active attack, so a second spear
   down the same row is blocked whichever way it flies. This rule can be
   turned off.
-- After it is placed, at least a set share of the arena's floor tiles lies outside
-  every active attack's area, rounded up to whole tiles. The share starts at
+- After it is placed, at least a set share of the arena's floor tiles lies
+  outside every active attack's area, rounded up to whole tiles. The share starts at
   25%.
 
 An attack's area is its whole lifetime, which overcounts a tile that is only
@@ -43,8 +43,9 @@ where every time is shortest.
 
 - Read time, from an attack spawning to its first Impact, is at least 0.5
   seconds: one choice reaction to see what spawned and pick a direction.
-- Warning time, the Warning and Commit before each Impact, is at least 0.2
-  seconds: a reaction to the exact tiles and one move, with a little margin.
+- Warning time, the Warning and Commit since the last Impact or Recovery,
+  before each Impact, is at least 0.2 seconds: a reaction to the exact tiles
+  and one move, with a little margin.
 
 Both are sums of stage lengths. Travel inside an Impact before a tile hurts
 is not counted, which is conservative and small for every current attack.

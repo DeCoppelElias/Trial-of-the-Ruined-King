@@ -26,13 +26,13 @@ namespace Domain.Models
 
             float read = stages.TimeUntilFirst(AttackStage.Impact);
             if (read < fairness.MinReadTime - Tolerance)
-                yield return $"{definition.Name}: read time {read:0.###} s at timing {multiplier} is under {fairness.MinReadTime} s";
+                yield return FormattableString.Invariant($"{definition.Name}: read time {read:0.###} s at timing {multiplier} is under {fairness.MinReadTime} s");
 
             for (int i = 0; i < stages.WarningTimes.Count; i++)
             {
                 float warning = stages.WarningTimes[i];
                 if (warning < fairness.MinWarningTime - Tolerance)
-                    yield return $"{definition.Name}: warning time before Impact {i + 1} is {warning:0.###} s at timing {multiplier}, under {fairness.MinWarningTime} s";
+                    yield return FormattableString.Invariant($"{definition.Name}: warning time before Impact {i + 1} is {warning:0.###} s at timing {multiplier}, under {fairness.MinWarningTime} s");
             }
         }
     }

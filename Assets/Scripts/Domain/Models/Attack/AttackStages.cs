@@ -24,7 +24,7 @@ namespace Domain.Models
         // The time from the start of the attack to the end of its last Impact.
         public float EndOfLastImpact { get; }
 
-        // The Warning and Commit time before each Impact, in Impact order. See docs/adr/fairness.md.
+        // The Warning and Commit time since the last Impact or Recovery, before each Impact, in Impact order. See docs/adr/fairness.md.
         public IReadOnlyList<float> WarningTimes { get; }
 
         public AttackStages(IReadOnlyList<TimedStage> stages)
