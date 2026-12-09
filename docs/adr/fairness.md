@@ -16,9 +16,10 @@ A random attack is placed only where two rules hold against every active
 attack that can still hurt. An attack past its last Impact cannot, so it is
 ignored.
 
-- It does not take the exact placement of an active attack. This rule can be
+- It does not cover exactly the tiles of an active attack, so a second spear
+  down the same row is blocked whichever way it flies. This rule can be
   turned off.
-- After it is placed, at least a set share of the arena's tiles lies outside
+- After it is placed, at least a set share of the arena's floor tiles lies outside
   every active attack's area, rounded up to whole tiles. The share starts at
   25%.
 

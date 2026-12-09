@@ -22,7 +22,7 @@ before its first attack spawns, so the gap before a sequence can stretch. The
 
 The difficulty is a level from 0 to 1 read from the game time since
 `FinishIntro`, and both the gap and the attack timing multiplier come from
-it. A wave reads the level once when it starts and keeps it to its end, for
+it. A wave reads the level once when it is due and keeps it to its end, for
 every step delay, every attack's stages and the offsets inside a burst. A
 sequence then plays exactly as authored, scaled evenly.
 
