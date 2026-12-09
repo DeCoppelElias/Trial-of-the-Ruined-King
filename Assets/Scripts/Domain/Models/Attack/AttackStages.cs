@@ -18,6 +18,15 @@ namespace Domain.Models
         public TimedStage this[int index] => _stages[index];
         public float TotalDuration { get; }
 
+        // The stage index of the last Impact, or -1 when there is none.
+        public int LastImpactIndex { get; } = -1;
+
+        // The time from the start of the attack to the end of its last Impact.
+        public float EndOfLastImpact { get; }
+
+        // The Warning and Commit time before each Impact, in Impact order. See docs/adr/fairness.md.
+        public IReadOnlyList<float> WarningTimes { get; }
+
         public AttackStages(IReadOnlyList<TimedStage> stages)
             : this(stages, StepLength)
         {
@@ -31,6 +40,8 @@ namespace Domain.Models
             _stages = new TimedStage[stages.Count];
             bool warned = false;
             int impacts = 0;
+            var warningTimes = new List<float>();
+            float warningTime = 0f;
 
             for (int i = 0; i < stages.Count; i++)
             {
@@ -48,6 +59,8 @@ namespace Domain.Models
 
                 if (stage.Stage == AttackStage.Warning) warned = true;
                 if (stage.Stage == AttackStage.Recovery) warned = false;
+                if (stage.Stage == AttackStage.Warning || stage.Stage == AttackStage.Commit)
+                    warningTime += stage.Duration;
                 if (stage.Stage == AttackStage.Impact)
                 {
                     if (!warned)
@@ -55,6 +68,10 @@ namespace Domain.Models
                     if (stage.Duration < stepLength - Tolerance)
                         throw new ArgumentException($"The Impact at stage {i} is shorter than one step");
                     impacts++;
+                    warningTimes.Add(warningTime);
+                    warningTime = 0f;
+                    LastImpactIndex = i;
+                    EndOfLastImpact = TotalDuration + stage.Duration;
                 }
 
                 TotalDuration += stage.Duration;
@@ -64,6 +81,7 @@ namespace Domain.Models
                 throw new ArgumentException("The last stage must be a Recovery");
 
             _impactIndices = BuildImpactIndices(impacts);
+            WarningTimes = warningTimes.AsReadOnly();
         }
 
         // Telegraph, Warning and Commit belong to the Impact after them, Recovery to the one before.
