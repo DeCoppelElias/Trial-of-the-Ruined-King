@@ -81,15 +81,16 @@ namespace Domain.Tests
         {
             var sequence = TestSettings.Sequence(_arena,
                 (0f, TestSettings.Hammer(0, 0)), (2f, TestSettings.Hammer(2, 0)), (4f, TestSettings.Hammer(0, 3)));
-            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 0.5f, endGap: 0.5f,
+            // Longer than the 2 s each hammer can still hurt, so the next sequence never waits.
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 2.5f, endGap: 2.5f,
                 randomAttackWeight: 0f, sequences: new[] { sequence }));
             _spawner.Start();
 
-            RunFor(4.4375f);
+            RunFor(6.4375f);
             Assert.AreEqual(3, _spawned.Count, "the whole sequence, and no new wave before the gap");
 
             RunFor(StepLength);
-            Assert.AreEqual(4, _spawned.Count, "the next wave 0.5 s after the last attack");
+            Assert.AreEqual(4, _spawned.Count, "the next wave 2.5 s after the last attack");
         }
 
         [Test]
@@ -152,6 +153,56 @@ namespace Domain.Tests
 
             Assert.DoesNotThrow(() => RunFor(StepLength));
             Assert.AreEqual(3, _spawned.Count);
+        }
+
+        private HammerAttack Leftover(AttackStages stages) =>
+            new HammerAttack(new GridPosition(0, 0), HorizontalDirection.LeftToRight, stages, _arena);
+
+        private SpawnSettings OneSequenceAt(float initialDelay) =>
+            TestSettings.Spawn(_arena, initialDelay: initialDelay, startGap: 100f, endGap: 100f, randomAttackWeight: 0f,
+                sequences: new[] { TestSettings.Sequence(_arena, (0f, TestSettings.Hammer(2, 3))) });
+
+        [Test]
+        public void ASequence_WaitsUntilNoActiveAttackCanHurt()
+        {
+            Build(OneSequenceAt(0f));
+            // Its Impact ends 2 s in.
+            _attacks.SpawnAttack(Leftover(TestSettings.Stages()));
+            _spawner.Start();
+
+            RunFor(1.9375f);
+            Assert.AreEqual(1, _spawned.Count);
+
+            RunFor(StepLength);
+            Assert.AreEqual(2, _spawned.Count);
+            Assert.AreEqual(0f, _spawned[1].ElapsedTime, 1e-5f, "it spawns exactly as the Impact ends");
+        }
+
+        [Test]
+        public void ASequence_DoesNotWaitForAnAttackInItsLastRecovery()
+        {
+            Build(OneSequenceAt(1.5f));
+            // Its Impact ends 1 s in, then it recovers for 10 s.
+            _attacks.SpawnAttack(Leftover(TestSettings.Stages(0.5f, 0.25f, 0f, 0.25f, 10f)));
+            _spawner.Start();
+
+            RunFor(1.4375f);
+            Assert.AreEqual(1, _spawned.Count);
+
+            RunFor(StepLength);
+            Assert.AreEqual(2, _spawned.Count);
+        }
+
+        [Test]
+        public void ARandomWave_DoesNotWait()
+        {
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f));
+            _attacks.SpawnAttack(Leftover(TestSettings.Stages()));
+            _spawner.Start();
+
+            RunFor(StepLength);
+
+            Assert.AreEqual(2, _spawned.Count);
         }
 
         [Test]
