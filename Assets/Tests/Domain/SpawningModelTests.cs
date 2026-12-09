@@ -11,6 +11,28 @@ namespace Domain.Tests
         private readonly RectangleArena _arena = new RectangleArena(3, 4);
 
         [Test]
+        public void FairnessSettings_WithABrokenValue_Throws()
+        {
+            Assert.Throws<ArgumentException>(() => new FairnessSettings(-0.1f, true, 0.5f, 0.2f));
+            Assert.Throws<ArgumentException>(() => new FairnessSettings(1.1f, true, 0.5f, 0.2f));
+            Assert.Throws<ArgumentException>(() => new FairnessSettings(float.NaN, true, 0.5f, 0.2f));
+            Assert.Throws<ArgumentException>(() => new FairnessSettings(0.25f, true, -1f, 0.2f));
+            Assert.Throws<ArgumentException>(() => new FairnessSettings(0.25f, true, 0.5f, float.NaN));
+            Assert.Throws<ArgumentException>(() => new FairnessSettings(0.25f, true, float.PositiveInfinity, 0.2f));
+        }
+
+        [Test]
+        public void FairnessSettings_KeepTheirValues()
+        {
+            var fairness = new FairnessSettings(0.25f, true, 0.5f, 0.2f);
+
+            Assert.AreEqual(0.25f, fairness.MinFreeShare);
+            Assert.IsTrue(fairness.BlockDuplicates);
+            Assert.AreEqual(0.5f, fairness.MinReadTime);
+            Assert.AreEqual(0.2f, fairness.MinWarningTime);
+        }
+
+        [Test]
         public void Sequence_WithNoSteps_Throws()
         {
             Assert.Throws<ArgumentException>(() => TestSettings.Sequence(_arena));
