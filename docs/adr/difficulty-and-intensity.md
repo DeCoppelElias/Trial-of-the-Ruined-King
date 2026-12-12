@@ -55,7 +55,7 @@ Random attacks are picked evenly.
 
 ## Sequences
 
-The author rates each sequence with an Intensity and an unlock level, the
+The author rates each sequence with an Intensity and an unlock difficulty, the
 Difficulty from which it can appear. Two measures guide the rating: the
 fewest tiles left safe at its worst moment, and how much of the arena is
 marked over its length. A wave rolls for a sequence at a set chance, starting

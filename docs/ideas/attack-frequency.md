@@ -5,7 +5,7 @@ Status: idea.
 ## What it does
 
 Sets when and how often each attack appears in random waves. Each attack
-gets an unlock level, the Difficulty from which it can appear, and a weight
+gets an unlock difficulty, the Difficulty from which it can appear, and a weight
 for how often it is picked.
 
 ## Why it is interesting

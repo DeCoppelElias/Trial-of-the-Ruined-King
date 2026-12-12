@@ -17,7 +17,7 @@ run become bursts. No sequence mixes the two attacks yet.
 
 ## What it would touch
 
-New sequence assets with their Intensity and unlock level, made by an editor
+New sequence assets with their Intensity and unlock difficulty, made by an editor
 tool that is deleted afterwards, and the run settings.
 
 ## Open questions

@@ -6,7 +6,7 @@ Status: idea.
 
 Adds harder versions of existing attacks, such as a spear that thrusts twice,
 a hammer that strikes twice, or a wider sweep. Each is its own attack asset
-with its own unlock level.
+with its own unlock difficulty.
 
 ## Why it is interesting
 

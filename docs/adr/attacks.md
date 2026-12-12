@@ -106,7 +106,7 @@ build.
 
 A sequence step names an attack asset, its delay from the start of the
 sequence, and a placement. A sequence also holds its Intensity and unlock
-level, under the [difficulty and intensity](difficulty-and-intensity.md)
+difficulty, under the [difficulty and intensity](difficulty-and-intensity.md)
 decision.
 
 Broken content stops the game at startup, naming the asset, and the sequence
