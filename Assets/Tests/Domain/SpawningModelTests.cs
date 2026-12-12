@@ -53,6 +53,26 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void Sequence_KeepsItsRating()
+        {
+            var sequence = new AttackSequence("rated", Intensity.Heavy, 0.3f,
+                new[] { new SequenceStep(0f, TestSettings.HammerDef(_arena), TestSettings.Hammer(0, 0)) });
+
+            Assert.AreEqual(Intensity.Heavy, sequence.Intensity);
+            Assert.AreEqual(0.3f, sequence.UnlockLevel);
+        }
+
+        [Test]
+        public void Sequence_WithAnUnlockLevelOutsideTheCurve_Throws()
+        {
+            var steps = new[] { new SequenceStep(0f, TestSettings.HammerDef(_arena), TestSettings.Hammer(0, 0)) };
+
+            Assert.Throws<ArgumentException>(() => new AttackSequence("early", Intensity.Light, -0.1f, steps));
+            Assert.Throws<ArgumentException>(() => new AttackSequence("late", Intensity.Light, 1.1f, steps));
+            Assert.Throws<ArgumentException>(() => new AttackSequence("broken", Intensity.Light, float.NaN, steps));
+        }
+
+        [Test]
         public void Sequence_OrdersItsStepsByDelay()
         {
             var sequence = TestSettings.Sequence(_arena, (2f, TestSettings.Hammer(0, 0)), (1f, TestSettings.Hammer(1, 1)));
@@ -113,7 +133,7 @@ namespace Domain.Tests
         public void SpawnSettings_WithASequenceTimingBroken_Throws()
         {
             var broken = TestSettings.HammerDef(_arena, TestSettings.OneStrike(1f, 0.5f, 0f, 0f, 0.5f));
-            var sequence = new AttackSequence("broken", new[] { new SequenceStep(0f, broken, TestSettings.Hammer(0, 0)) });
+            var sequence = new AttackSequence("broken", Intensity.Medium, 0f, new[] { new SequenceStep(0f, broken, TestSettings.Hammer(0, 0)) });
 
             Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, sequences: new[] { sequence }));
         }
@@ -228,7 +248,7 @@ namespace Domain.Tests
         {
             var step = new SequenceStep(0f, TestSettings.HammerDef(_arena), new SpearPlacement(SpearDirection.LeftToRight, 0));
 
-            var error = Assert.Throws<ArgumentException>(() => new AttackSequence("mixed", new[] { step }));
+            var error = Assert.Throws<ArgumentException>(() => new AttackSequence("mixed", Intensity.Medium, 0f, new[] { step }));
 
             StringAssert.Contains("step 0", error.Message);
         }
@@ -238,7 +258,7 @@ namespace Domain.Tests
         {
             var step = new SequenceStep(0f, null, TestSettings.Hammer(0, 0));
 
-            Assert.Throws<ArgumentException>(() => new AttackSequence("empty", new[] { step }));
+            Assert.Throws<ArgumentException>(() => new AttackSequence("empty", Intensity.Medium, 0f, new[] { step }));
         }
 
         [Test]

@@ -24,11 +24,20 @@ namespace Domain.Models
     public sealed class AttackSequence
     {
         public string Name { get; }
+        public Intensity Intensity { get; }
+
+        // The difficulty from which the sequence can appear.
+        public float UnlockLevel { get; }
+
         public IReadOnlyList<SequenceStep> Steps { get; }
 
-        public AttackSequence(string name, IEnumerable<SequenceStep> steps)
+        public AttackSequence(string name, Intensity intensity, float unlockLevel, IEnumerable<SequenceStep> steps)
         {
             Name = name;
+            if (!(unlockLevel >= 0f && unlockLevel <= 1f))
+                throw new ArgumentException($"Sequence '{name}' has an unlock level outside 0 to 1");
+            Intensity = intensity;
+            UnlockLevel = unlockLevel;
             if (steps == null) throw new ArgumentException($"Sequence '{name}' has no steps");
 
             var authored = steps.ToList();

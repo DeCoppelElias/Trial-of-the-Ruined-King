@@ -96,9 +96,15 @@ namespace Domain.Tests
         // Each step gets the hammer or the spear definition, whichever places it.
         public static AttackSequence Sequence(IArena arena, params (float delay, Placement placement)[] steps)
         {
+            return RatedSequence(arena, Intensity.Heavy, 0f, steps);
+        }
+
+        public static AttackSequence RatedSequence(IArena arena, Intensity intensity, float unlockLevel,
+            params (float delay, Placement placement)[] steps)
+        {
             AttackDefinition hammer = HammerDef(arena);
             AttackDefinition spear = SpearDef(arena);
-            return new AttackSequence("test", steps.Select(step =>
+            return new AttackSequence("test", intensity, unlockLevel, steps.Select(step =>
                 new SequenceStep(step.delay, step.placement is SpearPlacement ? spear : hammer, step.placement)));
         }
     }
