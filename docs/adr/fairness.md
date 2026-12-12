@@ -58,6 +58,10 @@ only warned were rejected because each attack had to be slow early to stay
 fair at the top. Scaling only the stages outside the warning time was
 rejected because the warning would then never get shorter.
 
+An Impact under the warning floor with neither a Warning nor a Commit since
+the last Impact or Recovery has nothing to lengthen. It is broken content and
+stops the game at startup.
+
 Inside a sequence, lengthening one attack moves its strike against the
 others. A sequence that strikes in sync uses attacks that stay above the
 floors at the smallest multiplier.

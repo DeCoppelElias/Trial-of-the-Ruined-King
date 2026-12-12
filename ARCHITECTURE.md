@@ -18,9 +18,10 @@ everything.
 - `Domain`: one namespace per layer.
   - `Domain/Models` (`Domain.Models`): the arena, attacks, player, coin, game
     state, the move buffer and its settings, the lengths of the time holds, the attack definitions and placements, the spawning and
-    fairness settings and sequences, `PlacementRule`, which judges a random placement, `TimingFloors`,
-    which checks every attack's read time and warning time, and `RandomSource`, which every
-    roll in the game goes through.
+    fairness settings and sequences, the difficulty curve, the Intensity cycle and the burst
+    settings, `PlacementRule`, which judges a random placement, `TimingFloors`, which holds
+    every attack at its read time and warning time, and `RandomSource`, which every roll in
+    the game goes through.
   - `Domain/Services` (`Domain.Services`): the services behind the driving
     ports, `RunSeeder`, which reseeds the run's `RandomSource`,
     `GameStateService`, which holds the game state and starts a run, finishes
