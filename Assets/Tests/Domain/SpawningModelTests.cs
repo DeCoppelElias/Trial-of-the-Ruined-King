@@ -59,11 +59,11 @@ namespace Domain.Tests
                 new[] { new SequenceStep(0f, TestSettings.HammerDef(_arena), TestSettings.Hammer(0, 0)) });
 
             Assert.AreEqual(Intensity.Heavy, sequence.Intensity);
-            Assert.AreEqual(0.3f, sequence.UnlockLevel);
+            Assert.AreEqual(0.3f, sequence.UnlockDifficulty);
         }
 
         [Test]
-        public void Sequence_WithAnUnlockLevelOutsideTheCurve_Throws()
+        public void Sequence_WithAnUnlockDifficultyOutsideTheCurve_Throws()
         {
             var steps = new[] { new SequenceStep(0f, TestSettings.HammerDef(_arena), TestSettings.Hammer(0, 0)) };
 
@@ -228,7 +228,7 @@ namespace Domain.Tests
         {
             Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, minOffset: float.NaN));
             Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, minFreeShare: float.NaN));
-            Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, randomAttackWeight: float.NaN));
+            Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, sequenceChance: float.NaN));
             Assert.Throws<ArgumentException>(() => new CoinSettings(1f, float.NaN, 1));
         }
 

@@ -28,15 +28,18 @@ MonoBehaviour:
   minAttackTimingMultiplier: 0.5
   difficultyHold: 30
   difficultyTopAt: 180
-  minSimultaneousAttacks: 1
-  maxSimultaneousAttacks: 4
+  sequenceChance: 0.2
+  intensityCycleLength: 25
+  intensityTopChance: 0.6
+  burstTopAtStart: 2
+  burstTopAtEnd: 4
   minAttackOffset: 0.1
   maxAttackOffset: 0.5
+  heavyOffsetShare: 0.375
   minFreeArenaShare: 0.25
   blockDuplicateAttacks: 1
   minReadTime: 0.5
   minWarningTime: 0.2
-  randomAttackWeight: 0.8
   attackDefinitions:
   - {fileID: 11400000, guid: fe05801c4ef691b4e9b6c50e5aff449c, type: 2}
   - {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}

@@ -10,30 +10,26 @@ namespace Domain.Models
     {
         public float InitialDelay { get; }
         public DifficultyCurve Difficulty { get; }
-        public int MinBurst { get; }
-        public int MaxBurst { get; }
-        public float MinOffset { get; }
-        public float MaxOffset { get; }
+        public IntensityCycle IntensityCycle { get; }
+        public BurstSettings Bursts { get; }
         public FairnessSettings Fairness { get; }
-        // A wave is a sequence when a roll lands above this, and sequences exist.
-        public float RandomAttackWeight { get; }
+        // The chance that a wave looks for a sequence before it plays a burst.
+        public float SequenceChance { get; }
         public IReadOnlyList<AttackDefinition> RandomAttacks { get; }
         public IReadOnlyList<AttackSequence> Sequences { get; }
 
-        public SpawnSettings(float initialDelay, DifficultyCurve difficulty, int minBurst, int maxBurst,
-            float minOffset, float maxOffset, FairnessSettings fairness, float randomAttackWeight,
+        public SpawnSettings(float initialDelay, DifficultyCurve difficulty, IntensityCycle intensityCycle, BurstSettings bursts,
+            FairnessSettings fairness, float sequenceChance,
             IEnumerable<AttackDefinition> randomAttacks, IEnumerable<AttackSequence> sequences)
         {
             Difficulty = difficulty ?? throw new ArgumentNullException(nameof(difficulty));
+            IntensityCycle = intensityCycle ?? throw new ArgumentNullException(nameof(intensityCycle));
+            Bursts = bursts ?? throw new ArgumentNullException(nameof(bursts));
             Fairness = fairness ?? throw new ArgumentNullException(nameof(fairness));
             if (float.IsNaN(initialDelay) || initialDelay < 0f)
                 throw new ArgumentException("The initial delay cannot be negative");
-            if (minBurst < 1 || maxBurst < minBurst)
-                throw new ArgumentException($"A burst needs 1 or more attacks and a maximum of at least {minBurst}");
-            if (!(minOffset >= 0f) || !(maxOffset >= minOffset))
-                throw new ArgumentException("Burst offsets cannot be negative, and the maximum is at least the minimum");
-            if (!(randomAttackWeight >= 0f && randomAttackWeight <= 1f))
-                throw new ArgumentException("The random attack weight is between 0 and 1");
+            if (!(sequenceChance >= 0f && sequenceChance <= 1f))
+                throw new ArgumentException("The sequence chance is between 0 and 1");
 
             RandomAttacks = randomAttacks?.ToList() ?? new List<AttackDefinition>();
             Sequences = sequences?.ToList() ?? new List<AttackSequence>();
@@ -42,11 +38,7 @@ namespace Domain.Models
             if (Sequences.Any(sequence => sequence == null)) throw new ArgumentException("A sequence slot is empty");
 
             InitialDelay = initialDelay;
-            MinBurst = minBurst;
-            MaxBurst = maxBurst;
-            MinOffset = minOffset;
-            MaxOffset = maxOffset;
-            RandomAttackWeight = randomAttackWeight;
+            SequenceChance = sequenceChance;
 
             CheckTimings();
         }

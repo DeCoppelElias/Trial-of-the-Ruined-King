@@ -27,17 +27,17 @@ namespace Domain.Models
         public Intensity Intensity { get; }
 
         // The difficulty from which the sequence can appear.
-        public float UnlockLevel { get; }
+        public float UnlockDifficulty { get; }
 
         public IReadOnlyList<SequenceStep> Steps { get; }
 
-        public AttackSequence(string name, Intensity intensity, float unlockLevel, IEnumerable<SequenceStep> steps)
+        public AttackSequence(string name, Intensity intensity, float unlockDifficulty, IEnumerable<SequenceStep> steps)
         {
             Name = name;
-            if (!(unlockLevel >= 0f && unlockLevel <= 1f))
-                throw new ArgumentException($"Sequence '{name}' has an unlock level outside 0 to 1");
+            if (!(unlockDifficulty >= 0f && unlockDifficulty <= 1f))
+                throw new ArgumentException($"Sequence '{name}' has an unlock difficulty outside 0 to 1");
             Intensity = intensity;
-            UnlockLevel = unlockLevel;
+            UnlockDifficulty = unlockDifficulty;
             if (steps == null) throw new ArgumentException($"Sequence '{name}' has no steps");
 
             var authored = steps.ToList();

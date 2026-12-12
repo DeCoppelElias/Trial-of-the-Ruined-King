@@ -14,7 +14,7 @@ public class AttackSequenceDefinition : ScriptableObject
     public Intensity intensity = Intensity.Medium;
 
     [Range(0f, 1f), Tooltip("The difficulty from which it can appear.")]
-    public float unlockLevel;
+    public float unlockDifficulty;
 
     [Tooltip("The attacks in this sequence")]
     public List<AttackSequenceStep> steps = new List<AttackSequenceStep>();
@@ -29,7 +29,7 @@ public class AttackSequenceDefinition : ScriptableObject
     public AttackSequence ToAttackSequence(IReadOnlyDictionary<AttackDefinitionAssetBase, AttackDefinition> definitions)
     {
         if (steps == null) throw new ArgumentException($"Sequence '{sequenceName}' has no steps");
-        return new AttackSequence(sequenceName, intensity, unlockLevel, steps.Select(step => ToSequenceStep(step, definitions)));
+        return new AttackSequence(sequenceName, intensity, unlockDifficulty, steps.Select(step => ToSequenceStep(step, definitions)));
     }
 
     private static SequenceStep ToSequenceStep(AttackSequenceStep step,

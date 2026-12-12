@@ -24,8 +24,8 @@ namespace Domain.Tests
                 (1f, new SpearPlacement(SpearDirection.TopToBottom, 2)));
 
             return TestSettings.Spawn(arena, initialDelay: 1f, startGap: 2f, endGap: 0.5f,
-                startMultiplier: 1f, endMultiplier: 0.5f, ramp: 20f, minBurst: 1, maxBurst: 3,
-                minOffset: 0.1f, maxOffset: 0.4f, minFreeShare: 0.5f, randomAttackWeight: 0.7f,
+                startMultiplier: 1f, endMultiplier: 0.5f, ramp: 20f, burstTop: 2, endBurstTop: 3, cycleLength: 10f,
+                minOffset: 0.1f, maxOffset: 0.4f, minFreeShare: 0.5f, sequenceChance: 0.3f,
                 randomAttacks: new AttackDefinition[] { TestSettings.SpearDef(arena), TestSettings.HammerDef(arena) },
                 sequences: new[] { sequence });
         }
