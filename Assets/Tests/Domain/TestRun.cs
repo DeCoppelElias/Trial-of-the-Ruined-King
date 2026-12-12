@@ -31,7 +31,7 @@ namespace Domain.Tests
             Players = new PlayerService(player, Arena, Attacks);
             Coins = new CoinService(Logger, Arena, Players, RunRandom, coins ?? TestSettings.QuietCoins);
             SpawnSettings spawnSettings = (spawn ?? new Func<IArena, SpawnSettings>(TestSettings.QuietSpawn))(Arena);
-            Spawner = new AttackSpawner(spawnSettings, Attacks, RunRandom);
+            Spawner = new AttackSpawner(spawnSettings, Attacks, Arena, RunRandom);
             var stats = new PlayerStatsPersistence(Players, Storage);
             TimeHoldSettings holdSettings = holds ?? TestSettings.Holds;
             State = new GameStateService(new RunSeeder(RunRandom, Logger, seed), Clock, Attacks, Spawner, Players, Coins, stats,

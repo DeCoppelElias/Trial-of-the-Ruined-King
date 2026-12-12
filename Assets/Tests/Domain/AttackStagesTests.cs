@@ -110,6 +110,41 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void LastImpact_IsTheLastImpactStageAndWhenItEnds()
+        {
+            var stages = new AttackStages(new[] { T(), W(), I(), R(), W(), I(), R() });
+
+            Assert.AreEqual(5, stages.LastImpactIndex);
+            Assert.AreEqual(6f, stages.EndOfLastImpact, 1e-6f);
+        }
+
+        [Test]
+        public void WarningTimes_SumTheWarningAndCommitBeforeEachImpact()
+        {
+            var stages = new AttackStages(new[] { T(), W(0.25f), C(0.5f), I(), C(0.25f), I(), R(), W(0.5f), I(), R() });
+
+            CollectionAssert.AreEqual(new[] { 0.75f, 0.25f, 0.5f }, stages.WarningTimes);
+        }
+
+        [Test]
+        public void WarningTimes_DropAWarningARecoveryEnds()
+        {
+            var stages = new AttackStages(new[] { T(), W(0.3f), R(0.2f), W(0.05f), I(), R() });
+
+            CollectionAssert.AreEqual(new[] { 0.05f }, stages.WarningTimes);
+        }
+
+        [Test]
+        public void AStageListWithNoImpact_HasNoLastImpactOrWarningTimes()
+        {
+            var stages = new AttackStages(new[] { T(), W(), R() });
+
+            Assert.AreEqual(-1, stages.LastImpactIndex);
+            Assert.AreEqual(0f, stages.EndOfLastImpact);
+            CollectionAssert.IsEmpty(stages.WarningTimes);
+        }
+
+        [Test]
         public void TimeUntilFirst_OfAnAbsentKind_IsTheWholeAttack()
         {
             var stages = new AttackStages(new[] { T(), W(), I(), R() });

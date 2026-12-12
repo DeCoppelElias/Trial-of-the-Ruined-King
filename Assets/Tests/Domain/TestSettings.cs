@@ -50,6 +50,15 @@ namespace Domain.Tests
             return new SpearAttack(new SpearPlacement(direction, line), stages, Flight, HitWidth, arena);
         }
 
+        // Started and ticked past its Impact, into a Recovery that outlasts any test.
+        public static SpearAttack SpentSpear(SpearDirection direction, int line, IArena arena)
+        {
+            SpearAttack spear = Spear(direction, line, Stages(1f, 0.5f, 0.25f, 0.25f, 100f), arena);
+            spear.Start();
+            spear.OnTick(2.5f);
+            return spear;
+        }
+
         public static HammerPlacement Hammer(int x, int y)
         {
             return new HammerPlacement(new GridPosition(x, y), HorizontalDirection.LeftToRight);
@@ -73,11 +82,13 @@ namespace Domain.Tests
         public static SpawnSettings Spawn(IArena arena, float initialDelay = 1f, float startGap = 3f, float endGap = 3f,
             float startMultiplier = 1f, float endMultiplier = 1f, float ramp = 100f, int minBurst = 1, int maxBurst = 1,
             float minOffset = 0f, float maxOffset = 0f, float minFreeShare = 0f, float randomAttackWeight = 1f,
-            IEnumerable<AttackDefinition> randomAttacks = null, IEnumerable<AttackSequence> sequences = null)
+            IEnumerable<AttackDefinition> randomAttacks = null, IEnumerable<AttackSequence> sequences = null,
+            bool blockDuplicates = false, float minReadTime = 0f, float minWarningTime = 0f)
         {
             return new SpawnSettings(initialDelay,
                 new DifficultyCurve(ramp, startGap, endGap, startMultiplier, endMultiplier),
-                minBurst, maxBurst, minOffset, maxOffset, minFreeShare, randomAttackWeight,
+                minBurst, maxBurst, minOffset, maxOffset,
+                new FairnessSettings(minFreeShare, blockDuplicates, minReadTime, minWarningTime), randomAttackWeight,
                 randomAttacks ?? new AttackDefinition[] { HammerDef(arena) },
                 sequences ?? Enumerable.Empty<AttackSequence>());
         }

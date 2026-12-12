@@ -22,7 +22,7 @@ namespace Domain.Tests
             _attacks = new AttackService();
             _spawned = new List<Attack>();
             var random = new RandomSource(seed);
-            _spawner = new AttackSpawner(settings, _attacks, random);
+            _spawner = new AttackSpawner(settings, _attacks, _arena, random);
             _attacks.OnAttackAdded += _spawned.Add;
         }
 
@@ -81,15 +81,16 @@ namespace Domain.Tests
         {
             var sequence = TestSettings.Sequence(_arena,
                 (0f, TestSettings.Hammer(0, 0)), (2f, TestSettings.Hammer(2, 0)), (4f, TestSettings.Hammer(0, 3)));
-            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 0.5f, endGap: 0.5f,
+            // Longer than the 2 s each hammer can still hurt, so the next sequence never waits.
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 2.5f, endGap: 2.5f,
                 randomAttackWeight: 0f, sequences: new[] { sequence }));
             _spawner.Start();
 
-            RunFor(4.4375f);
+            RunFor(6.4375f);
             Assert.AreEqual(3, _spawned.Count, "the whole sequence, and no new wave before the gap");
 
             RunFor(StepLength);
-            Assert.AreEqual(4, _spawned.Count, "the next wave 0.5 s after the last attack");
+            Assert.AreEqual(4, _spawned.Count, "the next wave 2.5 s after the last attack");
         }
 
         [Test]
@@ -124,9 +125,9 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void RandomAttacks_AvoidTheAreaOfActiveAttacks()
+        public void RandomAttacks_KeepTheFreeShareOfTheArena()
         {
-            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f, minFreeShare: 1f,
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f, minFreeShare: 0.25f,
                 randomAttacks: new[] { TestSettings.SpearDef(_arena) }));
             AttackStages longStages = TestSettings.Stages(10f, 1f, 1f, 1f, 1f);
             for (int row = 0; row < 3; row++)
@@ -137,22 +138,87 @@ namespace Domain.Tests
 
             Assert.AreEqual(4, _spawned.Count);
             SpearPlacement placed = ((SpearAttack)_spawned[3]).Placement;
-            Assert.IsTrue(placed.AlongRow, "every column crosses a taken row");
-            Assert.AreEqual(3, placed.Line);
+            Assert.IsTrue(placed.AlongRow && placed.Line < 3, "row 3 or a column would leave fewer than 3 tiles free");
         }
 
         [Test]
         public void RandomAttack_WithNoRoom_IsSkipped()
         {
-            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f, minFreeShare: 1f,
-                randomAttacks: new[] { TestSettings.SpearDef(_arena) }));
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f, minFreeShare: 0.25f,
+                blockDuplicates: true, randomAttacks: new[] { TestSettings.SpearDef(_arena) }));
             AttackStages longStages = TestSettings.Stages(10f, 1f, 1f, 1f, 1f);
-            for (int row = 0; row < 4; row++)
+            for (int row = 0; row < 3; row++)
                 _attacks.SpawnAttack(TestSettings.Spear(SpearDirection.LeftToRight, row, longStages, _arena));
             _spawner.Start();
 
             Assert.DoesNotThrow(() => RunFor(StepLength));
-            Assert.AreEqual(4, _spawned.Count);
+            Assert.AreEqual(3, _spawned.Count);
+        }
+
+        private HammerAttack Leftover(AttackStages stages) =>
+            new HammerAttack(new GridPosition(0, 0), HorizontalDirection.LeftToRight, stages, _arena);
+
+        private SpawnSettings OneSequenceAt(float initialDelay) =>
+            TestSettings.Spawn(_arena, initialDelay: initialDelay, startGap: 100f, endGap: 100f, randomAttackWeight: 0f,
+                sequences: new[] { TestSettings.Sequence(_arena, (0f, TestSettings.Hammer(2, 3))) });
+
+        [Test]
+        public void ASequence_WaitsUntilNoActiveAttackCanHurt()
+        {
+            Build(OneSequenceAt(0f));
+            // Its Impact ends 2 s in.
+            _attacks.SpawnAttack(Leftover(TestSettings.Stages()));
+            _spawner.Start();
+
+            RunFor(1.9375f);
+            Assert.AreEqual(1, _spawned.Count);
+
+            RunFor(StepLength);
+            Assert.AreEqual(2, _spawned.Count);
+            Assert.AreEqual(0f, _spawned[1].ElapsedTime, 1e-5f, "it spawns exactly as the Impact ends");
+        }
+
+        [Test]
+        public void ASequence_WaitingForAnImpactThatEndsMidStep_SpawnsExactlyThen()
+        {
+            Build(OneSequenceAt(0f));
+            // Its Impact ends 2.03 s in, inside the step from 2 to 2.0625.
+            _attacks.SpawnAttack(Leftover(TestSettings.Stages(1f, 0.5f, 0.25f, 0.28f, 0.5f)));
+            _spawner.Start();
+
+            RunFor(2f);
+            Assert.AreEqual(1, _spawned.Count);
+
+            RunFor(StepLength);
+            Assert.AreEqual(2, _spawned.Count);
+            Assert.AreEqual(0.0325f, _spawned[1].ElapsedTime, 1e-4f, "as old as the time since the Impact ended");
+        }
+
+        [Test]
+        public void ASequence_DoesNotWaitForAnAttackInItsLastRecovery()
+        {
+            Build(OneSequenceAt(1.5f));
+            // Its Impact ends 1 s in, then it recovers for 10 s.
+            _attacks.SpawnAttack(Leftover(TestSettings.Stages(0.5f, 0.25f, 0f, 0.25f, 10f)));
+            _spawner.Start();
+
+            RunFor(1.4375f);
+            Assert.AreEqual(1, _spawned.Count);
+
+            RunFor(StepLength);
+            Assert.AreEqual(2, _spawned.Count);
+        }
+
+        [Test]
+        public void ARandomWave_DoesNotWait()
+        {
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f));
+            _attacks.SpawnAttack(Leftover(TestSettings.Stages()));
+            _spawner.Start();
+
+            RunFor(StepLength);
+
+            Assert.AreEqual(2, _spawned.Count);
         }
 
         [Test]

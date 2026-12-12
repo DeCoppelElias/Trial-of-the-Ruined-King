@@ -5,8 +5,9 @@ using System.Collections.Generic;
 namespace Domain.Services
 {
     // Spawns waves in game time. A wave is never cancelled, reads the difficulty once when
-    // it starts, and every attack spawns at its exact scheduled moment. Its step runs after
-    // the attacks advance. See docs/adr/domain-spawning.md.
+    // it is due, and every attack spawns at its exact scheduled moment. Its step runs after
+    // the attacks advance. A sequence waits until no active attack can hurt. See
+    // docs/adr/domain-spawning.md and docs/adr/fairness.md.
     public class AttackSpawner
     {
         // Absorbs float error so a spawn scheduled on a step boundary lands on that step.
@@ -14,6 +15,7 @@ namespace Domain.Services
 
         private readonly SpawnSettings _settings;
         private readonly AttackService _attacks;
+        private readonly IArena _arena;
         private readonly RandomSource _random;
         private readonly List<ScheduledSpawn> _wave = new List<ScheduledSpawn>();
 
@@ -24,10 +26,11 @@ namespace Domain.Services
 
         public bool IsRunning { get; private set; }
 
-        public AttackSpawner(SpawnSettings settings, AttackService attacks, RandomSource random)
+        public AttackSpawner(SpawnSettings settings, AttackService attacks, IArena arena, RandomSource random)
         {
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _attacks = attacks;
+            _arena = arena ?? throw new ArgumentNullException(nameof(arena));
             _random = random;
         }
 
@@ -86,8 +89,10 @@ namespace Domain.Services
             if (ShouldPlaySequence())
             {
                 AttackSequence sequence = _random.Pick(_settings.Sequences);
+                float quiet = TimeUntilQuiet();
+                float start = quiet > 0f ? Math.Max(at, _now + quiet) : at;
                 foreach (SequenceStep step in sequence.Steps)
-                    _wave.Add(ScheduledSpawn.Authored(at + step.Delay * multiplier, step.Definition, step.Placement, multiplier));
+                    _wave.Add(ScheduledSpawn.Authored(start + step.Delay * multiplier, step.Definition, step.Placement, multiplier));
             }
             else
             {
@@ -99,6 +104,14 @@ namespace Domain.Services
                     _wave.Add(ScheduledSpawn.Random(time, multiplier));
                 }
             }
+        }
+
+        private float TimeUntilQuiet()
+        {
+            float longest = 0f;
+            foreach (Attack attack in _attacks.GetActiveAttacks())
+                longest = Math.Max(longest, attack.TimeUntilHarmless);
+            return longest;
         }
 
         private bool ShouldPlaySequence()
@@ -121,7 +134,8 @@ namespace Domain.Services
         private Attack CreateRandomAttack(float multiplier)
         {
             AttackDefinition definition = _random.Pick(_settings.RandomAttacks);
-            var rule = new PlacementRule(_attacks.GetActiveAttacks(), _settings.MinFreeShare);
+            FairnessSettings fairness = _settings.Fairness;
+            var rule = new PlacementRule(_attacks.GetActiveAttacks(), _arena, fairness.MinFreeShare, fairness.BlockDuplicates);
             return definition.CreateRandomAttack(multiplier, rule, _random);
         }
 

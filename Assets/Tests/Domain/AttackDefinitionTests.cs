@@ -70,25 +70,27 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void Spear_SkipsEveryLineWithATakenTile()
+        public void Spear_SkipsOnlyLinesThatRepeatAnActiveAttack()
         {
-            var rule = new PlacementRule(SpearsOnRows(3), 0.5f);
+            var rule = new PlacementRule(SpearsOnRows(3), Arena, 0f, true);
             var definition = TestSettings.SpearDef(Arena);
             var random = new RandomSource(1);
+            bool crossed = false;
 
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 50; i++)
             {
                 var spear = (SpearAttack)definition.CreateRandomAttack(1f, rule, random);
 
-                Assert.IsTrue(spear.Placement.AlongRow, "every column crosses a taken row");
-                Assert.AreEqual(3, spear.Placement.Line);
+                Assert.IsFalse(spear.Placement.AlongRow && spear.Placement.Line < 3, "rows 0 to 2 are taken");
+                crossed |= !spear.Placement.AlongRow;
             }
+            Assert.IsTrue(crossed, "a column may cross the taken rows");
         }
 
         [Test]
         public void Hammer_WithNoRoomLeft_BuildsNothing()
         {
-            var rule = new PlacementRule(SpearsOnRows(4), 0.5f);
+            var rule = new PlacementRule(SpearsOnRows(4), Arena, 0.25f, true);
 
             Assert.IsNull(TestSettings.HammerDef(Arena).CreateRandomAttack(1f, rule, new RandomSource(1)));
         }

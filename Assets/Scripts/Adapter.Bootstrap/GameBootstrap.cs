@@ -94,7 +94,8 @@ public class GameBootstrap : MonoBehaviour
 
     // RunSettings throws on a broken attack, sequence or player start, and the attack
     // presenter on an attack it cannot draw, so the game refuses to start rather than
-    // play without it. See docs/adr/attacks.md.
+    // play without it. See docs/adr/attacks.md. An attack under a timing floor only logs a
+    // warning. See docs/adr/fairness.md.
     private void BuildServices()
     {
         _runSeeder = new RunSeeder(_runRandom, _logger, _runSettings.useFixedSeed ? _runSettings.fixedSeed : (int?)null);
@@ -107,7 +108,9 @@ public class GameBootstrap : MonoBehaviour
         _coinService = new CoinService(_logger, _arena, _playerService, _runRandom, _runSettings.BuildCoinSettings());
         _attackDefinitions = _runSettings.BuildAttackDefinitions(_arena, _player.HitWidth);
         SpawnSettings spawnSettings = _runSettings.BuildSpawnSettings(_attackDefinitions);
-        _attackSpawner = new AttackSpawner(spawnSettings, _attackService, _runRandom);
+        foreach (string broken in TimingFloors.Breaks(spawnSettings))
+            _logger.LogWarning(broken);
+        _attackSpawner = new AttackSpawner(spawnSettings, _attackService, _arena, _runRandom);
         TimeHoldSettings holds = _runSettings.BuildTimeHoldSettings();
         _gameStateService = new GameStateService(_runSeeder, _timeService, _attackService, _attackSpawner,
             _playerService, _coinService, _playerPersistence, holds);

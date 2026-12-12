@@ -30,6 +30,7 @@ Architecture:
 - [Attacks](attacks.md): a stage list per attack from five kinds, only Impact hurts, the graphic drawn to match the hit, one asset per attack, broken content failing at startup.
 - [Composition root](composition-root.md): hand wiring in one ordered `Awake`, a loud check for any component never initialized, settings on the component that uses them, the root's own in one `RunSettings` asset, listeners subscribing themselves.
 - [Spawning in the domain](domain-spawning.md): waves and coins as steps in game time, waves never cancelled, difficulty read once per wave, each spawn exact to its schedule, broken assets failing at startup.
+- [Fairness](fairness.md): random placement keeps a share of the arena free and never repeats an active attack's tiles, sequences wait for a quiet arena, read time and warning time floors warn and fail a test.
 - [Testing](testing.md): EditMode tests for every domain rule, one PlayMode smoke test, test assemblies that mirror the code.
 
 Tooling:

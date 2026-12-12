@@ -14,25 +14,24 @@ namespace Domain.Models
         public int MaxBurst { get; }
         public float MinOffset { get; }
         public float MaxOffset { get; }
-        public float MinFreeShare { get; }
+        public FairnessSettings Fairness { get; }
         // A wave is a sequence when a roll lands above this, and sequences exist.
         public float RandomAttackWeight { get; }
         public IReadOnlyList<AttackDefinition> RandomAttacks { get; }
         public IReadOnlyList<AttackSequence> Sequences { get; }
 
         public SpawnSettings(float initialDelay, DifficultyCurve difficulty, int minBurst, int maxBurst,
-            float minOffset, float maxOffset, float minFreeShare, float randomAttackWeight,
+            float minOffset, float maxOffset, FairnessSettings fairness, float randomAttackWeight,
             IEnumerable<AttackDefinition> randomAttacks, IEnumerable<AttackSequence> sequences)
         {
             Difficulty = difficulty ?? throw new ArgumentNullException(nameof(difficulty));
+            Fairness = fairness ?? throw new ArgumentNullException(nameof(fairness));
             if (float.IsNaN(initialDelay) || initialDelay < 0f)
                 throw new ArgumentException("The initial delay cannot be negative");
             if (minBurst < 1 || maxBurst < minBurst)
                 throw new ArgumentException($"A burst needs 1 or more attacks and a maximum of at least {minBurst}");
             if (!(minOffset >= 0f) || !(maxOffset >= minOffset))
                 throw new ArgumentException("Burst offsets cannot be negative, and the maximum is at least the minimum");
-            if (!(minFreeShare >= 0f && minFreeShare <= 1f))
-                throw new ArgumentException("The free share is between 0 and 1");
             if (!(randomAttackWeight >= 0f && randomAttackWeight <= 1f))
                 throw new ArgumentException("The random attack weight is between 0 and 1");
 
@@ -47,7 +46,6 @@ namespace Domain.Models
             MaxBurst = maxBurst;
             MinOffset = minOffset;
             MaxOffset = maxOffset;
-            MinFreeShare = minFreeShare;
             RandomAttackWeight = randomAttackWeight;
 
             CheckTimings();
