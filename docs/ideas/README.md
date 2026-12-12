@@ -41,7 +41,6 @@ The game:
 
 Attack system:
 
-- [Difficulty curve](difficulty-curve.md): how difficulty rises.
 - [Escape check](escape-check.md): place random attacks by whether the player can still walk to safety.
 - [Attack overlap](attack-overlap.md): keep attack graphics from covering each other's main tile.
 - [Grace window](grace-window.md): forgive a hit when danger arrives under a standing player who leaves in time.
