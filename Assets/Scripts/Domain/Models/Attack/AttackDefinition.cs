@@ -28,6 +28,8 @@ namespace Domain.Models
         {
             if (floors == null) throw new ArgumentNullException(nameof(floors));
             var scaled = _stages.Select(stage => new TimedStage(stage.Stage, stage.Duration * multiplier)).ToList();
+            // Checked before the floors, so broken content is named by its own fault.
+            new AttackStages(scaled);
             return new AttackStages(floors.Hold(scaled));
         }
 

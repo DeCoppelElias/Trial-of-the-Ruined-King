@@ -115,6 +115,20 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void StagesAt_NamesABrokenListByItsOwnFault_BeforeTheFloors()
+        {
+            var stages = new[]
+            {
+                new TimedStage(AttackStage.Telegraph, 1f), new TimedStage(AttackStage.Impact, 0.25f),
+                new TimedStage(AttackStage.Recovery, 0.5f)
+            };
+
+            var error = Assert.Throws<ArgumentException>(() =>
+                TestSettings.HammerDef(Arena, stages).StagesAt(1f, new TimingFloors(0f, 0.2f)));
+            StringAssert.Contains("no Warning before it", error.Message);
+        }
+
+        [Test]
         public void Stages_AreCopied_SoTheAssetCannotChangeThemLater()
         {
             TimedStage[] authored = TestSettings.StageList;

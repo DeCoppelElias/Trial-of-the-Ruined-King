@@ -102,6 +102,15 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void Difficulty_WithItsTopAtTheEndOfTheHold_StepsFromZeroToOne()
+        {
+            var curve = new DifficultyCurve(30f, 30f, 3f, 1f, 1f, 0.5f);
+
+            Assert.AreEqual(0f, curve.LevelAt(29.9f));
+            Assert.AreEqual(1f, curve.LevelAt(30f));
+        }
+
+        [Test]
         public void Difficulty_WithANegativeHold_Throws()
         {
             Assert.Throws<ArgumentException>(() => new DifficultyCurve(-1f, 10f, 3f, 1f, 1f, 1f));

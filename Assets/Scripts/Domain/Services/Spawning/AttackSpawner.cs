@@ -12,7 +12,8 @@ namespace Domain.Services
     // docs/adr/fairness.md.
     public class AttackSpawner
     {
-        // Absorbs float error so a spawn scheduled on a step boundary lands on that step.
+        // Absorbs float error so a spawn scheduled on a step boundary lands on that step, and
+        // a sequence unlocks at exactly its unlock difficulty.
         private const float Tolerance = 1e-5f;
 
         private readonly SpawnSettings _settings;

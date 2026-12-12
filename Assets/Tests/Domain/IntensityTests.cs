@@ -45,6 +45,18 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void TheHeavierChance_RisesEvenly_WithinAHalf()
+        {
+            var cycle = new IntensityCycle(20f, 0.6f);
+
+            float medium = Roll(cycle, 5f).Count(intensity => intensity == Intensity.Medium) / 2000f;
+            float heavy = Roll(cycle, 15f).Count(intensity => intensity == Intensity.Heavy) / 2000f;
+
+            Assert.AreEqual(0.3f, medium, 0.05f, "half the top chance halfway through the first half");
+            Assert.AreEqual(0.3f, heavy, 0.05f, "half the top chance halfway through the second half");
+        }
+
+        [Test]
         public void AtTheEndOfTheCycle_TheWaveIsTheHeavyIntensityPeak()
         {
             var cycle = new IntensityCycle(20f, 0f);

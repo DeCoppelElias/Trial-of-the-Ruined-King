@@ -135,6 +135,24 @@ namespace Gameplay.Tests
             CollectionAssert.AreEquivalent(AllSequences().Select(data => (string)data.Arguments[0]), listed);
         }
 
+        // A mistyped rating line loads silently as medium, or unlocked from the start.
+        [TestCase("Top To Bottom", Intensity.Light, 0f)]
+        [TestCase("Bottom To Top", Intensity.Light, 0f)]
+        [TestCase("Alternating Rows", Intensity.Medium, 0f)]
+        [TestCase("Hammer Corner Top Right", Intensity.Medium, 0f)]
+        [TestCase("Alternating Columns", Intensity.Medium, 0.2f)]
+        [TestCase("4 Corners", Intensity.Heavy, 0.3f)]
+        [TestCase("4 Corners Twice", Intensity.Heavy, 0.5f)]
+        public void Sequence_LoadsItsRating(string name, Intensity intensity, float unlockDifficulty)
+        {
+            var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(
+                $"Assets/Scriptable Objects/Attacks/Attack Sequences/{name}.asset");
+
+            Assert.IsNotNull(sequence, $"no sequence asset named {name}");
+            Assert.AreEqual(intensity, sequence.intensity);
+            Assert.AreEqual(unlockDifficulty, sequence.unlockDifficulty, 1e-5f);
+        }
+
         // Grid positions are serialized by field name inside the placements.
         [Test]
         public void HammerPositions_LoadFromTheAsset()
