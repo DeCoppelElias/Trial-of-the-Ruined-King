@@ -86,7 +86,7 @@ namespace Domain.Tests
             bool blockDuplicates = false, float minReadTime = 0f, float minWarningTime = 0f)
         {
             return new SpawnSettings(initialDelay,
-                new DifficultyCurve(ramp, startGap, endGap, startMultiplier, endMultiplier),
+                new DifficultyCurve(0f, ramp, startGap, endGap, startMultiplier, endMultiplier),
                 minBurst, maxBurst, minOffset, maxOffset,
                 new FairnessSettings(minFreeShare, blockDuplicates, minReadTime, minWarningTime), randomAttackWeight,
                 randomAttacks ?? new AttackDefinition[] { HammerDef(arena) },

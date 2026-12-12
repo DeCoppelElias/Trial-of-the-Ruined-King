@@ -26,7 +26,8 @@ MonoBehaviour:
   minTimeBetweenAttacks: 0.7
   attackTimingMultiplier: 1
   minAttackTimingMultiplier: 0.5
-  difficultyRampDuration: 300
+  difficultyHold: 30
+  difficultyTopAt: 180
   minSimultaneousAttacks: 1
   maxSimultaneousAttacks: 4
   minAttackOffset: 0.1

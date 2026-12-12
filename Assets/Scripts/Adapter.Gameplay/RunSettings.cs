@@ -42,7 +42,10 @@ public class RunSettings : ScriptableObject
     public float minTimeBetweenAttacks = 0.7f;
     public float attackTimingMultiplier = 1f;
     public float minAttackTimingMultiplier = 0.5f;
-    public float difficultyRampDuration = 300f;
+    [Min(0f), Tooltip("Game seconds after the intro during which difficulty stays at 0.")]
+    public float difficultyHold = 30f;
+    [Min(0f), Tooltip("Game seconds after the intro at which difficulty reaches its top and stays.")]
+    public float difficultyTopAt = 180f;
     public int minSimultaneousAttacks = 1;
     public int maxSimultaneousAttacks = 4;
     public float minAttackOffset = 0.1f;
@@ -106,7 +109,7 @@ public class RunSettings : ScriptableObject
     // Throws when a sequence is broken, so the game refuses to start.
     public SpawnSettings BuildSpawnSettings(IReadOnlyDictionary<AttackDefinitionAssetBase, AttackDefinition> definitions)
     {
-        var difficulty = new DifficultyCurve(difficultyRampDuration, timeBetweenAttacks, minTimeBetweenAttacks,
+        var difficulty = new DifficultyCurve(difficultyHold, difficultyTopAt, timeBetweenAttacks, minTimeBetweenAttacks,
             attackTimingMultiplier, minAttackTimingMultiplier);
 
         var randomAttacks = attackDefinitions.Select(asset => DefinitionOf(asset, definitions));

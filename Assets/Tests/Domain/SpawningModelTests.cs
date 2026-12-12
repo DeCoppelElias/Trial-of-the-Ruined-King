@@ -61,27 +61,42 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void Difficulty_RisesOverTheRampThenStays()
+        public void Difficulty_HoldsAtZero_ThenEasesOutToItsTop()
         {
-            var curve = new DifficultyCurve(10f, 3f, 1f, 1f, 0.5f);
+            var curve = new DifficultyCurve(30f, 180f, 3f, 1f, 1f, 0.5f);
 
             Assert.AreEqual(0f, curve.LevelAt(0f));
-            Assert.AreEqual(0.5f, curve.LevelAt(5f));
-            Assert.AreEqual(1f, curve.LevelAt(20f));
+            Assert.AreEqual(0f, curve.LevelAt(30f));
+            Assert.AreEqual(0.36f, curve.LevelAt(60f), 1e-5f);
+            Assert.AreEqual(0.84f, curve.LevelAt(120f), 1e-5f);
+            Assert.AreEqual(1f, curve.LevelAt(180f));
+            Assert.AreEqual(1f, curve.LevelAt(500f), "it stays at its top");
             Assert.AreEqual(2f, curve.GapAt(0.5f), 1e-5f);
             Assert.AreEqual(0.75f, curve.MultiplierAt(0.5f), 1e-5f);
         }
 
         [Test]
-        public void Difficulty_WithNoRamp_IsAtItsHardest()
+        public void Difficulty_WithNoHoldOrRamp_IsAtItsTop()
         {
-            Assert.AreEqual(1f, new DifficultyCurve(0f, 3f, 1f, 1f, 0.5f).LevelAt(0f));
+            Assert.AreEqual(1f, new DifficultyCurve(0f, 0f, 3f, 1f, 1f, 0.5f).LevelAt(0f));
+        }
+
+        [Test]
+        public void Difficulty_WithANegativeHold_Throws()
+        {
+            Assert.Throws<ArgumentException>(() => new DifficultyCurve(-1f, 10f, 3f, 1f, 1f, 1f));
+        }
+
+        [Test]
+        public void Difficulty_WithItsTopBeforeTheHoldEnds_Throws()
+        {
+            Assert.Throws<ArgumentException>(() => new DifficultyCurve(30f, 20f, 3f, 1f, 1f, 1f));
         }
 
         [Test]
         public void Difficulty_WithAGapOfZero_Throws()
         {
-            Assert.Throws<ArgumentException>(() => new DifficultyCurve(10f, 0f, 1f, 1f, 1f));
+            Assert.Throws<ArgumentException>(() => new DifficultyCurve(0f, 10f, 0f, 1f, 1f, 1f));
         }
 
         [Test]
@@ -185,7 +200,7 @@ namespace Domain.Tests
         [Test]
         public void Difficulty_WithAGapShorterThanAStep_Throws()
         {
-            Assert.Throws<ArgumentException>(() => new DifficultyCurve(10f, 3f, 0.001f, 1f, 1f));
+            Assert.Throws<ArgumentException>(() => new DifficultyCurve(0f, 10f, 3f, 0.001f, 1f, 1f));
         }
 
         [Test]
