@@ -10,63 +10,47 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 833ee171d2ab8a546b7852967b308a2d, type: 3}
-  m_Name: 4 Corners Medium
+  m_Name: 4 Corners
   m_EditorClassIdentifier: Gameplay::AttackSequenceDefinition
-  sequenceName: 4 Corners Medium
+  sequenceName: 4 Corners
+  intensity: 2
+  unlockDifficulty: 0.3
   steps:
   - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
     delayFromStart: 0
     placement:
-      rid: 3798220545572471189
+      rid: 3798220545572471185
   - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
     delayFromStart: 0
     placement:
-      rid: 3798220545572471190
+      rid: 3798220545572471186
   - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
     delayFromStart: 0
     placement:
-      rid: 3798220545572471197
+      rid: 3798220545572471195
   - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
     delayFromStart: 0
     placement:
-      rid: 3798220545572471198
-  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
-    delayFromStart: 1.5
-    placement:
-      rid: 3798220545572471193
-  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
-    delayFromStart: 1.5
-    placement:
-      rid: 3798220545572471194
+      rid: 3798220545572471196
   references:
     version: 2
     RefIds:
-    - rid: 3798220545572471189
+    - rid: 3798220545572471185
       type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
       data:
         Direction: 0
         Line: 0
-    - rid: 3798220545572471190
+    - rid: 3798220545572471186
       type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
       data:
         Direction: 1
         Line: 3
-    - rid: 3798220545572471193
-      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
-      data:
-        Direction: 0
-        Line: 1
-    - rid: 3798220545572471194
-      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
-      data:
-        Direction: 1
-        Line: 2
-    - rid: 3798220545572471197
+    - rid: 3798220545572471195
       type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
       data:
         Direction: 2
         Line: 0
-    - rid: 3798220545572471198
+    - rid: 3798220545572471196
       type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
       data:
         Direction: 3

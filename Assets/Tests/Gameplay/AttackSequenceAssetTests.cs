@@ -126,12 +126,21 @@ namespace Gameplay.Tests
             Assert.AreEqual(settings.deathRamp, holds.DeathRamp);
         }
 
+        // Every sequence asset can appear in a run.
+        [Test]
+        public void RunSettings_ListsEverySequence()
+        {
+            var listed = LoadRunSettings().attackSequences.Select(AssetDatabase.GetAssetPath);
+
+            CollectionAssert.AreEquivalent(AllSequences().Select(data => (string)data.Arguments[0]), listed);
+        }
+
         // Grid positions are serialized by field name inside the placements.
         [Test]
         public void HammerPositions_LoadFromTheAsset()
         {
             var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(
-                "Assets/Scriptable Objects/Attacks/Attack Sequences/Hammer Corner Top Right Easy.asset");
+                "Assets/Scriptable Objects/Attacks/Attack Sequences/Hammer Corner Top Right.asset");
 
             var positions = sequence.steps
                 .Select(step => step.placement)

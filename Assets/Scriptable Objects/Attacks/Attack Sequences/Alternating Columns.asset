@@ -10,9 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 833ee171d2ab8a546b7852967b308a2d, type: 3}
-  m_Name: Alternating Columns Easy
+  m_Name: Alternating Columns
   m_EditorClassIdentifier: Gameplay::AttackSequenceDefinition
-  sequenceName: Alternating Column Easy
+  sequenceName: Alternating Columns
+  intensity: 1
+  unlockDifficulty: 0.2
   steps:
   - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
     delayFromStart: 0
