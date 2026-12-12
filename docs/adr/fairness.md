@@ -51,7 +51,8 @@ is not counted, which is conservative and small for every current attack.
 
 The game holds the floors itself. After the multiplier scales an attack's
 stages, a warning time under its floor is lengthened in the Warning before
-that Impact, and a read time still under its floor is lengthened in the
+that Impact, or in the last Commit when no Warning came since the last Impact,
+and a read time still under its floor is lengthened in the
 Telegraph. An attack is authored at its natural length, so it plays as written
 early in a run and only gains back what a floor would lose late. Floors that
 only warned were rejected because each attack had to be slow early to stay
@@ -63,5 +64,5 @@ the last Impact or Recovery has nothing to lengthen. It is broken content and
 stops the game at startup.
 
 Inside a sequence, lengthening one attack moves its strike against the
-others. A sequence that strikes in sync uses attacks that stay above the
-floors at the smallest multiplier.
+others. A sequence that strikes in sync mixes only attacks the floors hold
+alike, or that stay above the floors at the smallest multiplier.

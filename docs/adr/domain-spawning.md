@@ -25,7 +25,7 @@ How the difficulty rises and what a wave's Intensity does are in the
 the difficulty and its Intensity once when it is due and keeps them to its
 end, for every step delay, every attack's stages and the offsets inside a
 burst. A
-sequence then plays exactly as authored, scaled evenly.
+sequence then plays exactly as authored, scaled evenly before the floors.
 
 ## Exact spawn times
 

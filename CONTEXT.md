@@ -42,7 +42,7 @@ Starting a new run straight from the game over screen.
 The number a run's rolls come from. Two runs with the same seed get the same attacks and coins, given the same inputs.
 
 **Difficulty**:
-The run's level, from easiest to hardest. It only rises over a run, then holds at its top.
+The run's level, from easiest to hardest. It never falls over a run, and holds at its top once there.
 
 **Intensity**:
 How heavy a wave is for its point in the run: light, medium or heavy.
