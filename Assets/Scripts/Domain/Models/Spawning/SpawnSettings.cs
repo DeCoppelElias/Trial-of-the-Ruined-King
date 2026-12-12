@@ -61,7 +61,7 @@ namespace Domain.Models
                 {
                     try
                     {
-                        definition.StagesAt(multiplier);
+                        definition.StagesAt(multiplier, Fairness.Floors);
                     }
                     catch (ArgumentException e)
                     {
@@ -75,7 +75,7 @@ namespace Domain.Models
                     {
                         try
                         {
-                            step.Definition.Build(step.Placement, multiplier);
+                            step.Definition.Build(step.Placement, multiplier, Fairness.Floors);
                         }
                         catch (ArgumentException e)
                         {

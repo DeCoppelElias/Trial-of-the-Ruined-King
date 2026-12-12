@@ -46,8 +46,9 @@ namespace Gameplay.Tests
         // At both ends of the run's difficulty, as building the run checks for listed assets.
         private static void AssertStagesHoldAcrossTheRun(RunSettings settings, AttackDefinition definition)
         {
-            Assert.DoesNotThrow(() => definition.StagesAt(settings.attackTimingMultiplier));
-            Assert.DoesNotThrow(() => definition.StagesAt(settings.minAttackTimingMultiplier));
+            var floors = new TimingFloors(settings.minReadTime, settings.minWarningTime);
+            Assert.DoesNotThrow(() => definition.StagesAt(settings.attackTimingMultiplier, floors));
+            Assert.DoesNotThrow(() => definition.StagesAt(settings.minAttackTimingMultiplier, floors));
         }
 
         [Test]
@@ -112,18 +113,6 @@ namespace Gameplay.Tests
             Assert.DoesNotThrow(() => settings.BuildCoinSettings());
             Assert.DoesNotThrow(() => settings.BuildMoveSettings());
             Assert.AreEqual(TileType.Floor, arena.GetTileType(settings.playerStart), "the player start is a floor tile");
-        }
-
-        [Test]
-        public void RunSettings_EveryAttackMeetsTheTimingFloors()
-        {
-            var settings = LoadRunSettings();
-            var arena = new RectangleArena(settings.arenaWidth, settings.arenaHeight);
-            SpawnSettings spawn = settings.BuildSpawnSettings(settings.BuildAttackDefinitions(arena, settings.playerHitWidth));
-
-            IReadOnlyList<string> breaks = TimingFloors.Breaks(spawn);
-
-            Assert.IsEmpty(breaks, string.Join("\n", breaks));
         }
 
         [Test]

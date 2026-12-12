@@ -1,49 +1,55 @@
 using Domain.Models;
 using NUnit.Framework;
-using System.Linq;
+using System;
 
 namespace Domain.Tests
 {
     [TestFixture]
     public class TimingFloorsTests
     {
-        private const float Step = 1f / 60f;
+        private const float Tolerance = 1e-5f;
 
-        private readonly RectangleArena _arena = new RectangleArena(3, 4);
+        // Read time 0.7 s, warning time 0.2 s.
+        private static TimedStage[] Hammer() => TestSettings.OneStrike(0.5f, 0.15f, 0.05f, 0.125f, 0.25f);
 
-        // At timing 0.5: read time 0.7 s, warning time 0.2 s.
-        private HammerDefinition Hammer() =>
-            TestSettings.HammerDef(_arena, TestSettings.OneStrike(1f, 0.3f, 0.1f, 0.25f, 0.5f));
-
-        private static FairnessSettings Floors(float read, float warning) => new FairnessSettings(0f, false, read, warning);
+        private static float Length(TimedStage[] stages, int index) => stages[index].Duration;
 
         [Test]
-        public void AnAttackAtItsFloors_Passes()
+        public void AnAttackAtItsFloors_IsUnchanged()
         {
-            CollectionAssert.IsEmpty(TimingFloors.Breaks(Hammer(), 0.5f, Floors(0.7f, 0.2f)));
+            TimedStage[] held = new TimingFloors(0.7f, 0.2f).Hold(Hammer());
+
+            CollectionAssert.AreEqual(Hammer(), held);
         }
 
         [Test]
-        public void AReadTimeOneStepShort_Breaks()
+        public void AShortWarningTime_IsLengthenedInTheWarning()
         {
-            var breaks = TimingFloors.Breaks(Hammer(), 0.5f, Floors(0.7f + Step, 0.2f)).ToList();
+            TimedStage[] held = new TimingFloors(0f, 0.3f).Hold(Hammer());
 
-            Assert.AreEqual(1, breaks.Count);
-            StringAssert.Contains("hammer", breaks[0]);
-            StringAssert.Contains("read time", breaks[0]);
+            Assert.AreEqual(0.25f, Length(held, 1), Tolerance, "the Warning takes the missing 0.1 s");
+            Assert.AreEqual(0.05f, Length(held, 2), Tolerance, "the Commit is unchanged");
         }
 
         [Test]
-        public void AWarningTimeOneStepShort_Breaks()
+        public void AShortReadTime_IsLengthenedInTheTelegraph()
         {
-            var breaks = TimingFloors.Breaks(Hammer(), 0.5f, Floors(0.7f, 0.2f + Step)).ToList();
+            TimedStage[] held = new TimingFloors(1f, 0.2f).Hold(Hammer());
 
-            Assert.AreEqual(1, breaks.Count);
-            StringAssert.Contains("warning time before Impact 1", breaks[0]);
+            Assert.AreEqual(0.8f, Length(held, 0), Tolerance);
         }
 
         [Test]
-        public void EveryImpact_IsChecked()
+        public void TheReadTime_CountsTheWarningTheFloorAlreadyAdded()
+        {
+            TimedStage[] held = new TimingFloors(1f, 0.3f).Hold(Hammer());
+
+            Assert.AreEqual(0.25f, Length(held, 1), Tolerance);
+            Assert.AreEqual(0.7f, Length(held, 0), Tolerance, "0.8 s before the Impact after the Warning grew, so 0.2 s more");
+        }
+
+        [Test]
+        public void EveryImpact_IsHeld_AndAnImpactWithNoWarningUsesItsCommit()
         {
             var stages = new[]
             {
@@ -52,41 +58,60 @@ namespace Domain.Tests
                 new TimedStage(AttackStage.Impact, 0.25f), new TimedStage(AttackStage.Recovery, 0.5f)
             };
 
-            var breaks = TimingFloors.Breaks(TestSettings.HammerDef(_arena, stages), 1f, Floors(0f, 0.2f)).ToList();
+            TimedStage[] held = new TimingFloors(0f, 0.2f).Hold(stages);
 
-            Assert.AreEqual(1, breaks.Count);
-            StringAssert.Contains("warning time before Impact 2", breaks[0]);
+            Assert.AreEqual(0.5f, Length(held, 1), Tolerance, "the first Impact already had 0.5 s");
+            Assert.AreEqual(0.2f, Length(held, 3), Tolerance, "the second Impact's Commit takes the missing 0.1 s");
         }
 
         [Test]
-        public void ARun_IsCheckedAtItsFastestTiming_IncludingSequenceAttacks()
+        public void AWarningAfterARecovery_CountsAlone()
         {
-            // Warning time 0.2 s at timing 1, 0.1 s at timing 0.5.
-            var quickSpear = new SpearDefinition("quick spear", TestSettings.OneStrike(1f, 0.2f, 0f, 0.25f, 0.5f),
-                TestSettings.Flight, TestSettings.HitWidth, _arena);
-            var sequence = new AttackSequence("test",
-                new[] { new SequenceStep(0f, quickSpear, new SpearPlacement(SpearDirection.LeftToRight, 0)) });
-            SpawnSettings settings = TestSettings.Spawn(_arena, startMultiplier: 1f, endMultiplier: 0.5f,
-                sequences: new[] { sequence }, minReadTime: 0.5f, minWarningTime: 0.2f);
+            var stages = new[]
+            {
+                new TimedStage(AttackStage.Telegraph, 1f), new TimedStage(AttackStage.Warning, 0.15f),
+                new TimedStage(AttackStage.Impact, 0.25f), new TimedStage(AttackStage.Recovery, 0.5f),
+                new TimedStage(AttackStage.Warning, 0.1f), new TimedStage(AttackStage.Impact, 0.25f),
+                new TimedStage(AttackStage.Recovery, 0.5f)
+            };
 
-            var breaks = TimingFloors.Breaks(settings);
+            TimedStage[] held = new TimingFloors(0f, 0.2f).Hold(stages);
 
-            Assert.AreEqual(1, breaks.Count, string.Join("\n", breaks));
-            StringAssert.Contains("quick spear", breaks[0]);
+            Assert.AreEqual(0.2f, Length(held, 1), Tolerance);
+            Assert.AreEqual(0.2f, Length(held, 4), Tolerance);
         }
 
         [Test]
-        public void ARandomAttack_IsCheckedAtTheFastestTiming_WhenTimingSlowsOverTheRun()
+        public void AnImpactUnderTheWarningFloor_WithNothingToLengthen_Throws()
         {
-            var quickSpear = new SpearDefinition("quick spear", TestSettings.OneStrike(1f, 0.2f, 0f, 0.25f, 0.5f),
-                TestSettings.Flight, TestSettings.HitWidth, _arena);
-            SpawnSettings settings = TestSettings.Spawn(_arena, startMultiplier: 0.5f, endMultiplier: 1f,
-                randomAttacks: new AttackDefinition[] { quickSpear }, minReadTime: 0.5f, minWarningTime: 0.2f);
+            var stages = new[]
+            {
+                new TimedStage(AttackStage.Telegraph, 1f), new TimedStage(AttackStage.Warning, 0.5f),
+                new TimedStage(AttackStage.Impact, 0.25f), new TimedStage(AttackStage.Impact, 0.25f),
+                new TimedStage(AttackStage.Recovery, 0.5f)
+            };
 
-            var breaks = TimingFloors.Breaks(settings);
+            Assert.DoesNotThrow(() => TimingFloors.None.Hold(stages));
+            var error = Assert.Throws<ArgumentException>(() => new TimingFloors(0f, 0.2f).Hold(stages));
+            StringAssert.Contains("warning time floor", error.Message);
+        }
 
-            Assert.AreEqual(1, breaks.Count, string.Join("\n", breaks));
-            StringAssert.Contains("at timing 0.5", breaks[0]);
+        [Test]
+        public void Hold_DoesNotChangeTheListItWasGiven()
+        {
+            TimedStage[] authored = Hammer();
+
+            new TimingFloors(1f, 0.3f).Hold(authored);
+
+            CollectionAssert.AreEqual(Hammer(), authored);
+        }
+
+        [Test]
+        public void AFloorThatIsNotANumberOrNegative_Throws()
+        {
+            Assert.Throws<ArgumentException>(() => new TimingFloors(-1f, 0.2f));
+            Assert.Throws<ArgumentException>(() => new TimingFloors(0.5f, float.NaN));
+            Assert.Throws<ArgumentException>(() => new TimingFloors(float.PositiveInfinity, 0.2f));
         }
     }
 }

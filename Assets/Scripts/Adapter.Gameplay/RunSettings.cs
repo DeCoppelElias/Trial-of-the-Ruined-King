@@ -57,9 +57,9 @@ public class RunSettings : ScriptableObject
     public float minFreeArenaShare = 0.25f;
     [Tooltip("A random attack never covers exactly the tiles of an attack that can still hurt.")]
     public bool blockDuplicateAttacks = true;
-    [Min(0f), Tooltip("Game seconds from an attack spawning to its first Impact, at the fastest timing. A shorter one logs a warning and fails a test.")]
+    [Min(0f), Tooltip("Game seconds from an attack spawning to its first Impact. Every attack is held at least this long.")]
     public float minReadTime = 0.5f;
-    [Min(0f), Tooltip("Game seconds of Warning and Commit before each Impact, at the fastest timing. A shorter one logs a warning and fails a test.")]
+    [Min(0f), Tooltip("Game seconds of Warning and Commit before each Impact. Every attack is held at least this long.")]
     public float minWarningTime = 0.2f;
 
     [Header("Coins")]

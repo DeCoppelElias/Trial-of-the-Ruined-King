@@ -155,6 +155,20 @@ namespace Domain.Tests
             Assert.AreEqual(3, _spawned.Count);
         }
 
+        [Test]
+        public void ARandomAttack_IsHeldAtTheTimingFloors()
+        {
+            // Warning time 0.1 s at timing 0.5.
+            var quick = TestSettings.HammerDef(_arena, TestSettings.OneStrike(1f, 0.2f, 0f, 0.25f, 0.5f));
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startMultiplier: 0.5f, endMultiplier: 0.5f,
+                randomAttacks: new[] { quick }, minWarningTime: 0.2f));
+            _spawner.Start();
+
+            RunFor(StepLength);
+
+            Assert.AreEqual(0.2f, _spawned[0].Stages.WarningTimes[0], 1e-5f);
+        }
+
         private HammerAttack Leftover(AttackStages stages) =>
             new HammerAttack(new GridPosition(0, 0), HorizontalDirection.LeftToRight, stages, _arena);
 

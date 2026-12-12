@@ -28,8 +28,8 @@ namespace Domain.Tests
 
             Assert.AreEqual(0.25f, fairness.MinFreeShare);
             Assert.IsTrue(fairness.BlockDuplicates);
-            Assert.AreEqual(0.5f, fairness.MinReadTime);
-            Assert.AreEqual(0.2f, fairness.MinWarningTime);
+            Assert.AreEqual(0.5f, fairness.Floors.ReadTime);
+            Assert.AreEqual(0.2f, fairness.Floors.WarningTime);
         }
 
         [Test]
@@ -101,6 +101,23 @@ namespace Domain.Tests
             var sequence = new AttackSequence("broken", new[] { new SequenceStep(0f, broken, TestSettings.Hammer(0, 0)) });
 
             Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, sequences: new[] { sequence }));
+        }
+
+        [Test]
+        public void SpawnSettings_WithAnImpactTheWarningFloorCannotHold_Throws()
+        {
+            var stages = new[]
+            {
+                new TimedStage(AttackStage.Telegraph, 1f), new TimedStage(AttackStage.Warning, 0.5f),
+                new TimedStage(AttackStage.Impact, 0.25f), new TimedStage(AttackStage.Impact, 0.25f),
+                new TimedStage(AttackStage.Recovery, 0.5f)
+            };
+            var twice = TestSettings.HammerDef(_arena, stages);
+
+            Assert.DoesNotThrow(() => TestSettings.Spawn(_arena, randomAttacks: new[] { twice }));
+            var error = Assert.Throws<ArgumentException>(() =>
+                TestSettings.Spawn(_arena, randomAttacks: new[] { twice }, minWarningTime: 0.2f));
+            StringAssert.Contains("hammer", error.Message);
         }
 
         [Test]

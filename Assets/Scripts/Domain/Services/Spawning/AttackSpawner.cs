@@ -122,7 +122,7 @@ namespace Domain.Services
         private void Spawn(ScheduledSpawn due)
         {
             Attack attack = due.Definition != null
-                ? due.Definition.Build(due.Placement, due.Multiplier)
+                ? due.Definition.Build(due.Placement, due.Multiplier, _settings.Fairness.Floors)
                 : CreateRandomAttack(due.Multiplier);
 
             // No room left: the burst comes out smaller.
@@ -136,7 +136,7 @@ namespace Domain.Services
             AttackDefinition definition = _random.Pick(_settings.RandomAttacks);
             FairnessSettings fairness = _settings.Fairness;
             var rule = new PlacementRule(_attacks.GetActiveAttacks(), _arena, fairness.MinFreeShare, fairness.BlockDuplicates);
-            return definition.CreateRandomAttack(multiplier, rule, _random);
+            return definition.CreateRandomAttack(multiplier, fairness.Floors, rule, _random);
         }
 
         private readonly struct ScheduledSpawn
