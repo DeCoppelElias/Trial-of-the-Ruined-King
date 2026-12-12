@@ -22,13 +22,10 @@ Spawning, the sequence definitions, and attack timing.
 
 ## Open questions
 
-- What gaps and burst offsets give the pacing wanted, now that the gap counts
-  from a wave's last attack and offsets scale with difficulty?
-- Linear, stepped, or tied to [realms](realms.md)?
-- How do attack timings and the curve fit together? The
-  [fairness](../adr/fairness.md) floors hold at the smallest multiplier, so
-  the [fairness guarantees](../roadmap/fairness-guarantees.md) entry grew the
-  spear's Warning to 0.4 seconds, longer than it needs early in a run. Revise both together, including whether every attack stage
-  should scale, or only Telegraph and Recovery while the warning time stays.
-- Should random spawning weight its attacks? Each attack is equally likely,
-  so with one spear and one hammer half of all random attacks are hammers.
+None left. The [difficulty and intensity](../adr/difficulty-and-intensity.md)
+and [fairness](../adr/fairness.md) decisions hold the answers. Ideas that came
+out of the grill and were left for later: [attack frequency](attack-frequency.md),
+[attack variants](attack-variants.md), [gaps by Intensity](intensity-gaps.md),
+[density past the top](top-density.md),
+[varied Intensity cycles](varied-intensity-cycles.md) and
+[sequence chains](sequence-chains.md).
