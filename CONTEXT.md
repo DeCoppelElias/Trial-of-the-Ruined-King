@@ -42,7 +42,16 @@ Starting a new run straight from the game over screen.
 The number a run's rolls come from. Two runs with the same seed get the same attacks and coins, given the same inputs.
 
 **Difficulty**:
-How hard the run is at the moment. It rises over the course of a run.
+The run's level, from easiest to hardest. It never falls over a run, and holds at its top once there.
+
+**Intensity**:
+How heavy a wave is for its point in the run: light, medium or heavy.
+
+**Intensity cycle**:
+A stretch of a run in which waves grow heavier, ending in an Intensity peak. The next one starts right after.
+
+**Intensity peak**:
+The heavy wave that ends an Intensity cycle.
 
 **Realm**:
 A phase of a run with its own environment and set of attacks, unlocked by reaching a high enough score.

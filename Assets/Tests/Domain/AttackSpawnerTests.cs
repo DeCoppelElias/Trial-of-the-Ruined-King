@@ -3,6 +3,7 @@ using Domain.Services;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Domain.Tests
 {
@@ -16,14 +17,19 @@ namespace Domain.Tests
         private AttackService _attacks;
         private AttackSpawner _spawner;
         private List<Attack> _spawned;
+        private List<float> _spawnTimes;
+        private float _time;
 
         private void Build(SpawnSettings settings, int seed = 1)
         {
             _attacks = new AttackService();
             _spawned = new List<Attack>();
+            _spawnTimes = new List<float>();
+            _time = 0f;
             var random = new RandomSource(seed);
             _spawner = new AttackSpawner(settings, _attacks, _arena, random);
             _attacks.OnAttackAdded += _spawned.Add;
+            _attacks.OnAttackAdded += _ => _spawnTimes.Add(_time);
         }
 
         // Steps the way RunFlow.Step does: existing attacks advance, then the spawner runs.
@@ -32,6 +38,7 @@ namespace Domain.Tests
             int steps = (int)Math.Round(seconds / StepLength);
             for (int i = 0; i < steps; i++)
             {
+                _time += StepLength;
                 _attacks.Advance(StepLength);
                 _spawner.Step(StepLength);
             }
@@ -66,7 +73,7 @@ namespace Domain.Tests
         public void SequenceAttacks_KeepTheirAuthoredSpacing_InsideOneStep()
         {
             var sequence = TestSettings.Sequence(_arena, (0.03f, TestSettings.Hammer(0, 0)), (0.05f, TestSettings.Hammer(2, 3)));
-            Build(TestSettings.Spawn(_arena, initialDelay: 0f, randomAttackWeight: 0f, sequences: new[] { sequence }));
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, sequenceChance: 1f, sequences: new[] { sequence }));
             _spawner.Start();
 
             RunFor(StepLength);
@@ -83,7 +90,7 @@ namespace Domain.Tests
                 (0f, TestSettings.Hammer(0, 0)), (2f, TestSettings.Hammer(2, 0)), (4f, TestSettings.Hammer(0, 3)));
             // Longer than the 2 s each hammer can still hurt, so the next sequence never waits.
             Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 2.5f, endGap: 2.5f,
-                randomAttackWeight: 0f, sequences: new[] { sequence }));
+                sequenceChance: 1f, sequences: new[] { sequence }));
             _spawner.Start();
 
             RunFor(6.4375f);
@@ -98,7 +105,7 @@ namespace Domain.Tests
         {
             var sequence = TestSettings.Sequence(_arena, (0f, TestSettings.Hammer(0, 0)), (4f, TestSettings.Hammer(2, 3)));
             Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f,
-                startMultiplier: 1f, endMultiplier: 0.5f, ramp: 2f, randomAttackWeight: 0f, sequences: new[] { sequence }));
+                startMultiplier: 1f, endMultiplier: 0.5f, ramp: 2f, sequenceChance: 1f, sequences: new[] { sequence }));
             _spawner.Start();
 
             RunFor(3.9375f);
@@ -113,7 +120,7 @@ namespace Domain.Tests
         public void BurstOffsets_ScaleWithTheWaveDifficulty()
         {
             Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f,
-                startMultiplier: 1f, endMultiplier: 0.5f, ramp: 0f, minBurst: 2, maxBurst: 2, minOffset: 1f, maxOffset: 1f));
+                startMultiplier: 1f, endMultiplier: 0.5f, ramp: 0f, burstTop: 2, minOffset: 1f, maxOffset: 1f));
             _spawner.Start();
 
             RunFor(0.4375f);
@@ -155,11 +162,75 @@ namespace Domain.Tests
             Assert.AreEqual(3, _spawned.Count);
         }
 
+        [Test]
+        public void ARandomAttack_IsHeldAtTheTimingFloors()
+        {
+            // Warning time 0.1 s at timing 0.5.
+            var quick = TestSettings.HammerDef(_arena, TestSettings.OneStrike(1f, 0.2f, 0f, 0.25f, 0.5f));
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startMultiplier: 0.5f, endMultiplier: 0.5f,
+                randomAttacks: new[] { quick }, minWarningTime: 0.2f));
+            _spawner.Start();
+
+            RunFor(StepLength);
+
+            Assert.AreEqual(0.2f, _spawned[0].Stages.WarningTimes[0], 1e-5f);
+        }
+
+        private int SpawnedAt(float time) => _spawnTimes.Count(at => Math.Abs(at - time) < StepLength / 2f);
+
+        [Test]
+        public void Waves_FollowTheIntensityCycle_UpToItsHeavyIntensityPeak()
+        {
+            // A burst top of 4 all run. Offsets are 0, so waves are due every second: at 0
+            // (light), 1 (first half), 2 and 3 (second half), 4 (the Intensity peak), 5 (a new
+            // cycle). A wave due at 0 is recorded at the end of the first step, the others on time.
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 1f, endGap: 1f, burstTop: 4,
+                cycleLength: 4f, topChance: 0.6f));
+            _spawner.Start();
+
+            RunFor(5f + StepLength);
+
+            Assert.AreEqual(1, SpawnedAt(StepLength), "a cycle starts light");
+            Assert.That(SpawnedAt(2f), Is.InRange(2, 4), "the second half is never light");
+            Assert.That(SpawnedAt(3f), Is.InRange(2, 4), "the second half is never light");
+            Assert.AreEqual(4, SpawnedAt(4f), "the Intensity peak takes the top");
+            Assert.That(SpawnedAt(5f), Is.InRange(1, 3), "a new cycle's first half is never heavy");
+        }
+
+        [Test]
+        public void ASequenceWave_PicksASequenceOfItsIntensity_UnlockedAtTheLevel()
+        {
+            var light = TestSettings.RatedSequence(_arena, Intensity.Light, 0f, (0f, TestSettings.Hammer(0, 3)));
+            var locked = TestSettings.RatedSequence(_arena, Intensity.Heavy, 0.5f, (0f, TestSettings.Hammer(2, 3)));
+            var open = TestSettings.RatedSequence(_arena, Intensity.Heavy, 0f, (0f, TestSettings.Hammer(0, 0)));
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f, sequenceChance: 1f,
+                sequences: new[] { light, locked, open }));
+            _spawner.Start();
+
+            RunFor(StepLength);
+
+            Assert.AreEqual(new GridPosition(0, 0), ((HammerAttack)_spawned[0]).Middle);
+        }
+
+        [Test]
+        public void ASequenceWave_WithNoSequenceThatFits_PlaysABurst()
+        {
+            var light = TestSettings.RatedSequence(_arena, Intensity.Light, 0f, (0f, TestSettings.Hammer(0, 3)));
+            Build(TestSettings.Spawn(_arena, initialDelay: 0f, startGap: 100f, endGap: 100f, sequenceChance: 1f,
+                randomAttacks: new[] { TestSettings.SpearDef(_arena) }, sequences: new[] { light }));
+            _spawner.Start();
+
+            RunFor(StepLength);
+
+            Assert.AreEqual(1, _spawned.Count);
+            Assert.IsInstanceOf<SpearAttack>(_spawned[0], "a random spear, since the only sequence is light");
+        }
+
         private HammerAttack Leftover(AttackStages stages) =>
             new HammerAttack(new GridPosition(0, 0), HorizontalDirection.LeftToRight, stages, _arena);
 
         private SpawnSettings OneSequenceAt(float initialDelay) =>
-            TestSettings.Spawn(_arena, initialDelay: initialDelay, startGap: 100f, endGap: 100f, randomAttackWeight: 0f,
+            TestSettings.Spawn(_arena, initialDelay: initialDelay, startGap: 100f, endGap: 100f, sequenceChance: 1f,
                 sequences: new[] { TestSettings.Sequence(_arena, (0f, TestSettings.Hammer(2, 3))) });
 
         [Test]

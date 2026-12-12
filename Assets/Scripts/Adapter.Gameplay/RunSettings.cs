@@ -42,24 +42,37 @@ public class RunSettings : ScriptableObject
     public float minTimeBetweenAttacks = 0.7f;
     public float attackTimingMultiplier = 1f;
     public float minAttackTimingMultiplier = 0.5f;
-    public float difficultyRampDuration = 300f;
-    public int minSimultaneousAttacks = 1;
-    public int maxSimultaneousAttacks = 4;
-    public float minAttackOffset = 0.1f;
-    public float maxAttackOffset = 0.5f;
-    [Range(0f, 1f), Tooltip("Probability of a burst of random attacks rather than a sequence.")]
-    public float randomAttackWeight = 0.8f;
+    [Min(0f), Tooltip("Game seconds after the intro during which difficulty stays at 0.")]
+    public float difficultyHold = 30f;
+    [Min(0f), Tooltip("Game seconds after the intro at which difficulty reaches its top and stays.")]
+    public float difficultyTopAt = 180f;
+    [Range(0f, 1f), Tooltip("Chance that a wave plays a sequence of its Intensity, when one is unlocked.")]
+    public float sequenceChance = 0.2f;
     public List<AttackDefinitionAssetBase> attackDefinitions = new List<AttackDefinitionAssetBase>();
     public List<AttackSequenceDefinition> attackSequences = new List<AttackSequenceDefinition>();
+
+    [Header("Intensity")]
+    [Min(0f), Tooltip("Game seconds from an Intensity cycle's start to its Intensity peak.")]
+    public float intensityCycleLength = 25f;
+    [Range(0f, 1f), Tooltip("Chance of the heavier Intensity at the end of each half of a cycle.")]
+    public float intensityTopChance = 0.6f;
+    [Min(1), Tooltip("The largest burst at difficulty 0.")]
+    public int burstTopAtStart = 2;
+    [Min(1), Tooltip("The largest burst at difficulty 1.")]
+    public int burstTopAtEnd = 4;
+    public float minAttackOffset = 0.1f;
+    public float maxAttackOffset = 0.5f;
+    [Range(0f, 1f), Tooltip("Share of the offset range, from its short end, a heavy burst uses.")]
+    public float heavyOffsetShare = 0.375f;
 
     [Header("Fairness")]
     [Range(0f, 1f), Tooltip("Share of the arena's tiles a random attack leaves outside every attack that can still hurt.")]
     public float minFreeArenaShare = 0.25f;
     [Tooltip("A random attack never covers exactly the tiles of an attack that can still hurt.")]
     public bool blockDuplicateAttacks = true;
-    [Min(0f), Tooltip("Game seconds from an attack spawning to its first Impact, at the fastest timing. A shorter one logs a warning and fails a test.")]
+    [Min(0f), Tooltip("Game seconds from an attack spawning to its first Impact. Every attack is held at least this long.")]
     public float minReadTime = 0.5f;
-    [Min(0f), Tooltip("Game seconds of Warning and Commit before each Impact, at the fastest timing. A shorter one logs a warning and fails a test.")]
+    [Min(0f), Tooltip("Game seconds of Warning and Commit before each Impact. Every attack is held at least this long.")]
     public float minWarningTime = 0.2f;
 
     [Header("Coins")]
@@ -106,7 +119,7 @@ public class RunSettings : ScriptableObject
     // Throws when a sequence is broken, so the game refuses to start.
     public SpawnSettings BuildSpawnSettings(IReadOnlyDictionary<AttackDefinitionAssetBase, AttackDefinition> definitions)
     {
-        var difficulty = new DifficultyCurve(difficultyRampDuration, timeBetweenAttacks, minTimeBetweenAttacks,
+        var difficulty = new DifficultyCurve(difficultyHold, difficultyTopAt, timeBetweenAttacks, minTimeBetweenAttacks,
             attackTimingMultiplier, minAttackTimingMultiplier);
 
         var randomAttacks = attackDefinitions.Select(asset => DefinitionOf(asset, definitions));
@@ -114,9 +127,11 @@ public class RunSettings : ScriptableObject
             ? sequence.ToAttackSequence(definitions)
             : throw new ArgumentException($"{name} has an empty attack sequence slot"));
 
-        return new SpawnSettings(initialDelay, difficulty, minSimultaneousAttacks, maxSimultaneousAttacks,
-            minAttackOffset, maxAttackOffset,
-            new FairnessSettings(minFreeArenaShare, blockDuplicateAttacks, minReadTime, minWarningTime), randomAttackWeight, randomAttacks, sequences);
+        return new SpawnSettings(initialDelay, difficulty,
+            new IntensityCycle(intensityCycleLength, intensityTopChance),
+            new BurstSettings(burstTopAtStart, burstTopAtEnd, minAttackOffset, maxAttackOffset, heavyOffsetShare),
+            new FairnessSettings(minFreeArenaShare, blockDuplicateAttacks, minReadTime, minWarningTime), sequenceChance,
+            randomAttacks, sequences);
     }
 
     private AttackDefinition DefinitionOf(AttackDefinitionAssetBase asset,

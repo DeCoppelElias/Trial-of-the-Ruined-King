@@ -38,8 +38,7 @@ so the arena it was checked on is the one it plays on. The wait is in the
 
 ## Timing floors
 
-Two floors hold at the smallest timing multiplier the run settings allow,
-where every time is shortest.
+Two floors hold for every attack at every timing multiplier.
 
 - Read time, from an attack spawning to its first Impact, is at least 0.5
   seconds: one choice reaction to see what spawned and pick a direction.
@@ -50,7 +49,20 @@ where every time is shortest.
 Both are sums of stage lengths. Travel inside an Impact before a tile hurts
 is not counted, which is conservative and small for every current attack.
 
-An attack that breaks a floor still plays. A floor is tuning, unlike broken
-content, which stops the game under the [attacks](attacks.md) decision. One
-check in the domain logs a warning at startup and fails a test, so an unfair
-attack can be played while it is tuned but not merged.
+The game holds the floors itself. After the multiplier scales an attack's
+stages, a warning time under its floor is lengthened in the Warning before
+that Impact, or in the last Commit when no Warning came since the last Impact,
+and a read time still under its floor is lengthened in the
+Telegraph. An attack is authored at its natural length, so it plays as written
+early in a run and only gains back what a floor would lose late. Floors that
+only warned were rejected because each attack had to be slow early to stay
+fair at the top. Scaling only the stages outside the warning time was
+rejected because the warning would then never get shorter.
+
+An Impact under the warning floor with neither a Warning nor a Commit since
+the last Impact or Recovery has nothing to lengthen. It is broken content and
+stops the game at startup.
+
+Inside a sequence, lengthening one attack moves its strike against the
+others. A sequence that strikes in sync mixes only attacks the floors hold
+alike, or that stay above the floors at the smallest multiplier.

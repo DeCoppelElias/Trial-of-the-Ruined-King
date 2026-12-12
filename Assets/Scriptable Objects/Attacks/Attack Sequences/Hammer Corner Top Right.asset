@@ -10,9 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 833ee171d2ab8a546b7852967b308a2d, type: 3}
-  m_Name: Hammer Corner Top Right Easy
+  m_Name: Hammer Corner Top Right
   m_EditorClassIdentifier: Gameplay::AttackSequenceDefinition
-  sequenceName: Hammer Corner Top Right Easy
+  sequenceName: Hammer Corner Top Right
+  intensity: 1
+  unlockDifficulty: 0
   steps:
   - definition: {fileID: 11400000, guid: fe05801c4ef691b4e9b6c50e5aff449c, type: 2}
     delayFromStart: 0

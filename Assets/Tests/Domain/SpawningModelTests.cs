@@ -28,8 +28,8 @@ namespace Domain.Tests
 
             Assert.AreEqual(0.25f, fairness.MinFreeShare);
             Assert.IsTrue(fairness.BlockDuplicates);
-            Assert.AreEqual(0.5f, fairness.MinReadTime);
-            Assert.AreEqual(0.2f, fairness.MinWarningTime);
+            Assert.AreEqual(0.5f, fairness.Floors.ReadTime);
+            Assert.AreEqual(0.2f, fairness.Floors.WarningTime);
         }
 
         [Test]
@@ -53,6 +53,26 @@ namespace Domain.Tests
         }
 
         [Test]
+        public void Sequence_KeepsItsRating()
+        {
+            var sequence = new AttackSequence("rated", Intensity.Heavy, 0.3f,
+                new[] { new SequenceStep(0f, TestSettings.HammerDef(_arena), TestSettings.Hammer(0, 0)) });
+
+            Assert.AreEqual(Intensity.Heavy, sequence.Intensity);
+            Assert.AreEqual(0.3f, sequence.UnlockDifficulty);
+        }
+
+        [Test]
+        public void Sequence_WithAnUnlockDifficultyOutsideTheCurve_Throws()
+        {
+            var steps = new[] { new SequenceStep(0f, TestSettings.HammerDef(_arena), TestSettings.Hammer(0, 0)) };
+
+            Assert.Throws<ArgumentException>(() => new AttackSequence("early", Intensity.Light, -0.1f, steps));
+            Assert.Throws<ArgumentException>(() => new AttackSequence("late", Intensity.Light, 1.1f, steps));
+            Assert.Throws<ArgumentException>(() => new AttackSequence("broken", Intensity.Light, float.NaN, steps));
+        }
+
+        [Test]
         public void Sequence_OrdersItsStepsByDelay()
         {
             var sequence = TestSettings.Sequence(_arena, (2f, TestSettings.Hammer(0, 0)), (1f, TestSettings.Hammer(1, 1)));
@@ -61,27 +81,51 @@ namespace Domain.Tests
         }
 
         [Test]
-        public void Difficulty_RisesOverTheRampThenStays()
+        public void Difficulty_HoldsAtZero_ThenEasesOutToItsTop()
         {
-            var curve = new DifficultyCurve(10f, 3f, 1f, 1f, 0.5f);
+            var curve = new DifficultyCurve(30f, 180f, 3f, 1f, 1f, 0.5f);
 
             Assert.AreEqual(0f, curve.LevelAt(0f));
-            Assert.AreEqual(0.5f, curve.LevelAt(5f));
-            Assert.AreEqual(1f, curve.LevelAt(20f));
+            Assert.AreEqual(0f, curve.LevelAt(30f));
+            Assert.AreEqual(0.36f, curve.LevelAt(60f), 1e-5f);
+            Assert.AreEqual(0.84f, curve.LevelAt(120f), 1e-5f);
+            Assert.AreEqual(1f, curve.LevelAt(180f));
+            Assert.AreEqual(1f, curve.LevelAt(500f), "it stays at its top");
             Assert.AreEqual(2f, curve.GapAt(0.5f), 1e-5f);
             Assert.AreEqual(0.75f, curve.MultiplierAt(0.5f), 1e-5f);
         }
 
         [Test]
-        public void Difficulty_WithNoRamp_IsAtItsHardest()
+        public void Difficulty_WithNoHoldOrRamp_IsAtItsTop()
         {
-            Assert.AreEqual(1f, new DifficultyCurve(0f, 3f, 1f, 1f, 0.5f).LevelAt(0f));
+            Assert.AreEqual(1f, new DifficultyCurve(0f, 0f, 3f, 1f, 1f, 0.5f).LevelAt(0f));
+        }
+
+        [Test]
+        public void Difficulty_WithItsTopAtTheEndOfTheHold_StepsFromZeroToOne()
+        {
+            var curve = new DifficultyCurve(30f, 30f, 3f, 1f, 1f, 0.5f);
+
+            Assert.AreEqual(0f, curve.LevelAt(29.9f));
+            Assert.AreEqual(1f, curve.LevelAt(30f));
+        }
+
+        [Test]
+        public void Difficulty_WithANegativeHold_Throws()
+        {
+            Assert.Throws<ArgumentException>(() => new DifficultyCurve(-1f, 10f, 3f, 1f, 1f, 1f));
+        }
+
+        [Test]
+        public void Difficulty_WithItsTopBeforeTheHoldEnds_Throws()
+        {
+            Assert.Throws<ArgumentException>(() => new DifficultyCurve(30f, 20f, 3f, 1f, 1f, 1f));
         }
 
         [Test]
         public void Difficulty_WithAGapOfZero_Throws()
         {
-            Assert.Throws<ArgumentException>(() => new DifficultyCurve(10f, 0f, 1f, 1f, 1f));
+            Assert.Throws<ArgumentException>(() => new DifficultyCurve(0f, 10f, 0f, 1f, 1f, 1f));
         }
 
         [Test]
@@ -98,9 +142,26 @@ namespace Domain.Tests
         public void SpawnSettings_WithASequenceTimingBroken_Throws()
         {
             var broken = TestSettings.HammerDef(_arena, TestSettings.OneStrike(1f, 0.5f, 0f, 0f, 0.5f));
-            var sequence = new AttackSequence("broken", new[] { new SequenceStep(0f, broken, TestSettings.Hammer(0, 0)) });
+            var sequence = new AttackSequence("broken", Intensity.Medium, 0f, new[] { new SequenceStep(0f, broken, TestSettings.Hammer(0, 0)) });
 
             Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, sequences: new[] { sequence }));
+        }
+
+        [Test]
+        public void SpawnSettings_WithAnImpactTheWarningFloorCannotHold_Throws()
+        {
+            var stages = new[]
+            {
+                new TimedStage(AttackStage.Telegraph, 1f), new TimedStage(AttackStage.Warning, 0.5f),
+                new TimedStage(AttackStage.Impact, 0.25f), new TimedStage(AttackStage.Impact, 0.25f),
+                new TimedStage(AttackStage.Recovery, 0.5f)
+            };
+            var twice = TestSettings.HammerDef(_arena, stages);
+
+            Assert.DoesNotThrow(() => TestSettings.Spawn(_arena, randomAttacks: new[] { twice }));
+            var error = Assert.Throws<ArgumentException>(() =>
+                TestSettings.Spawn(_arena, randomAttacks: new[] { twice }, minWarningTime: 0.2f));
+            StringAssert.Contains("hammer", error.Message);
         }
 
         [Test]
@@ -168,7 +229,7 @@ namespace Domain.Tests
         [Test]
         public void Difficulty_WithAGapShorterThanAStep_Throws()
         {
-            Assert.Throws<ArgumentException>(() => new DifficultyCurve(10f, 3f, 0.001f, 1f, 1f));
+            Assert.Throws<ArgumentException>(() => new DifficultyCurve(0f, 10f, 3f, 0.001f, 1f, 1f));
         }
 
         [Test]
@@ -176,7 +237,7 @@ namespace Domain.Tests
         {
             Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, minOffset: float.NaN));
             Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, minFreeShare: float.NaN));
-            Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, randomAttackWeight: float.NaN));
+            Assert.Throws<ArgumentException>(() => TestSettings.Spawn(_arena, sequenceChance: float.NaN));
             Assert.Throws<ArgumentException>(() => new CoinSettings(1f, float.NaN, 1));
         }
 
@@ -196,7 +257,7 @@ namespace Domain.Tests
         {
             var step = new SequenceStep(0f, TestSettings.HammerDef(_arena), new SpearPlacement(SpearDirection.LeftToRight, 0));
 
-            var error = Assert.Throws<ArgumentException>(() => new AttackSequence("mixed", new[] { step }));
+            var error = Assert.Throws<ArgumentException>(() => new AttackSequence("mixed", Intensity.Medium, 0f, new[] { step }));
 
             StringAssert.Contains("step 0", error.Message);
         }
@@ -206,7 +267,7 @@ namespace Domain.Tests
         {
             var step = new SequenceStep(0f, null, TestSettings.Hammer(0, 0));
 
-            Assert.Throws<ArgumentException>(() => new AttackSequence("empty", new[] { step }));
+            Assert.Throws<ArgumentException>(() => new AttackSequence("empty", Intensity.Medium, 0f, new[] { step }));
         }
 
         [Test]

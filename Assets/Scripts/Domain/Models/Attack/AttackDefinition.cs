@@ -23,10 +23,14 @@ namespace Domain.Models
             Stages = Array.AsReadOnly(_stages);
         }
 
-        // Throws when the stages break a rule at this multiplier.
-        public AttackStages StagesAt(float multiplier)
+        // Scales every stage, then holds the floors. Throws when the stages break a rule.
+        public AttackStages StagesAt(float multiplier, TimingFloors floors)
         {
-            return new AttackStages(_stages.Select(stage => new TimedStage(stage.Stage, stage.Duration * multiplier)).ToList());
+            if (floors == null) throw new ArgumentNullException(nameof(floors));
+            var scaled = _stages.Select(stage => new TimedStage(stage.Stage, stage.Duration * multiplier)).ToList();
+            // Checked before the floors, so broken content is named by its own fault.
+            new AttackStages(scaled);
+            return new AttackStages(floors.Hold(scaled));
         }
 
         // Throws when this definition cannot build an attack there.
@@ -37,18 +41,18 @@ namespace Domain.Models
             if (!placement.FitsIn(Arena)) throw new ArgumentException($"{placement} is outside the arena");
         }
 
-        public Attack Build(Placement placement, float multiplier)
+        public Attack Build(Placement placement, float multiplier, TimingFloors floors)
         {
             CheckPlacement(placement);
-            Attack attack = Create(placement, StagesAt(multiplier));
+            Attack attack = Create(placement, StagesAt(multiplier, floors));
             attack.Definition = this;
             return attack;
         }
 
         // Rolls a place the rule allows, or returns null when it leaves none.
-        public Attack CreateRandomAttack(float multiplier, PlacementRule rule, RandomSource random)
+        public Attack CreateRandomAttack(float multiplier, TimingFloors floors, PlacementRule rule, RandomSource random)
         {
-            AttackStages stages = StagesAt(multiplier);
+            AttackStages stages = StagesAt(multiplier, floors);
             var candidates = new List<Attack>();
             foreach (Placement placement in RandomPlacements())
             {

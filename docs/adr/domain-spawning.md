@@ -20,11 +20,12 @@ A wave that rolls a sequence waits until no active attack can still hurt
 before its first attack spawns, so the gap before a sequence can stretch. The
 [fairness](fairness.md) decision says why.
 
-The difficulty is a level from 0 to 1 read from the game time since
-`FinishIntro`, and both the gap and the attack timing multiplier come from
-it. A wave reads the level once when it is due and keeps it to its end, for
-every step delay, every attack's stages and the offsets inside a burst. A
-sequence then plays exactly as authored, scaled evenly.
+How the difficulty rises and what a wave's Intensity does are in the
+[difficulty and intensity](difficulty-and-intensity.md) decision. A wave reads
+the difficulty and its Intensity once when it is due and keeps them to its
+end, for every step delay, every attack's stages and the offsets inside a
+burst. A
+sequence then plays exactly as authored, scaled evenly before the floors.
 
 ## Exact spawn times
 

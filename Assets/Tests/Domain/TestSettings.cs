@@ -80,15 +80,17 @@ namespace Domain.Tests
         public static SpawnSettings QuietSpawn(IArena arena) => Spawn(arena, initialDelay: 1e6f);
 
         public static SpawnSettings Spawn(IArena arena, float initialDelay = 1f, float startGap = 3f, float endGap = 3f,
-            float startMultiplier = 1f, float endMultiplier = 1f, float ramp = 100f, int minBurst = 1, int maxBurst = 1,
-            float minOffset = 0f, float maxOffset = 0f, float minFreeShare = 0f, float randomAttackWeight = 1f,
+            float startMultiplier = 1f, float endMultiplier = 1f, float ramp = 100f, int burstTop = 1, int endBurstTop = -1,
+            float minOffset = 0f, float maxOffset = 0f, float heavyOffsetShare = 1f, float cycleLength = 0f,
+            float topChance = 0.6f, float minFreeShare = 0f, float sequenceChance = 0f,
             IEnumerable<AttackDefinition> randomAttacks = null, IEnumerable<AttackSequence> sequences = null,
             bool blockDuplicates = false, float minReadTime = 0f, float minWarningTime = 0f)
         {
             return new SpawnSettings(initialDelay,
-                new DifficultyCurve(ramp, startGap, endGap, startMultiplier, endMultiplier),
-                minBurst, maxBurst, minOffset, maxOffset,
-                new FairnessSettings(minFreeShare, blockDuplicates, minReadTime, minWarningTime), randomAttackWeight,
+                new DifficultyCurve(0f, ramp, startGap, endGap, startMultiplier, endMultiplier),
+                new IntensityCycle(cycleLength, topChance),
+                new BurstSettings(burstTop, endBurstTop < 0 ? burstTop : endBurstTop, minOffset, maxOffset, heavyOffsetShare),
+                new FairnessSettings(minFreeShare, blockDuplicates, minReadTime, minWarningTime), sequenceChance,
                 randomAttacks ?? new AttackDefinition[] { HammerDef(arena) },
                 sequences ?? Enumerable.Empty<AttackSequence>());
         }
@@ -96,9 +98,15 @@ namespace Domain.Tests
         // Each step gets the hammer or the spear definition, whichever places it.
         public static AttackSequence Sequence(IArena arena, params (float delay, Placement placement)[] steps)
         {
+            return RatedSequence(arena, Intensity.Heavy, 0f, steps);
+        }
+
+        public static AttackSequence RatedSequence(IArena arena, Intensity intensity, float unlockDifficulty,
+            params (float delay, Placement placement)[] steps)
+        {
             AttackDefinition hammer = HammerDef(arena);
             AttackDefinition spear = SpearDef(arena);
-            return new AttackSequence("test", steps.Select(step =>
+            return new AttackSequence("test", intensity, unlockDifficulty, steps.Select(step =>
                 new SequenceStep(step.delay, step.placement is SpearPlacement ? spear : hammer, step.placement)));
         }
     }

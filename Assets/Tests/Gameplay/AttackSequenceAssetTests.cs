@@ -46,8 +46,9 @@ namespace Gameplay.Tests
         // At both ends of the run's difficulty, as building the run checks for listed assets.
         private static void AssertStagesHoldAcrossTheRun(RunSettings settings, AttackDefinition definition)
         {
-            Assert.DoesNotThrow(() => definition.StagesAt(settings.attackTimingMultiplier));
-            Assert.DoesNotThrow(() => definition.StagesAt(settings.minAttackTimingMultiplier));
+            var floors = new TimingFloors(settings.minReadTime, settings.minWarningTime);
+            Assert.DoesNotThrow(() => definition.StagesAt(settings.attackTimingMultiplier, floors));
+            Assert.DoesNotThrow(() => definition.StagesAt(settings.minAttackTimingMultiplier, floors));
         }
 
         [Test]
@@ -115,18 +116,6 @@ namespace Gameplay.Tests
         }
 
         [Test]
-        public void RunSettings_EveryAttackMeetsTheTimingFloors()
-        {
-            var settings = LoadRunSettings();
-            var arena = new RectangleArena(settings.arenaWidth, settings.arenaHeight);
-            SpawnSettings spawn = settings.BuildSpawnSettings(settings.BuildAttackDefinitions(arena, settings.playerHitWidth));
-
-            IReadOnlyList<string> breaks = TimingFloors.Breaks(spawn);
-
-            Assert.IsEmpty(breaks, string.Join("\n", breaks));
-        }
-
-        [Test]
         public void TheRunSettingsAsset_BuildsItsHolds()
         {
             RunSettings settings = LoadRunSettings();
@@ -137,12 +126,39 @@ namespace Gameplay.Tests
             Assert.AreEqual(settings.deathRamp, holds.DeathRamp);
         }
 
+        // Every sequence asset can appear in a run.
+        [Test]
+        public void RunSettings_ListsEverySequence()
+        {
+            var listed = LoadRunSettings().attackSequences.Select(AssetDatabase.GetAssetPath);
+
+            CollectionAssert.AreEquivalent(AllSequences().Select(data => (string)data.Arguments[0]), listed);
+        }
+
+        // A mistyped rating line loads silently as medium, or unlocked from the start.
+        [TestCase("Top To Bottom", Intensity.Light, 0f)]
+        [TestCase("Bottom To Top", Intensity.Light, 0f)]
+        [TestCase("Alternating Rows", Intensity.Medium, 0f)]
+        [TestCase("Hammer Corner Top Right", Intensity.Medium, 0f)]
+        [TestCase("Alternating Columns", Intensity.Medium, 0.2f)]
+        [TestCase("4 Corners", Intensity.Heavy, 0.3f)]
+        [TestCase("4 Corners Twice", Intensity.Heavy, 0.5f)]
+        public void Sequence_LoadsItsRating(string name, Intensity intensity, float unlockDifficulty)
+        {
+            var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(
+                $"Assets/Scriptable Objects/Attacks/Attack Sequences/{name}.asset");
+
+            Assert.IsNotNull(sequence, $"no sequence asset named {name}");
+            Assert.AreEqual(intensity, sequence.intensity);
+            Assert.AreEqual(unlockDifficulty, sequence.unlockDifficulty, 1e-5f);
+        }
+
         // Grid positions are serialized by field name inside the placements.
         [Test]
         public void HammerPositions_LoadFromTheAsset()
         {
             var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(
-                "Assets/Scriptable Objects/Attacks/Attack Sequences/Hammer Corner Top Right Easy.asset");
+                "Assets/Scriptable Objects/Attacks/Attack Sequences/Hammer Corner Top Right.asset");
 
             var positions = sequence.steps
                 .Select(step => step.placement)

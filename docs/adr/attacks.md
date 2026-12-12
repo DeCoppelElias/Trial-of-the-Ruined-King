@@ -34,7 +34,7 @@ same answer.
 Warning is a stage with its own length, not a moment at the end of
 Telegraph, because it starts the player's time to react to the exact tiles.
 That time runs through Commit to the Impact, and the
-[fairness](fairness.md) decision sets its floor from the stage lengths.
+[fairness](fairness.md) decision holds it at a floor.
 
 A stage list is valid only when it starts with one Telegraph and has no other,
 ends with Recovery, has a Warning before every Impact since the start or the
@@ -94,7 +94,8 @@ attack was built from, never by the attack's type, so adding an attack adds
 no case to any lookup.
 
 An asset authors its timing as a stage list, and the difficulty multiplier
-scales every stage in it. An attack that needs other timing is a second asset,
+scales every stage in it. The [fairness](fairness.md) floors then lengthen a
+Warning or the Telegraph that fell under them. An attack that needs other timing is a second asset,
 never a setting inside a sequence.
 
 An attack placement says where an attack goes on the arena and which way it faces.
@@ -104,7 +105,9 @@ its own placement, written for one arena size. Both paths end in the same
 build.
 
 A sequence step names an attack asset, its delay from the start of the
-sequence, and a placement.
+sequence, and a placement. A sequence also holds its Intensity and unlock
+difficulty, under the [difficulty and intensity](difficulty-and-intensity.md)
+decision.
 
 Broken content stops the game at startup, naming the asset, and the sequence
 and step where there is one. Every attack and sequence is built at the

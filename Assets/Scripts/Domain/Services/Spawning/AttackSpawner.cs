@@ -1,16 +1,19 @@
 using Domain.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Domain.Services
 {
-    // Spawns waves in game time. A wave is never cancelled, reads the difficulty once when
-    // it is due, and every attack spawns at its exact scheduled moment. Its step runs after
-    // the attacks advance. A sequence waits until no active attack can hurt. See
-    // docs/adr/domain-spawning.md and docs/adr/fairness.md.
+    // Spawns waves in game time. A wave is never cancelled, reads the difficulty and its
+    // Intensity once when it is due, and every attack spawns at its exact scheduled moment.
+    // Its step runs after the attacks advance. A sequence waits until no active attack can
+    // hurt. See docs/adr/domain-spawning.md, docs/adr/difficulty-and-intensity.md and
+    // docs/adr/fairness.md.
     public class AttackSpawner
     {
-        // Absorbs float error so a spawn scheduled on a step boundary lands on that step.
+        // Absorbs float error so a spawn scheduled on a step boundary lands on that step, and
+        // a sequence unlocks at exactly its unlock difficulty.
         private const float Tolerance = 1e-5f;
 
         private readonly SpawnSettings _settings;
@@ -23,6 +26,7 @@ namespace Domain.Services
         private float _now;
         private float _nextWaveAt;
         private float _waveGap;
+        private float _cycleStart;
 
         public bool IsRunning { get; private set; }
 
@@ -39,6 +43,7 @@ namespace Domain.Services
             IsRunning = true;
             _now = 0f;
             _nextWaveAt = _settings.InitialDelay;
+            _cycleStart = 0f;
             _wave.Clear();
             _next = 0;
         }
@@ -86,9 +91,13 @@ namespace Domain.Services
             _wave.Clear();
             _next = 0;
 
-            if (ShouldPlaySequence())
+            float inCycle = at - _cycleStart;
+            Intensity intensity = _settings.IntensityCycle.At(inCycle, _random);
+            if (_settings.IntensityCycle.IsPeak(inCycle)) _cycleStart = at;
+
+            AttackSequence sequence = PickSequence(intensity, level);
+            if (sequence != null)
             {
-                AttackSequence sequence = _random.Pick(_settings.Sequences);
                 float quiet = TimeUntilQuiet();
                 float start = quiet > 0f ? Math.Max(at, _now + quiet) : at;
                 foreach (SequenceStep step in sequence.Steps)
@@ -96,11 +105,11 @@ namespace Domain.Services
             }
             else
             {
-                int count = _random.Range(_settings.MinBurst, _settings.MaxBurst + 1);
+                int count = _settings.Bursts.SizeFor(intensity, level, _random);
                 float time = at;
                 for (int i = 0; i < count; i++)
                 {
-                    if (i > 0) time += _random.Range(_settings.MinOffset, _settings.MaxOffset) * multiplier;
+                    if (i > 0) time += _settings.Bursts.OffsetFor(intensity, _random) * multiplier;
                     _wave.Add(ScheduledSpawn.Random(time, multiplier));
                 }
             }
@@ -114,15 +123,21 @@ namespace Domain.Services
             return longest;
         }
 
-        private bool ShouldPlaySequence()
+        // Null when the wave rolls a burst, or no sequence of its Intensity is unlocked yet.
+        private AttackSequence PickSequence(Intensity intensity, float level)
         {
-            return _settings.Sequences.Count > 0 && _random.Value() > _settings.RandomAttackWeight;
+            if (_settings.Sequences.Count == 0 || !(_random.Value() < _settings.SequenceChance)) return null;
+
+            var fitting = _settings.Sequences
+                .Where(sequence => sequence.Intensity == intensity && sequence.UnlockDifficulty <= level + Tolerance)
+                .ToList();
+            return fitting.Count > 0 ? _random.Pick(fitting) : null;
         }
 
         private void Spawn(ScheduledSpawn due)
         {
             Attack attack = due.Definition != null
-                ? due.Definition.Build(due.Placement, due.Multiplier)
+                ? due.Definition.Build(due.Placement, due.Multiplier, _settings.Fairness.Floors)
                 : CreateRandomAttack(due.Multiplier);
 
             // No room left: the burst comes out smaller.
@@ -136,7 +151,7 @@ namespace Domain.Services
             AttackDefinition definition = _random.Pick(_settings.RandomAttacks);
             FairnessSettings fairness = _settings.Fairness;
             var rule = new PlacementRule(_attacks.GetActiveAttacks(), _arena, fairness.MinFreeShare, fairness.BlockDuplicates);
-            return definition.CreateRandomAttack(multiplier, rule, _random);
+            return definition.CreateRandomAttack(multiplier, fairness.Floors, rule, _random);
         }
 
         private readonly struct ScheduledSpawn

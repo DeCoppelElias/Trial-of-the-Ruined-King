@@ -3,16 +3,18 @@ using System;
 namespace Domain.Models
 {
     // How hard the run is: a level from 0 to 1 over the game time since the intro ended,
-    // and the wave gap and attack timing multiplier at a level. See docs/adr/domain-spawning.md.
+    // held at 0, then eased out to its top, and the wave gap and attack timing multiplier
+    // at a level. See docs/adr/difficulty-and-intensity.md.
     public sealed class DifficultyCurve
     {
-        public float RampDuration { get; }
+        public float HoldDuration { get; }
+        public float TopAt { get; }
         public float StartGap { get; }
         public float EndGap { get; }
         public float StartMultiplier { get; }
         public float EndMultiplier { get; }
 
-        public DifficultyCurve(float rampDuration, float startGap, float endGap, float startMultiplier, float endMultiplier)
+        public DifficultyCurve(float holdDuration, float topAt, float startGap, float endGap, float startMultiplier, float endMultiplier)
         {
             // A gap shorter than a step could round away against the run's elapsed time and
             // start waves forever within one step.
@@ -21,10 +23,13 @@ namespace Domain.Models
                 throw new ArgumentException($"The time between waves must be at least one step ({step} s)");
             if (!(startMultiplier > 0f) || !(endMultiplier > 0f))
                 throw new ArgumentException("The attack timing multiplier must be above 0");
-            if (float.IsNaN(rampDuration) || rampDuration < 0f)
-                throw new ArgumentException("The difficulty ramp cannot be negative");
+            if (!(holdDuration >= 0f) || float.IsInfinity(holdDuration))
+                throw new ArgumentException("The difficulty hold must be a number of at least 0");
+            if (!(topAt >= holdDuration) || float.IsInfinity(topAt))
+                throw new ArgumentException("The difficulty reaches its top no earlier than its hold ends");
 
-            RampDuration = rampDuration;
+            HoldDuration = holdDuration;
+            TopAt = topAt;
             StartGap = startGap;
             EndGap = endGap;
             StartMultiplier = startMultiplier;
@@ -33,8 +38,11 @@ namespace Domain.Models
 
         public float LevelAt(float elapsed)
         {
-            if (RampDuration <= 0f) return 1f;
-            return Math.Clamp(elapsed / RampDuration, 0f, 1f);
+            if (TopAt <= HoldDuration) return elapsed >= TopAt ? 1f : 0f;
+
+            float progress = Math.Clamp((elapsed - HoldDuration) / (TopAt - HoldDuration), 0f, 1f);
+            float left = 1f - progress;
+            return 1f - left * left;
         }
 
         public float GapAt(float level) => StartGap + (EndGap - StartGap) * level;

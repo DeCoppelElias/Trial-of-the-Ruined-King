@@ -77,8 +77,9 @@ plan, through `superpowers:requesting-code-review`. It lists every finding
 with its severity (important, nit or pre-existing) and a proposed fix.
 EliasDeCoppel approves the fixes or comments on them, and nothing is fixed
 before that. A new review then covers the fix commits and the code they
-touch, and rounds repeat until one finds nothing important. EliasDeCoppel
-plays the game once more after the last round.
+touch, and rounds repeat until one finds nothing important. Only then does
+EliasDeCoppel play the game, so a plan puts its play check after the review,
+never before it.
 
 When a roadmap entry's code is written, or EliasDeCoppel asks to wrap it up,
 finish it with `groundwork:finishing-a-roadmap-entry` before any general
