@@ -138,10 +138,16 @@ namespace Gameplay.Tests
         // A mistyped rating line loads silently as medium, or unlocked from the start.
         [TestCase("Top To Bottom", Intensity.Light, 0f)]
         [TestCase("Bottom To Top", Intensity.Light, 0f)]
+        [TestCase("Column Sweep", Intensity.Light, 0f)]
+        [TestCase("Hammer Echo", Intensity.Light, 0f)]
+        [TestCase("Hammer Lane", Intensity.Light, 0f)]
         [TestCase("Alternating Rows", Intensity.Medium, 0f)]
-        [TestCase("Hammer Corner Top Right", Intensity.Medium, 0f)]
+        [TestCase("Hammer Zigzag", Intensity.Medium, 0f)]
         [TestCase("Alternating Columns", Intensity.Medium, 0.2f)]
-        [TestCase("4 Corners", Intensity.Heavy, 0.3f)]
+        [TestCase("Pincer", Intensity.Medium, 0.2f)]
+        [TestCase("4 Corners", Intensity.Heavy, 0f)]
+        [TestCase("Closing Walls", Intensity.Heavy, 0f)]
+        [TestCase("Crossfire", Intensity.Heavy, 0.3f)]
         [TestCase("4 Corners Twice", Intensity.Heavy, 0.5f)]
         public void Sequence_LoadsItsRating(string name, Intensity intensity, float unlockDifficulty)
         {
@@ -158,7 +164,7 @@ namespace Gameplay.Tests
         public void HammerPositions_LoadFromTheAsset()
         {
             var sequence = AssetDatabase.LoadAssetAtPath<AttackSequenceDefinition>(
-                "Assets/Scriptable Objects/Attacks/Attack Sequences/Hammer Corner Top Right.asset");
+                "Assets/Scriptable Objects/Attacks/Attack Sequences/Hammer Zigzag.asset");
 
             var positions = sequence.steps
                 .Select(step => step.placement)

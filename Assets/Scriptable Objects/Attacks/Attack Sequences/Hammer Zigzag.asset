@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 833ee171d2ab8a546b7852967b308a2d, type: 3}
+  m_Name: Hammer Zigzag
+  m_EditorClassIdentifier: Gameplay::AttackSequenceDefinition
+  sequenceName: Hammer Zigzag
+  intensity: 1
+  unlockDifficulty: 0
+  steps:
+  - definition: {fileID: 11400000, guid: fe05801c4ef691b4e9b6c50e5aff449c, type: 2}
+    delayFromStart: 0
+    placement:
+      rid: 3798220545572471226
+  - definition: {fileID: 11400000, guid: fe05801c4ef691b4e9b6c50e5aff449c, type: 2}
+    delayFromStart: 0.5
+    placement:
+      rid: 3798220545572471228
+  - definition: {fileID: 11400000, guid: fe05801c4ef691b4e9b6c50e5aff449c, type: 2}
+    delayFromStart: 1
+    placement:
+      rid: 3798220545572471227
+  references:
+    version: 2
+    RefIds:
+    - rid: 3798220545572471226
+      type: {class: HammerPlacement, ns: Domain.Models, asm: Domain}
+      data:
+        Middle:
+          GridX: 0
+          GridY: 0
+        Direction: 0
+    - rid: 3798220545572471227
+      type: {class: HammerPlacement, ns: Domain.Models, asm: Domain}
+      data:
+        Middle:
+          GridX: 0
+          GridY: 2
+        Direction: 0
+    - rid: 3798220545572471228
+      type: {class: HammerPlacement, ns: Domain.Models, asm: Domain}
+      data:
+        Middle:
+          GridX: 2
+          GridY: 1
+        Direction: 1
