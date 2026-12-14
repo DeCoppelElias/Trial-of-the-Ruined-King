@@ -46,7 +46,6 @@ Attack system:
 - [Grace window](grace-window.md): forgive a hit when danger arrives under a standing player who leaves in time.
 - [Travel time](travel-time.md): count travel inside an Impact in the timing floors.
 - [Sequence wait](sequence-wait.md): let a sequence start while leftovers stop hurting before its first danger.
-- [New sequences](new-sequences.md): about six more sequences, mixed spear and hammer ones among them.
 - [Attack frequency](attack-frequency.md): when and how often each attack appears, by unlock difficulty and weight.
 - [Attack variants](attack-variants.md): harder versions of existing attacks, such as a hammer that strikes twice.
 - [Gaps by Intensity](intensity-gaps.md): a longer gap after an Intensity peak, if the top feels like one long peak.
