@@ -57,8 +57,9 @@ Random attacks are picked evenly.
 
 The author rates each sequence with an Intensity and an unlock difficulty, the
 Difficulty from which it can appear. Two measures guide the rating: the
-fewest tiles left safe at its worst moment, and how much of the arena is
-marked over its length. A wave rolls for a sequence at a set chance, starting
+fewest moves that survive it from the start tile that needs the most, and the
+fewest tiles left safe at its worst moment. A sequence takes the heavier of
+the two ratings. A wave rolls for a sequence at a set chance, starting
 at 20%. It then picks among the sequences of its Intensity unlocked at the
 current Difficulty, and plays a burst when none fits. A sequence has no top
 level, since easy sequences at top speed are the light waves of a late run.

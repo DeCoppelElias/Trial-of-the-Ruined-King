@@ -22,9 +22,4 @@ tool that is deleted afterwards, and the run settings.
 
 ## Open questions
 
-- Which designs? Each is drawn as a grid timeline for approval first.
-- Does the rating guide, the fewest safe tiles and the marked area over time,
-  become a test or stay a guide?
-- A mixed sequence that strikes in sync must keep its attacks above the
-  [fairness](../adr/fairness.md) floors at the fastest timing. Which designs
-  does that rule out?
+None. The grill settled them.
