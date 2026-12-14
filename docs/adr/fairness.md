@@ -64,5 +64,5 @@ the last Impact or Recovery has nothing to lengthen. It is broken content and
 stops the game at startup.
 
 Inside a sequence, lengthening one attack moves its strike against the
-others. A sequence that strikes in sync mixes only attacks the floors hold
-alike, or that stay above the floors at the smallest multiplier.
+others. A sequence may mix attacks the floors hold differently as long as
+the drift never makes it harder, so it only ever gives the player more time.

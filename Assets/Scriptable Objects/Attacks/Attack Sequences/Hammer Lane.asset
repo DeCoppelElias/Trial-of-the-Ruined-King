@@ -10,45 +10,41 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 833ee171d2ab8a546b7852967b308a2d, type: 3}
-  m_Name: Hammer Corner Top Right
+  m_Name: Hammer Lane
   m_EditorClassIdentifier: Gameplay::AttackSequenceDefinition
-  sequenceName: Hammer Corner Top Right
-  intensity: 1
+  sequenceName: Hammer Lane
+  intensity: 0
   unlockDifficulty: 0
   steps:
   - definition: {fileID: 11400000, guid: fe05801c4ef691b4e9b6c50e5aff449c, type: 2}
     delayFromStart: 0
     placement:
-      rid: 3798220545572471226
-  - definition: {fileID: 11400000, guid: fe05801c4ef691b4e9b6c50e5aff449c, type: 2}
-    delayFromStart: 0.5
+      rid: 8926599887209365509
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
+    delayFromStart: 2.3
     placement:
-      rid: 3798220545572471228
-  - definition: {fileID: 11400000, guid: fe05801c4ef691b4e9b6c50e5aff449c, type: 2}
-    delayFromStart: 1
+      rid: 8926599887209365510
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
+    delayFromStart: 3.5
     placement:
-      rid: 3798220545572471227
+      rid: 8926599887209365511
   references:
     version: 2
     RefIds:
-    - rid: 3798220545572471226
+    - rid: 8926599887209365509
       type: {class: HammerPlacement, ns: Domain.Models, asm: Domain}
       data:
         Middle:
           GridX: 0
-          GridY: 0
-        Direction: 0
-    - rid: 3798220545572471227
-      type: {class: HammerPlacement, ns: Domain.Models, asm: Domain}
-      data:
-        Middle:
-          GridX: 0
-          GridY: 2
-        Direction: 0
-    - rid: 3798220545572471228
-      type: {class: HammerPlacement, ns: Domain.Models, asm: Domain}
-      data:
-        Middle:
-          GridX: 2
           GridY: 1
-        Direction: 1
+        Direction: 0
+    - rid: 8926599887209365510
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
+      data:
+        Direction: 3
+        Line: 2
+    - rid: 8926599887209365511
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
+      data:
+        Direction: 2
+        Line: 1

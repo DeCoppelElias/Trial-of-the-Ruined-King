@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 833ee171d2ab8a546b7852967b308a2d, type: 3}
+  m_Name: Crossfire
+  m_EditorClassIdentifier: Gameplay::AttackSequenceDefinition
+  sequenceName: Crossfire
+  intensity: 2
+  unlockDifficulty: 0.3
+  steps:
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
+    delayFromStart: 0
+    placement:
+      rid: 8926599887209365517
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
+    delayFromStart: 0
+    placement:
+      rid: 8926599887209365518
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
+    delayFromStart: 1.2
+    placement:
+      rid: 8926599887209365519
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
+    delayFromStart: 1.2
+    placement:
+      rid: 8926599887209365520
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
+    delayFromStart: 2.4
+    placement:
+      rid: 8926599887209365521
+  - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
+    delayFromStart: 2.4
+    placement:
+      rid: 8926599887209365522
+  references:
+    version: 2
+    RefIds:
+    - rid: 8926599887209365517
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
+      data:
+        Direction: 0
+        Line: 1
+    - rid: 8926599887209365518
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
+      data:
+        Direction: 3
+        Line: 1
+    - rid: 8926599887209365519
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
+      data:
+        Direction: 1
+        Line: 2
+    - rid: 8926599887209365520
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
+      data:
+        Direction: 2
+        Line: 0
+    - rid: 8926599887209365521
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
+      data:
+        Direction: 0
+        Line: 0
+    - rid: 8926599887209365522
+      type: {class: SpearPlacement, ns: Domain.Models, asm: Domain}
+      data:
+        Direction: 3
+        Line: 2

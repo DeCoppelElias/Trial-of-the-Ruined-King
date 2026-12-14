@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gameplay::AttackSequenceDefinition
   sequenceName: 4 Corners
   intensity: 2
-  unlockDifficulty: 0.3
+  unlockDifficulty: 0
   steps:
   - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
     delayFromStart: 0

@@ -19,6 +19,10 @@ MonoBehaviour:
     GridY: 1
   playerHealth: 1
   playerHitWidth: 0.5
+  moveCooldown: 0.1
+  moveBufferMaxAge: 0.1
+  hitStop: 0.2
+  deathRamp: 0.3
   useFixedSeed: 0
   fixedSeed: 0
   initialDelay: 1
@@ -29,17 +33,6 @@ MonoBehaviour:
   difficultyHold: 30
   difficultyTopAt: 180
   sequenceChance: 0.2
-  intensityCycleLength: 25
-  intensityTopChance: 0.6
-  burstTopAtStart: 2
-  burstTopAtEnd: 4
-  minAttackOffset: 0.1
-  maxAttackOffset: 0.5
-  heavyOffsetShare: 0.375
-  minFreeArenaShare: 0.25
-  blockDuplicateAttacks: 1
-  minReadTime: 0.5
-  minWarningTime: 0.2
   attackDefinitions:
   - {fileID: 11400000, guid: fe05801c4ef691b4e9b6c50e5aff449c, type: 2}
   - {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
@@ -51,6 +44,24 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 676d46de4214381409db6d0167409e99, type: 2}
   - {fileID: 11400000, guid: c9e319b5a147c8f459dd8deca27c530f, type: 2}
   - {fileID: 11400000, guid: b6192d4e70c6c58439279679d1fa4437, type: 2}
+  - {fileID: 11400000, guid: 1a200119f72b4a046875c1af30e5288a, type: 2}
+  - {fileID: 11400000, guid: c87c86f24ff4d7f49a4c2e8b395a0bbc, type: 2}
+  - {fileID: 11400000, guid: ec9a71e821790064ebb3d878ed23b386, type: 2}
+  - {fileID: 11400000, guid: b2281005ea5da7f4f95e58b0aab8b58a, type: 2}
+  - {fileID: 11400000, guid: 4bd57a74a433f5044b4719cf58442a14, type: 2}
+  - {fileID: 11400000, guid: 420444665bc823c458674d22e6aecd86, type: 2}
+  - {fileID: 11400000, guid: d7cfdf56ef2f56c49813a73db922d83e, type: 2}
+  intensityCycleLength: 25
+  intensityTopChance: 0.6
+  burstTopAtStart: 2
+  burstTopAtEnd: 4
+  minAttackOffset: 0.1
+  maxAttackOffset: 0.5
+  heavyOffsetShare: 0.375
+  minFreeArenaShare: 0.25
+  blockDuplicateAttacks: 1
+  minReadTime: 0.5
+  minWarningTime: 0.2
   coinCooldown: 5
   coinMinDistanceFromPlayer: 3
   coinGoldValue: 1
