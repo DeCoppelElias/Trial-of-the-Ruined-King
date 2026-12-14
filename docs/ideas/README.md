@@ -17,6 +17,7 @@ The game:
 
 - [King commentary](king-commentary.md): the Ruined King comments on your play and warms up across runs.
 - [King story](king-story.md): the mad King's child or wife dodges him, hoping he sees what he does.
+- [Story campaign](story-campaign.md): a hidden story mode capped at a score, then endless mode from that score up.
 - [Realms](realms.md): environments with their own attacks, reached and unlocked by score.
 - [Gold spending](gold-spending.md): what gold buys.
 - [Playable characters](playable-characters.md): characters to unlock.
