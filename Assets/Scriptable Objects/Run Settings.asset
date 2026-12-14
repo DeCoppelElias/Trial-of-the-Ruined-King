@@ -50,6 +50,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b2281005ea5da7f4f95e58b0aab8b58a, type: 2}
   - {fileID: 11400000, guid: 4bd57a74a433f5044b4719cf58442a14, type: 2}
   - {fileID: 11400000, guid: 420444665bc823c458674d22e6aecd86, type: 2}
+  - {fileID: 11400000, guid: d7cfdf56ef2f56c49813a73db922d83e, type: 2}
   intensityCycleLength: 25
   intensityTopChance: 0.6
   burstTopAtStart: 2

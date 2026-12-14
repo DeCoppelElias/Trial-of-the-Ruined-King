@@ -145,6 +145,7 @@ namespace Gameplay.Tests
         [TestCase("Hammer Zigzag", Intensity.Medium, 0f)]
         [TestCase("Alternating Columns", Intensity.Medium, 0.2f)]
         [TestCase("Pincer", Intensity.Medium, 0.2f)]
+        [TestCase("Double Cross", Intensity.Medium, 0f)]
         [TestCase("4 Corners", Intensity.Heavy, 0f)]
         [TestCase("Closing Walls", Intensity.Heavy, 0f)]
         [TestCase("Crossfire", Intensity.Heavy, 0.3f)]

@@ -25,19 +25,19 @@ MonoBehaviour:
     placement:
       rid: 8926599887209365518
   - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
-    delayFromStart: 0.9
+    delayFromStart: 1.2
     placement:
       rid: 8926599887209365519
   - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
-    delayFromStart: 0.9
+    delayFromStart: 1.2
     placement:
       rid: 8926599887209365520
   - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
-    delayFromStart: 1.8
+    delayFromStart: 2.4
     placement:
       rid: 8926599887209365521
   - definition: {fileID: 11400000, guid: 470599f02f6e184469307d37d42eb955, type: 2}
-    delayFromStart: 1.8
+    delayFromStart: 2.4
     placement:
       rid: 8926599887209365522
   references:
