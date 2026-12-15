@@ -2,5 +2,14 @@
   "extraKnownMarketplaces": {
     "groundwork": { "source": { "source": "github", "repo": "DeCoppelElias/groundwork" } }
   },
-  "enabledPlugins": { "groundwork@groundwork": true }
+  "enabledPlugins": { "groundwork@groundwork": true },
+  "permissions": {
+    "deny": [
+      "mcp__unity-editor__create_script",
+      "mcp__unity-editor__delete_script",
+      "mcp__unity-editor__apply_text_edits",
+      "mcp__unity-editor__script_apply_edits",
+      "mcp__unity-editor__manage_script"
+    ]
+  }
 }
