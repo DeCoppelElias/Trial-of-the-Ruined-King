@@ -5,6 +5,7 @@
 # with the Unity editor closed. Some keys cannot be set from the package's own window.
 #
 #   pwsh tools/set-mcp-prefs.ps1
+$ErrorActionPreference = 'Stop'
 $key = 'HKCU:\Software\Unity Technologies\Unity Editor 5.x'
 
 function Get-PrefName([string]$name) {
@@ -22,6 +23,8 @@ function Set-PrefString([string]$name, [string]$value) {
 
 # A running editor may hold these in memory and write over them.
 if (Get-Process Unity -ErrorAction SilentlyContinue) { "Unity is running. Close it first."; exit 1 }
+# The key exists only once some Unity editor has run on this machine.
+if (-not (Test-Path $key)) { New-Item -Path $key | Out-Null }
 
 Set-PrefBool 'MCPForUnity.AutoRegisterEnabled' $false
 Set-PrefBool 'MCPForUnity.TelemetryDisabled' $true

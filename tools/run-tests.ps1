@@ -37,6 +37,7 @@ function Test-ProjectOpen {
     $lock = Join-Path $project "Temp/UnityLockfile"
     if (-not (Test-Path $lock)) { return $false }
     try { [IO.File]::Open($lock, 'Open', 'ReadWrite', 'None').Close(); return $false }
+    catch [IO.FileNotFoundException], [IO.DirectoryNotFoundException] { return $false }
     catch { return $true }
 }
 

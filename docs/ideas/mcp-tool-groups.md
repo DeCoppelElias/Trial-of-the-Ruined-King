@@ -14,7 +14,7 @@ group.
 Free and local, with no account:
 
 - `vfx` edits particles, trails, line renderers, shaders and textures.
-- `animation` edits Animators and clips, and slices sprite sheets.
+- `animation` edits Animators, controllers and clips.
 - `ui` edits UI Toolkit documents and styles. The game's UI is uGUI with
   TextMeshPro today, so it helps only if the UI moves to UI Toolkit.
 - `profiling` reads the profiler and the Frame Debugger.
