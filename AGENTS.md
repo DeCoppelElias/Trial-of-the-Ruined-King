@@ -128,6 +128,10 @@ Unity MCP server. These rules say how agents use it.
   Ask EliasDeCoppel to open it when it is closed. Before changing a scene,
   check it has no unsaved changes, and ask if it has. Save it after the
   change and say what changed. Never hand-edit scene YAML.
+- Before running tests through the server, check that no open scene has
+  unsaved changes, and ask if one has, since a test run saves them without
+  asking. After PlayMode tests, reopen `MainScene` if it is no longer the
+  active scene.
 - Code changes with the normal file tools, never the server's script tools.
 - Screenshots go in `captures/`, named by entry and moment, such as
   `attack-visuals-before-telegraph.png`.
