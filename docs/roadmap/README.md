@@ -35,7 +35,7 @@ The [demo scope](../ideas/demo-scope.md) idea holds what the demo must prove.
 1. [Fairness guarantees](fairness-guarantees.md) done.
 1. [Difficulty curve](difficulty-curve.md) done.
 1. [New sequences](new-sequences.md) done.
-1. [Unity MCP](unity-mcp.md) not started.
+1. [Unity MCP](unity-mcp.md) done.
 1. [Visual direction](visual-direction.md) not started.
 1. [Arena and atmosphere](arena-and-atmosphere.md) not started.
 1. [Ruined King look](ruined-king-look.md) not started.
