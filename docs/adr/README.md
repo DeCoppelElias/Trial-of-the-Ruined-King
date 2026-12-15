@@ -37,3 +37,4 @@ Architecture:
 Tooling:
 
 - [Version control](version-control.md): Git with GitHub only, Plastic removed.
+- [Editor connection](editor-connection.md): CoplayDev's `unity-mcp` pinned and over stdio, three tool groups on, tests through it or batchmode, captures by eye.

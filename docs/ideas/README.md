@@ -63,6 +63,7 @@ code in line. The [roadmap](../roadmap/README.md) holds the order.
 Tooling:
 
 - [Unity MCP](unity-mcp.md): an agent drives the open editor, scenes and screenshots.
+- [MCP tool groups](mcp-tool-groups.md): the Unity MCP tools left off, what each needs and costs.
 - [Documentation and comment rules](documentation-rules.md): what documents and code comments may say, never what the code does.
 - [Naming rules](naming-rules.md): a method's name says what it does, not when it is called.
 - [Android APK](android-apk.md): a basic portrait build for phones, shared on a GitHub release.

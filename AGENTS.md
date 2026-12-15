@@ -101,22 +101,33 @@ document review read them first.
 ## Build and run
 
 Unity 6000.3.9f1. Open the project in the Unity Editor to run it, or run the
-tests from the Test Runner window. From a terminal, close the editor first.
-`<Unity>` below is the path to that editor's `Unity.exe`.
+tests from the Test Runner window. Unity opens a project in one editor at a
+time, and `Temp/UnityLockfile` exists while one has it open. With the editor
+open, an agent runs the tests through the Unity MCP server. With it closed,
+it runs them from a terminal. `<Unity>` below is the path to that editor's
+`Unity.exe`.
 
 - EditMode tests: `<Unity> -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults editmode.xml`
 - PlayMode tests: `<Unity> -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults playmode.xml`
 - Windows build: `<Unity> -batchmode -quit -projectPath . -buildTarget Win64 -buildWindows64Player build/Game.exe`
 
-Wait on the Unity process itself, not on its output. The AI Assistant package
-starts `relay_win.exe`, which outlives Unity and keeps its output pipe open, so
-a shell that pipes or captures Unity's output never returns. In PowerShell,
-start Unity with `Start-Process -PassThru`, call `WaitForExit()` on the result,
-then stop any `relay_win` process left behind.
+`tools/run-tests.ps1` runs the tests from a terminal. It finds the editor
+through Unity Hub, runs one suite or both, prints the totals and every
+failure, and lists compile errors when no results come out. It exits 1 unless
+every suite passes.
 
-`tools/run-tests.ps1` does all of this. It finds the editor through Unity
-Hub, runs one suite or both, prints the totals and every failure, and lists
-compile errors when no results come out. It exits 1 unless every suite passes.
-
-"The tests pass" means both suites pass in full. The
+"The tests pass" means both suites pass in full, through either path. The
 [testing](docs/adr/testing.md) decision says what an entry must test.
+
+## The open editor
+
+The [editor connection](docs/adr/editor-connection.md) decision sets up the
+Unity MCP server. These rules say how agents use it.
+
+- A scene or prefab changes only through the server, with the editor open.
+  Ask EliasDeCoppel to open it when it is closed. Before changing a scene,
+  check it has no unsaved changes, and ask if it has. Save it after the
+  change and say what changed. Never hand-edit scene YAML.
+- Code changes with the normal file tools, never the server's script tools.
+- Screenshots go in `captures/`, named by entry and moment, such as
+  `attack-visuals-before-telegraph.png`.

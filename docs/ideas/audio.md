@@ -28,3 +28,5 @@ ambience player across the menu, the run and the Game over screen.
 - Do sounds follow game time, so they slow with slow motion? See the
   [game clock](../adr/game-clock.md).
 - A volume setting, or mute only?
+- Which Unity [MCP tool groups](mcp-tool-groups.md) help, such as
+  `generate_audio`?

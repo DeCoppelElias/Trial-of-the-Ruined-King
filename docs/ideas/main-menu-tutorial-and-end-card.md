@@ -26,3 +26,5 @@ The main menu, the first run's Intro, and the end of the demo loop.
 - How short can the tutorial be, and is it skipped after the first run?
 - Where does the end card show: after each game over, or when leaving the game?
 - Which links go on it?
+- Which Unity [MCP tool groups](mcp-tool-groups.md) help, such as
+  `ui`?

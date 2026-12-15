@@ -37,3 +37,5 @@ camera and UI layout on phones, and the release process.
   Escape?
 - The repository is public, so anyone can download a released APK. Is that
   fine?
+- Which Unity [MCP tool groups](mcp-tool-groups.md) help, such as
+  `manage_build`?
