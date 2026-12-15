@@ -32,8 +32,16 @@ function Find-Unity {
 }
 
 if (-not $Unity) { $Unity = Find-Unity }
-if (Get-Process Unity -ErrorAction SilentlyContinue) {
-    "A Unity editor is running and holds the project. Close it, or run the tests through the Unity MCP server."
+function Test-ProjectOpen {
+    # An editor with this project open holds Temp/UnityLockfile exclusively.
+    $lock = Join-Path $project "Temp/UnityLockfile"
+    if (-not (Test-Path $lock)) { return $false }
+    try { [IO.File]::Open($lock, 'Open', 'ReadWrite', 'None').Close(); return $false }
+    catch { return $true }
+}
+
+if (Test-ProjectOpen) {
+    "A Unity editor has this project open. Close it, or run the tests through the Unity MCP server."
     exit 1
 }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
