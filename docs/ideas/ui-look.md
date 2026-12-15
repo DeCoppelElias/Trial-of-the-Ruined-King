@@ -29,6 +29,9 @@ game over tablet and the main menu.
 - Does the UI stay uGUI with TextMeshPro, or move to UI Toolkit?
 - Does the current font fit the direction? Settling it is the moment to fix
   the [dynamic font churn](dynamic-font-churn.md).
-- Where does the score sit in portrait on a phone, away from thumbs?
+- The owner likes how the score is shown today, so the redraw starts from
+  it. The UI keeps to the portrait column and the room the
+  [visual direction](../adr/visual-direction.md) leaves above the King.
+  Where exactly does the score sit, away from the thumb zone?
 - Which Unity [MCP tools](mcp-tool-groups.md) help, such as `ui` if the
   UI moves to UI Toolkit?

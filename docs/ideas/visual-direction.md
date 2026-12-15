@@ -40,23 +40,5 @@ the screen layout in a PC browser, and a new presenter for mood effects.
 
 ## Open questions
 
-- What is the direction? The leading candidate is a cosmic ruin: the King's
-  throne hall broken and drifting in a painterly void of teal, violet and blue
-  nebulae, with colour reserved for meaning, red for danger and gold for
-  reward. The owner's reference is an illustration of a figure on a throne
-  floating among clouds and nebulae above a planet's curve, lit by melted
-  candles.
-- Does the candlelight of the reference fit, when warm light sits close to the
-  red of danger and the gold of reward?
-- A death darkens every tile but the player's and the killing attack's, since
-  a material tint cannot take colour out of a textured, warmly lit tile. The
-  game over flow's
-  [design canvas](https://claude.ai/artifact/SwPZEdy8Vx5F47nn7H55XJ) shows the
-  grey it aimed for. Does the real grey come from lighting, such as dimming the
-  hall around a light on the player and the attack, or from post-processing?
-- Do mood effects such as darkening, highlights and light changes go through
-  one presenter with tunable settings, so a later change of technique leaves
-  the game's flow alone?
-- Which post-processing effects can the mobile target afford?
-- Which Unity [MCP tools](mcp-tool-groups.md) help, such as the `vfx`
-  group for shaders and textures, or `generate_image` for concept art?
+None left. The [visual direction](../adr/visual-direction.md) decision holds
+the answers.

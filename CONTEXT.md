@@ -56,6 +56,15 @@ The heavy wave that ends an Intensity cycle.
 **Realm**:
 A phase of a run with its own environment and set of attacks, unlocked by reaching a high enough score.
 
+**Realm palette**:
+Every colour and light value of one realm's look, applied as a whole.
+
+**Meaning colour**:
+A colour that always means the same thing in every realm: red for danger, gold for reward.
+
+**Thumb zone**:
+The bottom of the portrait screen, where the player's thumb rests to swipe. Nothing the player must read is drawn there.
+
 ### Movement
 
 **Move cooldown**:
@@ -103,6 +112,9 @@ The attack stage of one strike, the single movement of an attack that can hurt. 
 
 **Recovery**:
 The attack stage where the attack winds down after a strike and cannot hurt.
+
+**Telegraph border**:
+The band around the arena where weapons appear and play their Telegraph. It is never covered or cropped.
 
 **Tile warning**:
 Tiles marked red to show where an attack's coming or current Impact hits. It shows during Warning, Commit and Impact.

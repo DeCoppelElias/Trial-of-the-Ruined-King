@@ -34,6 +34,10 @@ Architecture:
 - [Fairness](fairness.md): random placement keeps a share of the arena free and never repeats an active attack's tiles, sequences wait for a quiet arena, read time and warning time held at their floors by lengthening Warning and Telegraph.
 - [Testing](testing.md): EditMode tests for every domain rule, one PlayMode smoke test, test assemblies that mirror the code.
 
+Presentation:
+
+- [Visual direction](visual-direction.md): a cosmic ruin in cool muted colours, red and gold kept for meaning, one presenter for scene light, four shared effects, a portrait frame with a thumb zone.
+
 Tooling:
 
 - [Version control](version-control.md): Git with GitHub only, Plastic removed.

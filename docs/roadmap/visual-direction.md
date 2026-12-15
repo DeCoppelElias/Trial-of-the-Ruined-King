@@ -1,6 +1,6 @@
 # Visual direction
 
-Status: not started.
+Status: in progress.
 
 Builds the [visual direction](../ideas/visual-direction.md) idea. Its grill settles what the idea leaves
 open and writes the visual direction decision, then the code is built to follow it. The visual entries

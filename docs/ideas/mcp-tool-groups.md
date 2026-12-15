@@ -53,6 +53,9 @@ models.
 
 ## Open questions
 
+- The visual direction turned on no new group. Does arena and atmosphere
+  need `generate_image` for backdrop art?
+
 - What do the paid services cost at the time, and do their licences allow an
   itch.io release?
 - Does `scripting_ext` ever earn its reach, given it can do anything the
