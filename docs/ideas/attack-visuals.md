@@ -43,5 +43,6 @@ systems, and camera effects. The spear already has a trail renderer.
 - Should screen flash and shake respect an [accessibility](accessibility.md) setting?
 - When one attack strikes again with no Recovery between, its tile warning stays on and swaps tiles without the flash and commit sound. Should each strike get its own?
 - Does the hammer keep its Animator clips, or move to code driven curves like the prototype?
-- Which Unity [MCP tool groups](mcp-tool-groups.md) help, such as
-  `vfx`, `blender_bridge` and Sketchfab import?
+- Which Unity [MCP tools](mcp-tool-groups.md) help, such as
+  the `vfx` group, or `blender_bridge` and Sketchfab import from
+  `asset_gen`?

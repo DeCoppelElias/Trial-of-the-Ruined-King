@@ -26,5 +26,5 @@ them.
 - Which attacks does the brainstorm find, and which are built?
 - Pattern combinations that mix attack types, which the original vision lists
   for the full release.
-- Which Unity [MCP tool groups](mcp-tool-groups.md) help, such as
-  `blender_bridge` and Sketchfab import?
+- Which Unity [MCP tools](mcp-tool-groups.md) help, such as
+  `blender_bridge` and Sketchfab import from `asset_gen`?

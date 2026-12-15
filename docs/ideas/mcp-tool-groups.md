@@ -8,23 +8,29 @@ Turns on more of the Unity MCP server's tool groups, each in the entry that
 needs it. The [editor connection](../adr/editor-connection.md) decision keeps
 only `core`, `testing` and `docs` on until then.
 
+Each tool can be switched on by itself, so an entry need not take a whole
+group.
+
 Free and local, with no account:
 
-- `blender_bridge` builds models in Blender through code. It needs Blender
-  and the open source BlenderMCP add-on running. It suits clean low-poly
-  shapes such as weapons, less so detailed figures such as the King.
-- `vfx` edits particles, trails, line renderers and shaders.
+- `vfx` edits particles, trails, line renderers, shaders and textures.
 - `animation` edits Animators and clips, and slices sprite sheets.
-- `ui` edits UI Toolkit documents and styles.
+- `ui` edits UI Toolkit documents and styles. The game's UI is uGUI with
+  TextMeshPro today, so it helps only if the UI moves to UI Toolkit.
 - `profiling` reads the profiler and the Frame Debugger.
+- `probuilder` builds and edits meshes with ProBuilder, which the project
+  does not have installed.
 
-Free with an account:
+`asset_gen` holds tools that make or bring in assets, each with its own
+needs:
 
+- `blender_bridge` builds models in Blender through code. It is free and
+  local, but needs Blender and the open source BlenderMCP add-on running. It
+  suits clean low-poly shapes such as weapons, less so detailed figures such
+  as the King.
+- `import_model_file` brings in a local FBX, OBJ or glTF file.
 - `import_model` brings in Sketchfab models with a free API token. Each model
   has its own licence, often CC-BY, which asks for credit, and some cost money.
-
-Paid, through outside services:
-
 - `generate_model` makes 3D models through Tripo, Meshy or fal.ai, on
   credits with small free tiers. The meshes tend to be dense, and free tier
   licences can forbid commercial use.

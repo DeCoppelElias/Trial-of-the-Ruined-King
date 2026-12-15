@@ -102,7 +102,7 @@ document review read them first.
 
 Unity 6000.3.9f1. Open the project in the Unity Editor to run it, or run the
 tests from the Test Runner window. Unity opens a project in one editor at a
-time, and `Temp/UnityLockfile` exists while one has it open. With the editor
+time, and that editor holds `Temp/UnityLockfile` locked. With the editor
 open, an agent runs the tests through the Unity MCP server. With it closed,
 it runs them from a terminal. `<Unity>` below is the path to that editor's
 `Unity.exe`.
@@ -114,7 +114,7 @@ it runs them from a terminal. `<Unity>` below is the path to that editor's
 `tools/run-tests.ps1` runs the tests from a terminal. It finds the editor
 through Unity Hub, runs one suite or both, prints the totals and every
 failure, and lists compile errors when no results come out. It exits 1 unless
-every suite passes.
+every suite passes, and stops at once while an editor holds the lockfile.
 
 "The tests pass" means both suites pass in full, through either path. The
 [testing](docs/adr/testing.md) decision says what an entry must test.
@@ -124,6 +124,8 @@ every suite passes.
 The [editor connection](docs/adr/editor-connection.md) decision sets up the
 Unity MCP server. These rules say how agents use it.
 
+- On a machine new to the project, run `tools/set-mcp-prefs.ps1` once with
+  the editor closed, before Claude Code first connects.
 - A scene or prefab changes only through the server, with the editor open.
   Ask EliasDeCoppel to open it when it is closed. Before changing a scene,
   check it has no unsaved changes, and ask if it has. Save it after the
@@ -132,6 +134,5 @@ Unity MCP server. These rules say how agents use it.
   unsaved changes, and ask if one has, since a test run saves them without
   asking. After PlayMode tests, reopen `MainScene` if it is no longer the
   active scene.
-- Code changes with the normal file tools, never the server's script tools.
 - Screenshots go in `captures/`, named by entry and moment, such as
   `attack-visuals-before-telegraph.png`.

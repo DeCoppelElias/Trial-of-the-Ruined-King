@@ -45,5 +45,6 @@ the camera, lighting and post-processing, and the screen layout on PC.
   one presenter with tunable settings, so a later change of technique leaves
   the game's flow alone?
 - How big is it? Its plan may split it into smaller entries.
-- Which Unity [MCP tool groups](mcp-tool-groups.md) help, such as
-  `generate_image`, `blender_bridge`, Sketchfab import and `ui`?
+- Which Unity [MCP tools](mcp-tool-groups.md) help, such as
+  `generate_image`, `blender_bridge` and Sketchfab import from
+  `asset_gen`, or `ui` if the UI moves to UI Toolkit?
