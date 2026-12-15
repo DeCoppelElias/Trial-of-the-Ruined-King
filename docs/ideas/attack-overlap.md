@@ -21,8 +21,8 @@ The attack definitions and random placement, next to the rules in the
 
 ## Open questions
 
-- Is overlap a real problem? The [look and feel
-  review](look-and-feel-review.md) should show it first.
+- Is overlap a real problem? The before captures of the
+  [visual direction](visual-direction.md) should show it first.
 - What is the main tile of an attack that moves? For a spear it could be the
   first tile it reaches rather than its whole line, which would block most
   hammers on a small arena.
