@@ -1,5 +1,5 @@
 # Runs the EditMode and/or PlayMode tests from a terminal and prints a summary.
-# Close the Unity Editor first.
+# Needs the Unity Editor closed. With it open, run the tests through the Unity MCP server.
 #
 #   pwsh tools/run-tests.ps1                  # both suites
 #   pwsh tools/run-tests.ps1 -Platform EditMode
@@ -33,7 +33,8 @@ function Find-Unity {
 
 if (-not $Unity) { $Unity = Find-Unity }
 if (Get-Process Unity -ErrorAction SilentlyContinue) {
-    Write-Warning "A Unity process is running. Close the editor first, or the run fails on the project lock."
+    "A Unity editor is running and holds the project. Close it, or run the tests through the Unity MCP server."
+    exit 1
 }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 
@@ -46,13 +47,12 @@ foreach ($p in $platforms) {
     Remove-Item $results -ErrorAction SilentlyContinue
 
     $timer = [Diagnostics.Stopwatch]::StartNew()
-    # Wait on the process, never on its output: relay_win keeps the pipe open (see AGENTS.md).
+    # Wait on the process, never on its output, so a child process holding the pipe cannot hang the run.
     $proc = Start-Process -FilePath $Unity -PassThru -WindowStyle Hidden -ArgumentList @(
         "-batchmode", "-nographics", "-projectPath", "`"$project`"",
         "-runTests", "-testPlatform", $p,
         "-testResults", "`"$results`"", "-logFile", "`"$log`"")
     $proc.WaitForExit()
-    try { Get-Process relay_win -ErrorAction Stop | Stop-Process -Force -Confirm:$false } catch {}
     $seconds = [int]$timer.Elapsed.TotalSeconds
 
     if (-not (Test-Path $results)) {
