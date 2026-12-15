@@ -106,7 +106,7 @@ tests from the Test Runner window. From a terminal, close the editor first.
 
 - EditMode tests: `<Unity> -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults editmode.xml`
 - PlayMode tests: `<Unity> -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults playmode.xml`
-- Windows build: `<Unity> -batchmode -quit -projectPath . -buildTarget Win64 -buildWindows64Player build/Game.exe`
+- Web build: not set up yet. The [web build](docs/roadmap/web-build.md) entry adds its command here.
 
 Wait on the Unity process itself, not on its output. The AI Assistant package
 starts `relay_win.exe`, which outlives Unity and keeps its output pipe open, so

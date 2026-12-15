@@ -10,8 +10,8 @@ Ruined King's look, and the arena with its atmosphere. For each part it shows
 how it looks now and how it could look, in artifacts, and rates how much a
 redesign would add to the game's feel. The parts worth it get redesigned.
 
-The game is played in portrait. On PC the play area sits centred on a
-landscape screen, and the sides stay cheap for now, such as the background
+The game is played in portrait. In a PC browser the play area sits centred
+on a landscape screen, and the sides stay cheap for now, such as the background
 art stretched to fill them.
 
 Attacks get their own entry, [attack visuals](attack-visuals.md), which
@@ -27,7 +27,7 @@ alone.
 ## What it would touch
 
 The main menu, the Intro, the player model and its presentation, the arena,
-the camera, lighting and post-processing, and the screen layout on PC.
+the camera, lighting and post-processing, and the screen layout in a PC browser.
 
 ## Open questions
 

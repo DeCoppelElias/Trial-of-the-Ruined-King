@@ -15,7 +15,7 @@ smoothly, and touch buttons are left out.
 
 ## Why it is interesting
 
-Mobile is the main target, and the demo ships on PC. A phone build tells
+Mobile is the main target, and the demo ships as a web build. A phone build tells
 early whether swiping feels good and whether the arena fits a tall screen.
 
 ## What it would touch
