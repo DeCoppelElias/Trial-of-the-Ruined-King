@@ -103,3 +103,6 @@ InitTestScene*.unity*
 
 # Implementation plans, see AGENTS.md
 plans/
+
+# Screenshots agents take through the Unity MCP server, compared by eye
+/captures/
