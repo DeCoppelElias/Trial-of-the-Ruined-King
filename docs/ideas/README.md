@@ -64,6 +64,7 @@ Tooling:
 
 - [Unity MCP](unity-mcp.md): an agent drives the open editor, scenes and screenshots.
 - [MCP tool groups](mcp-tool-groups.md): the Unity MCP tools left off, what each needs and costs.
+- [Dynamic font churn](dynamic-font-churn.md): the font asset changes on disk after every play.
 - [Documentation and comment rules](documentation-rules.md): what documents and code comments may say, never what the code does.
 - [Naming rules](naming-rules.md): a method's name says what it does, not when it is called.
 - [Android APK](android-apk.md): a basic portrait build for phones, shared on a GitHub release.
