@@ -4,11 +4,12 @@ Status: planned, see the [roadmap](../roadmap/README.md), entries 17 to 30.
 
 ## What it does
 
-Defines what the PC demo must prove before the game moves to mobile. A grill
+Defines what the web demo must prove before the game moves to mobile. A grill
 turned it into the roadmap's demo entries. It also holds the owner's
 original vision document, below.
 
-The demo ships on PC, fullscreen, with the portrait play area centred. A
+The demo ships as a [web build](web-build.md) on itch.io, played in a
+browser on PC, with the portrait play area centred. A
 basic Android APK for the owner and friends comes last and is the first
 thing to cut. Friends and strangers on itch.io get the same release, and
 each tester is asked three things:

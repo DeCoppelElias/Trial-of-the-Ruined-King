@@ -39,10 +39,10 @@ These games show how to make this kind of game fun.
 4. The Ruined King comments on what happens in a run, such as streaks, near
    misses and deaths. His tone starts cold and warms up across runs, the more
    the player keeps trying.
-5. Mobile is the main target. The demo ships on PC to test with players
-   whether the game is fun, then the game moves to mobile and keeps growing
+5. Mobile is the main target. The demo ships as a web build, played in a
+   browser on PC, to test with players whether the game is fun, then the game moves to mobile and keeps growing
    there. The controls have to carry over to touch. The game is played in
-   portrait, and on PC the portrait play area sits centred on the screen.
+   portrait, and in the browser the portrait play area sits centred.
 
 ## Non-goals
 

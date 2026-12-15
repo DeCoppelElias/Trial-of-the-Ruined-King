@@ -43,4 +43,5 @@ The [demo scope](../ideas/demo-scope.md) idea holds what the demo must prove.
 27. [King commentary](king-commentary.md) not started.
 28. [Main menu, tutorial and end card](main-menu-tutorial-and-end-card.md) not started.
 29. [Pause menu](pause-menu.md) not started.
+32. [Web build](web-build.md) not started.
 30. [Android APK](android-apk.md) not started.
