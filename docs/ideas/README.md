@@ -27,8 +27,12 @@ The game:
 - [Challenge modes](challenge-modes.md): seeded runs and other rulesets.
 - [Accessibility](accessibility.md): options for reading attacks.
 - [Main menu, tutorial and end card](main-menu-tutorial-and-end-card.md): the start and end of the demo loop, with a shop button that says coming soon.
-- [Demo scope](demo-scope.md): what the PC demo must prove, with the original vision document.
-- [Look and feel review](look-and-feel-review.md): one visual direction for the menu, Intro, player, King and arena.
+- [Demo scope](demo-scope.md): what the web demo must prove, with the original vision document.
+- [Visual direction](visual-direction.md): one style guide for the whole game, and the rendering it needs.
+- [Arena and atmosphere](arena-and-atmosphere.md): tiles, the slab under them and the world behind.
+- [Ruined King look](ruined-king-look.md): a King who breathes, with a moving galaxy and eyes that light up.
+- [Player look](player-look.md): a player character that replaces the placeholder cat knight.
+- [UI look](ui-look.md): the HUD, Intro countdown, game over tablet and main menu in one style.
 - [Attack visuals](attack-visuals.md): effects and models that make each attack feel epic.
 - [Audio](audio.md): music, ambience and sound effects in one sound direction.
 - [New attacks](new-attacks.md): a brainstorm, then attacks until there are 3 to 5.
@@ -67,5 +71,7 @@ Tooling:
 - [Dynamic font churn](dynamic-font-churn.md): the font asset changes on disk after every play.
 - [Documentation and comment rules](documentation-rules.md): what documents and code comments may say, never what the code does.
 - [Naming rules](naming-rules.md): a method's name says what it does, not when it is called.
+- [Web build](web-build.md): the demo played in a browser, from a page on itch.io.
 - [Android APK](android-apk.md): a basic portrait build for phones, shared on a GitHub release.
+- [Playtesting plan](playtesting-plan.md): where testers come from, from a web demo on itch.io to the app stores.
 - [Roadmap pane](roadmap-pane.md): a pane beside the chat showing the roadmap, ideas and decisions of any groundwork project.

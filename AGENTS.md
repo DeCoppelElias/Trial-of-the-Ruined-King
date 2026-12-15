@@ -109,7 +109,7 @@ it runs them from a terminal. `<Unity>` below is the path to that editor's
 
 - EditMode tests: `<Unity> -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults editmode.xml`
 - PlayMode tests: `<Unity> -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults playmode.xml`
-- Windows build: `<Unity> -batchmode -quit -projectPath . -buildTarget Win64 -buildWindows64Player build/Game.exe`
+- Web build: not set up yet. The [web build](docs/roadmap/web-build.md) entry adds its command here.
 
 `tools/run-tests.ps1` runs the tests from a terminal. It finds the editor
 through Unity Hub, runs one suite or both, prints the totals and every

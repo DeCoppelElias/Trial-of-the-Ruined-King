@@ -7,7 +7,7 @@ Status: planned, see the [roadmap entry](../roadmap/main-menu-tutorial-and-end-c
 A short tutorial beat before the first run, a simple end card with links to
 the creator's and the game's socials, and a shop button on the main menu that
 says the shop is coming soon. The main menu's look comes from the
-[look and feel review](look-and-feel-review.md).
+[UI look](ui-look.md).
 
 ## Why it is interesting
 
