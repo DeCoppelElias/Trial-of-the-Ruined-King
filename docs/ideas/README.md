@@ -28,7 +28,11 @@ The game:
 - [Accessibility](accessibility.md): options for reading attacks.
 - [Main menu, tutorial and end card](main-menu-tutorial-and-end-card.md): the start and end of the demo loop, with a shop button that says coming soon.
 - [Demo scope](demo-scope.md): what the web demo must prove, with the original vision document.
-- [Look and feel review](look-and-feel-review.md): one visual direction for the menu, Intro, player, King and arena.
+- [Visual direction](visual-direction.md): one style guide for the whole game, and the rendering it needs.
+- [Arena and atmosphere](arena-and-atmosphere.md): tiles, the slab under them and the world behind.
+- [Ruined King look](ruined-king-look.md): a King who breathes, with a moving galaxy and eyes that light up.
+- [Player look](player-look.md): a player character that replaces the placeholder cat knight.
+- [UI look](ui-look.md): the HUD, Intro countdown, game over tablet and main menu in one style.
 - [Attack visuals](attack-visuals.md): effects and models that make each attack feel epic.
 - [Audio](audio.md): music, ambience and sound effects in one sound direction.
 - [New attacks](new-attacks.md): a brainstorm, then attacks until there are 3 to 5.

@@ -33,8 +33,8 @@ The player model, a rig and its animations or code-driven motion,
 
 ## Open questions
 
-- Is it part of the [look and feel review](look-and-feel-review.md), or its
-  own entry after it?
+- Is it part of the [player look](player-look.md), or its own entry after
+  it?
 - Which transitions and stances, and what picks between them: time since the
   last move, a streak of moves, the direction, or a cosmetic random roll?
 - A rigged model with animation clips, or procedural motion on the current
