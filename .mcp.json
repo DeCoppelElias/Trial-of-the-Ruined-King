@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "unity-editor": {
+      "command": "uvx",
+      "args": [
+        "--exclude-newer",
+        "2026-10-05",
+        "--from",
+        "mcpforunityserver==10.3.0",
+        "mcp-for-unity",
+        "--transport",
+        "stdio"
+      ],
+      "env": {
+        "DISABLE_TELEMETRY": "true"
+      }
+    }
+  }
+}

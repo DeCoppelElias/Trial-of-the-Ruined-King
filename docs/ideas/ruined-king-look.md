@@ -32,3 +32,5 @@ presenter that drives his eyes from the mood effects.
   and what licence does each allow?
 - Which moments light his eyes, and how does that tie into the
   [King commentary](king-commentary.md)?
+- Which Unity [MCP tools](mcp-tool-groups.md) help, such as
+  `generate_image` from `asset_gen`, or the `vfx` group for his shader?

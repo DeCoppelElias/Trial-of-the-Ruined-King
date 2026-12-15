@@ -29,3 +29,6 @@ shadow.
 - Where does the model come from: an asset pack, a Sketchfab import, or a
   model built for the game?
 - How does the death animation carry over to the new model?
+- Which Unity [MCP tools](mcp-tool-groups.md) help, such as
+  `import_model`, `generate_model` or `blender_bridge` from `asset_gen`, or
+  the `animation` group?

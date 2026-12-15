@@ -28,3 +28,5 @@ and page layout, and the itch.io page.
 - Do the high score and gold persist between visits in the browser?
 - Does the web build run on a phone browser, or is that left to the Android
   APK?
+- Is `manage_build`, already on in the Unity MCP server, enough to make
+  the web build, or does another of the [MCP tools](mcp-tool-groups.md) help?

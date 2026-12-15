@@ -76,3 +76,12 @@ as the [testing](docs/adr/testing.md) decision sets out. How to run them is in
   at startup.
 - `PlayMode` (`PlayMode.Tests`): the smoke test, which loads `MainScene` and
   starts a run.
+
+## Tools
+
+`tools/` holds PowerShell scripts for working on the project, run from a
+terminal. How and when to run them is in `AGENTS.md`.
+
+- `run-tests.ps1` runs one test suite or both in batchmode and prints a summary.
+- `set-mcp-prefs.ps1` sets the Unity MCP package's editor preferences on this
+  machine.

@@ -58,3 +58,5 @@ the screen layout in a PC browser, and a new presenter for mood effects.
   one presenter with tunable settings, so a later change of technique leaves
   the game's flow alone?
 - Which post-processing effects can the mobile target afford?
+- Which Unity [MCP tools](mcp-tool-groups.md) help, such as the `vfx`
+  group for shaders and textures, or `generate_image` for concept art?

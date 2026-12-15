@@ -34,3 +34,6 @@ skybox, coin models and materials, and the tile warning's material.
   symbol?
 - How far does the background move, if at all, to give depth on a fixed
   camera?
+- Which Unity [MCP tools](mcp-tool-groups.md) help, such as the `vfx`
+  group, or `blender_bridge` and Sketchfab import from `asset_gen` for the
+  slab and ruins?

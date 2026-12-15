@@ -101,22 +101,38 @@ document review read them first.
 ## Build and run
 
 Unity 6000.3.9f1. Open the project in the Unity Editor to run it, or run the
-tests from the Test Runner window. From a terminal, close the editor first.
-`<Unity>` below is the path to that editor's `Unity.exe`.
+tests from the Test Runner window. Unity opens a project in one editor at a
+time, and that editor holds `Temp/UnityLockfile` locked. With the editor
+open, an agent runs the tests through the Unity MCP server. With it closed,
+it runs them from a terminal. `<Unity>` below is the path to that editor's
+`Unity.exe`.
 
 - EditMode tests: `<Unity> -batchmode -nographics -projectPath . -runTests -testPlatform EditMode -testResults editmode.xml`
 - PlayMode tests: `<Unity> -batchmode -nographics -projectPath . -runTests -testPlatform PlayMode -testResults playmode.xml`
 - Web build: not set up yet. The [web build](docs/roadmap/web-build.md) entry adds its command here.
 
-Wait on the Unity process itself, not on its output. The AI Assistant package
-starts `relay_win.exe`, which outlives Unity and keeps its output pipe open, so
-a shell that pipes or captures Unity's output never returns. In PowerShell,
-start Unity with `Start-Process -PassThru`, call `WaitForExit()` on the result,
-then stop any `relay_win` process left behind.
+`tools/run-tests.ps1` runs the tests from a terminal. It finds the editor
+through Unity Hub, runs one suite or both, prints the totals and every
+failure, and lists compile errors when no results come out. It exits 1 unless
+every suite passes, and stops at once while an editor holds the lockfile.
 
-`tools/run-tests.ps1` does all of this. It finds the editor through Unity
-Hub, runs one suite or both, prints the totals and every failure, and lists
-compile errors when no results come out. It exits 1 unless every suite passes.
-
-"The tests pass" means both suites pass in full. The
+"The tests pass" means both suites pass in full, through either path. The
 [testing](docs/adr/testing.md) decision says what an entry must test.
+
+## The open editor
+
+The [editor connection](docs/adr/editor-connection.md) decision sets up the
+Unity MCP server. These rules say how agents use it.
+
+- On a machine new to the project, run `tools/set-mcp-prefs.ps1` once with
+  the editor closed, before Claude Code first connects.
+- A scene or prefab changes only through the server, with the editor open.
+  Ask EliasDeCoppel to open it when it is closed. Before changing a scene,
+  check it has no unsaved changes, and ask if it has. Save it after the
+  change and say what changed. Never hand-edit scene YAML.
+- Before running tests through the server, check that no open scene has
+  unsaved changes, and ask if one has, since a test run saves them without
+  asking. After PlayMode tests, reopen `MainScene` if it is no longer the
+  active scene.
+- Screenshots go in `captures/`, named by entry and moment, such as
+  `attack-visuals-before-telegraph.png`.
