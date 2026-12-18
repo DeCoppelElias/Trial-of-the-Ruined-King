@@ -19,7 +19,8 @@ public class GameBootstrap : MonoBehaviour
     [SerializeField] private PlayerPresenter _playerPresenter;
     [SerializeField] private CoinsPresenter _coinsPresenter;
     [SerializeField] private DeathPresenter _deathPresenter;
-    [SerializeField] private CameraEffectsPresenter _cameraEffectsPresenter;
+    [UnityEngine.Serialization.FormerlySerializedAs("_cameraEffectsPresenter")]
+    [SerializeField] private CameraManager _cameraManager;
     [SerializeField] private DebugAttackPresenter _debugAttackPresenter;
     [SerializeField] private RunIntroPresenter _runIntroPresenter;
 
@@ -126,7 +127,7 @@ public class GameBootstrap : MonoBehaviour
         _arenaSpace = new ArenaSpace(_arenaPosition);
 
         _audioPlayer.Initialize(_cosmeticRandom);
-        _cameraEffectsPresenter.Initialize(_cosmeticRandom);
+        _cameraManager.Initialize(_cosmeticRandom, _arena, _arenaSpace);
         foreach (var floating in FindObjectsByType<FloatingMovement>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             floating.Initialize(_cosmeticRandom);
 
