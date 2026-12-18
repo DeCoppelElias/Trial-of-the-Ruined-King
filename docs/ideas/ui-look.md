@@ -33,5 +33,8 @@ game over tablet and the main menu.
   it. The UI keeps to the portrait column and the room the
   [visual direction](../adr/visual-direction.md) leaves above the King.
   Where exactly does the score sit, away from the thumb zone?
+- The game over tablet is wider than the portrait column, so its Menu
+  button is cut off at the right edge on a 1080 by 2160 screen. The redraw
+  fits it in the column.
 - Which Unity [MCP tools](mcp-tool-groups.md) help, such as `ui` if the
   UI moves to UI Toolkit?
