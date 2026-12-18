@@ -47,14 +47,20 @@ everything.
   plays its death, `ArenaPresenter`, which builds the arena and crumbles it
   when a run is left, and the attack assets,
   each of which builds its attack's domain definition and draws its attacks.
+  `SceneLightingPresenter` owns the scene's lights, ambient, fog, grading
+  volume and side dims, applies a `RealmPalette` asset, and darkens the hall
+  on a death. `CameraManager` owns the camera: it fits the arena into the
+  portrait frame through `PortraitFraming` and plays shake and zoom on top.
 - `Adapter.Player`: player input, one move per newly pressed direction. On the
   game over screen a direction retries and Back returns to the menu.
-- `Adapter.UI`: menus, stats and the game over tablet.
+- `Adapter.UI`: menus, stats, the game over tablet, and `PortraitCanvas`,
+  which keeps the canvas scaled to the portrait column.
 - `Adapter.PlayerPrefsStorage`: implements `IStorage` with PlayerPrefs.
 - `Adapter.UnityLogging`: implements `ILogger` with the Unity console.
 - `Shared`: a library, not an adapter. It holds the base class of the attack
-  assets, which gameplay and presentation both use, and the base class of
-  every scene component the root wires.
+  assets, which gameplay and presentation both use, the base class of
+  every scene component the root wires, and `PortraitLayout`, the portrait
+  column's shape.
 - `Assets/Scripts/Editor`: inspector drawers.
 
 The assembly names drop the `Adapter.` prefix of their folders, so `Gameplay`,
@@ -69,11 +75,12 @@ as the [testing](docs/adr/testing.md) decision sets out. How to run them is in
 - `Domain` (`Domain.Tests`): EditMode tests of the domain models and services.
   `Fakes` holds in-memory stand-ins for the driven ports, and an arena with
   missing tiles.
-- `GamePresentation` (`GamePresentation.Tests`): EditMode tests of `ArenaSpace`,
-  and a check that every attack asset can draw its attack.
+- `GamePresentation` (`GamePresentation.Tests`): EditMode tests of `ArenaSpace`
+  and `PortraitFraming`, and a check that every attack asset can draw its attack.
 - `Gameplay` (`Gameplay.Tests`): EditMode tests that build every attack
   definition and sequence asset and the `Run Settings` asset, as the game does
   at startup.
+- `Shared` (`Shared.Tests`): EditMode tests of `PortraitLayout`.
 - `PlayMode` (`PlayMode.Tests`): the smoke test, which loads `MainScene` and
   starts a run.
 
