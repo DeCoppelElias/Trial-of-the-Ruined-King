@@ -1,0 +1,127 @@
+using Domain.Models;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.UI;
+
+// Owns every light in the scene, the ambient light, the fog, the grading volume and the
+// side dims. The game asks it for a mood by meaning, and it applies the realm palette.
+public class SceneLightingPresenter : InitializableBehaviour
+{
+    [SerializeField] private RealmPalette _palette;
+    [SerializeField] private Light _starLight;
+    [SerializeField] private Light _planetLight;
+    [SerializeField] private Volume _gradingVolume;
+    [SerializeField] private Image _sideDimLeft;
+    [SerializeField] private Image _sideDimRight;
+
+    [Header("Darkened hall")]
+    [Range(0f, 1f), Tooltip("Share of the star, planet, ambient and fog left when the hall is fully dark.")]
+    [SerializeField] private float _darkShare = 0.12f;
+    [Tooltip("Real seconds the hall takes to light up again.")]
+    [SerializeField] private float _restoreDuration = 0.5f;
+
+    [Header("Kept lights")]
+    [Tooltip("The most tiles a darkened hall keeps lit.")]
+    [SerializeField] private int _maxKeptLights = 8;
+    [SerializeField] private float _keptLightHeight = 3f;
+    [SerializeField] private float _keptSpotAngle = 40f;
+    [SerializeField] private float _keptLightRange = 6f;
+
+    private ArenaSpace _arenaSpace;
+    private readonly List<Light> _keptLights = new();
+    private float _darkness;
+    private Coroutine _restore;
+
+    public void Initialize(ArenaSpace arenaSpace)
+    {
+        _arenaSpace = arenaSpace;
+        for (int i = 0; i < _maxKeptLights; i++) _keptLights.Add(CreateKeptLight(i));
+        ApplyPalette();
+        MarkInitialized();
+    }
+
+    // 0 is the palette's own light, 1 the darkest hall, with a light kept on each tile in keep.
+    public void SetHallDarkness(float amount, ICollection<GridPosition> keep)
+    {
+        if (_restore != null) StopCoroutine(_restore);
+        _restore = null;
+        PlaceKeptLights(keep);
+        SetDarkness(amount);
+    }
+
+    // Fades the hall back to the palette's own light.
+    public void RestoreHall()
+    {
+        if (_restore != null) StopCoroutine(_restore);
+        _restore = StartCoroutine(Restore());
+    }
+
+    private void ApplyPalette()
+    {
+        _gradingVolume.sharedProfile = _palette.GradingProfile;
+        _starLight.color = _palette.StarColor;
+        _planetLight.color = _palette.PlanetColor;
+        RenderSettings.ambientMode = AmbientMode.Trilight;
+        _sideDimLeft.color = _palette.SideDimColor;
+        _sideDimRight.color = _palette.SideDimColor;
+        foreach (Light kept in _keptLights) kept.color = _palette.KeptLightColor;
+        SetDarkness(0f);
+    }
+
+    private void SetDarkness(float amount)
+    {
+        _darkness = Mathf.Clamp01(amount);
+        float lit = 1f - _darkness * (1f - _darkShare);
+        _starLight.intensity = _palette.StarIntensity * lit;
+        _planetLight.intensity = _palette.PlanetIntensity * lit;
+        RenderSettings.ambientSkyColor = _palette.AmbientSky * lit;
+        RenderSettings.ambientEquatorColor = _palette.AmbientEquator * lit;
+        RenderSettings.ambientGroundColor = _palette.AmbientGround * lit;
+        RenderSettings.fogColor = _palette.FogColor * lit;
+        foreach (Light kept in _keptLights) kept.intensity = _palette.KeptLightIntensity * _darkness;
+    }
+
+    private IEnumerator Restore()
+    {
+        float from = _darkness;
+        float elapsed = 0f;
+        while (elapsed < _restoreDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            SetDarkness(Mathf.Lerp(from, 0f, Mathf.Clamp01(elapsed / _restoreDuration)));
+            yield return null;
+        }
+        SetDarkness(0f);
+        foreach (Light kept in _keptLights) kept.enabled = false;
+        _restore = null;
+    }
+
+    private void PlaceKeptLights(ICollection<GridPosition> keep)
+    {
+        int i = 0;
+        foreach (GridPosition position in keep)
+        {
+            if (i >= _keptLights.Count) break;
+            Light kept = _keptLights[i++];
+            kept.transform.position = _arenaSpace.GridToWorld(position) + Vector3.up * _keptLightHeight;
+            kept.enabled = true;
+        }
+        for (; i < _keptLights.Count; i++) _keptLights[i].enabled = false;
+    }
+
+    private Light CreateKeptLight(int index)
+    {
+        var lightObject = new GameObject($"Kept Light {index}");
+        lightObject.transform.SetParent(transform, false);
+        lightObject.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+        Light kept = lightObject.AddComponent<Light>();
+        kept.type = LightType.Spot;
+        kept.spotAngle = _keptSpotAngle;
+        kept.range = _keptLightRange;
+        kept.shadows = LightShadows.None;
+        kept.enabled = false;
+        return kept;
+    }
+}
