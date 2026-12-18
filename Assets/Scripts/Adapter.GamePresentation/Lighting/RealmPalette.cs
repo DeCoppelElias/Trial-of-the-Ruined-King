@@ -14,10 +14,10 @@ public class RealmPalette : ScriptableObject
     public float PlanetIntensity = 0.35f;
 
     [Header("Nebula, the ambient light")]
-    public Color AmbientSky = new Color(0.22f, 0.16f, 0.40f);
-    public Color AmbientEquator = new Color(0.10f, 0.33f, 0.36f);
-    public Color AmbientGround = new Color(0.04f, 0.10f, 0.15f);
-    public Color FogColor = new Color(0.106f, 0.078f, 0.275f);
+    public Color AmbientSky = new Color(0.20f, 0.18f, 0.28f);
+    public Color AmbientEquator = new Color(0.14f, 0.20f, 0.22f);
+    public Color AmbientGround = new Color(0.06f, 0.08f, 0.10f);
+    public Color FogColor = new Color(0.10f, 0.09f, 0.18f);
 
     [Header("Kept light on the tiles a death leaves lit")]
     public Color KeptLightColor = new Color(0.886f, 0.918f, 1f);

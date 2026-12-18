@@ -16,10 +16,10 @@ MonoBehaviour:
   StarIntensity: 1.1
   PlanetColor: {r: 0.373, g: 0.706, b: 0.847, a: 1}
   PlanetIntensity: 0.35
-  AmbientSky: {r: 0.22, g: 0.16, b: 0.4, a: 1}
-  AmbientEquator: {r: 0.1, g: 0.33, b: 0.36, a: 1}
-  AmbientGround: {r: 0.04, g: 0.1, b: 0.15, a: 1}
-  FogColor: {r: 0.106, g: 0.078, b: 0.275, a: 1}
+  AmbientSky: {r: 0.2, g: 0.18, b: 0.28, a: 1}
+  AmbientEquator: {r: 0.14, g: 0.2, b: 0.22, a: 1}
+  AmbientGround: {r: 0.06, g: 0.08, b: 0.1, a: 1}
+  FogColor: {r: 0.1, g: 0.09, b: 0.18, a: 1}
   KeptLightColor: {r: 0.886, g: 0.918, b: 1, a: 1}
   KeptLightIntensity: 6
   GradingProfile: {fileID: 11400000, guid: 2d557d5b40dcabf40a6c8b7a602b972d, type: 2}
