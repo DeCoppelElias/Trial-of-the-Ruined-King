@@ -9,12 +9,16 @@ using UnityEngine.UI;
 // side dims. The game asks it for a mood by meaning, and it applies the realm palette.
 public class SceneLightingPresenter : InitializableBehaviour
 {
+    private static readonly int SkyExposureId = Shader.PropertyToID("_Exposure");
+
     [SerializeField] private RealmPalette _palette;
     [SerializeField] private Light _starLight;
     [SerializeField] private Light _planetLight;
     [SerializeField] private Volume _gradingVolume;
     [SerializeField] private Image _sideDimLeft;
     [SerializeField] private Image _sideDimRight;
+    [Tooltip("The King's renderer. Its material is unlit, so the hall's darkness dims it directly.")]
+    [SerializeField] private Renderer _kingRenderer;
 
     [Header("Darkened hall")]
     [Range(0f, 1f), Tooltip("Share of the star, planet, ambient and fog left when the hall is fully dark.")]
@@ -33,13 +37,32 @@ public class SceneLightingPresenter : InitializableBehaviour
     private readonly List<Light> _keptLights = new();
     private float _darkness;
     private Coroutine _restore;
+    // Copies, so dimming them never touches the material assets.
+    private Material _skybox;
+    private Material _originalSkybox;
+    private float _skyExposure;
+    private Material _kingMaterial;
+    private Color _kingColor;
 
     public void Initialize(ArenaSpace arenaSpace)
     {
         _arenaSpace = arenaSpace;
+        _originalSkybox = RenderSettings.skybox;
+        _skybox = new Material(_originalSkybox);
+        RenderSettings.skybox = _skybox;
+        _skyExposure = _skybox.GetFloat(SkyExposureId);
+        _kingMaterial = _kingRenderer.material;
+        _kingColor = _kingMaterial.color;
         for (int i = 0; i < _maxKeptLights; i++) _keptLights.Add(CreateKeptLight(i));
         ApplyPalette();
         MarkInitialized();
+    }
+
+    private void OnDestroy()
+    {
+        if (_originalSkybox != null) RenderSettings.skybox = _originalSkybox;
+        if (_skybox != null) Destroy(_skybox);
+        if (_kingMaterial != null) Destroy(_kingMaterial);
     }
 
     // 0 is the palette's own light, 1 the darkest hall, with a light kept on each tile in keep.
@@ -80,6 +103,8 @@ public class SceneLightingPresenter : InitializableBehaviour
         RenderSettings.ambientEquatorColor = _palette.AmbientEquator * lit;
         RenderSettings.ambientGroundColor = _palette.AmbientGround * lit;
         RenderSettings.fogColor = _palette.FogColor * lit;
+        _skybox.SetFloat(SkyExposureId, _skyExposure * lit);
+        _kingMaterial.color = new Color(_kingColor.r * lit, _kingColor.g * lit, _kingColor.b * lit, _kingColor.a);
         foreach (Light kept in _keptLights) kept.intensity = _palette.KeptLightIntensity * _darkness;
     }
 
