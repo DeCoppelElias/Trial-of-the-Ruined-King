@@ -13,8 +13,9 @@ His eyes are the light that changes with his mood: brighter during a death,
 when he speaks, and as he warms up across runs.
 
 Today the scene lighting presenter dims his whole image when a death darkens
-the hall. Once he is split into layers, his eyes and the galaxy in his chest
-stay out of that dimming, so he watches the player fall.
+the hall. Once he is split into layers, a King presenter of his own takes that
+dimming over, and his eyes and the galaxy in his chest stay out of it, so he
+watches the player fall.
 
 ## Why it is interesting
 

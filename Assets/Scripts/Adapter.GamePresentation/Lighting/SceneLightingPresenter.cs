@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 // Owns every light in the scene, the ambient light, the fog, the grading volume and the
@@ -30,7 +29,6 @@ public class SceneLightingPresenter : InitializableBehaviour
 
     [Header("Kept lights")]
     [Tooltip("Kept lights made at the start. More are made when a death keeps more tiles lit.")]
-    [FormerlySerializedAs("_maxKeptLights")]
     [SerializeField] private int _startingKeptLights = 8;
     [SerializeField] private float _keptLightHeight = 3f;
     [SerializeField] private float _keptSpotAngle = 40f;

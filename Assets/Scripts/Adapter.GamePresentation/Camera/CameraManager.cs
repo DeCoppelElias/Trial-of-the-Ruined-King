@@ -5,8 +5,8 @@ using UnityEngine;
 
 // Owns the main camera. Its rest pose frames the arena and its telegraph border in the
 // portrait column, above the thumb zone, leaving room above for the King and the UI, and is
-// fitted again whenever the screen changes size. Shake and the death zoom are offsets laid on
-// the rest pose each frame, so a refit during one holds.
+// fitted again whenever the screen changes size. Shake is an offset laid on the rest position
+// each frame, so a refit during one holds.
 public class CameraManager : InitializableBehaviour
 {
     [SerializeField] private Camera _camera;
@@ -26,26 +26,18 @@ public class CameraManager : InitializableBehaviour
     private int _fittedWidth;
     private int _fittedHeight;
     private Vector3 _restPosition;
-    private Quaternion _restRotation;
-    private float _restFieldOfView;
+    private Quaternion _rotation;
+    private float _fieldOfView;
 
     private float _shakeDuration;
     private float _shakeMagnitude;
     private float _shakeElapsed;
 
-    private float _zoomInDuration;
-    private float _zoomOutDuration;
-    private float _zoomAmount;
-    private float _rotationAmount;
-    private float _zoomElapsed;
-    private bool _isZooming;
-    private bool _isZoomingIn;
-
     public void Initialize(RandomSource cosmeticRandom, IArena arena, ArenaSpace arenaSpace)
     {
         _cosmeticRandom = cosmeticRandom;
-        _restRotation = _camera.transform.rotation;
-        _restFieldOfView = _camera.fieldOfView;
+        _rotation = _camera.transform.rotation;
+        _fieldOfView = _camera.fieldOfView;
 
         var floor = arena.GetAllTiles()
             .Where(t => t.tileType != TileType.None)
@@ -68,19 +60,7 @@ public class CameraManager : InitializableBehaviour
         _shakeElapsed = 0f;
     }
 
-    public void ZoomAndRotateCamera(float zoomInDuration = 2f, float zoomOutDuration = 0.5f, float zoomAmount = 10f, float rotationAmount = 5f)
-    {
-        _zoomInDuration = zoomInDuration;
-        _zoomOutDuration = zoomOutDuration;
-        _zoomAmount = zoomAmount;
-        _rotationAmount = rotationAmount;
-        _zoomElapsed = 0f;
-        _isZooming = true;
-        _isZoomingIn = true;
-    }
-
-    // Real time: the camera is the player's view, so a shake plays through hit stop
-    // and the death zoom plays at full speed while the world slows.
+    // Real time: the camera is the player's view, so a shake plays through hit stop.
     private void LateUpdate()
     {
         if (!IsInitialized) return;
@@ -96,10 +76,7 @@ public class CameraManager : InitializableBehaviour
                 shake = new Vector3(_cosmeticRandom.Range(-1f, 1f), _cosmeticRandom.Range(-1f, 1f), 0f) * _shakeMagnitude;
         }
 
-        float zoom = AdvanceZoom();
-        _camera.transform.SetPositionAndRotation(_restPosition + shake,
-            _restRotation * Quaternion.Euler(0f, 0f, _rotationAmount * zoom));
-        _camera.fieldOfView = _restFieldOfView - _zoomAmount * zoom;
+        _camera.transform.position = _restPosition + shake;
     }
 
     private void Refit()
@@ -109,29 +86,7 @@ public class CameraManager : InitializableBehaviour
 
         float share = PortraitLayout.ColumnWidthShare(Screen.width, Screen.height);
         var band = new Rect(0.5f - share / 2f, _thumbZoneShare, share, 1f - _thumbZoneShare - _topShare);
-        _restPosition = PortraitFraming.Fit(_ground, _groundHeight, _restRotation,
-            _restFieldOfView, (float)Screen.width / Screen.height, band);
-    }
-
-    // How far into the zoom the camera is, from 0 at rest to 1 fully zoomed.
-    private float AdvanceZoom()
-    {
-        if (!_isZooming) return 0f;
-        _zoomElapsed += Time.unscaledDeltaTime;
-
-        if (_isZoomingIn)
-        {
-            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_zoomElapsed / _zoomInDuration));
-            if (_zoomElapsed >= _zoomInDuration)
-            {
-                _isZoomingIn = false;
-                _zoomElapsed = 0f;
-            }
-            return t;
-        }
-
-        float back = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_zoomElapsed / _zoomOutDuration));
-        if (_zoomElapsed >= _zoomOutDuration) _isZooming = false;
-        return 1f - back;
+        _restPosition = PortraitFraming.Fit(_ground, _groundHeight, _rotation,
+            _fieldOfView, (float)Screen.width / Screen.height, band);
     }
 }

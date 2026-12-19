@@ -3,7 +3,6 @@ using Domain.Ports.Driving;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 // Plays the death: the fall, then once the domain's ramp has stopped game time, the hall
 // darkens around the player and the killing attack. Those tiles are taken at the hit and keep their warning until the run is left, since the attack
@@ -11,7 +10,6 @@ using UnityEngine.Serialization;
 public class DeathPresenter : InitializableBehaviour
 {
     [SerializeField] private float _deathFallDuration = 0.5f;
-    [FormerlySerializedAs("_greyDuration")]
     [Tooltip("Real seconds the hall takes to darken once game time has stopped.")]
     [SerializeField] private float _darkenDuration = 0.45f;
 

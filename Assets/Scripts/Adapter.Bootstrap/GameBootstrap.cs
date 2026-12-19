@@ -20,7 +20,6 @@ public class GameBootstrap : MonoBehaviour
     [SerializeField] private PlayerPresenter _playerPresenter;
     [SerializeField] private CoinsPresenter _coinsPresenter;
     [SerializeField] private DeathPresenter _deathPresenter;
-    [UnityEngine.Serialization.FormerlySerializedAs("_cameraEffectsPresenter")]
     [SerializeField] private CameraManager _cameraManager;
     [SerializeField] private DebugAttackPresenter _debugAttackPresenter;
     [SerializeField] private RunIntroPresenter _runIntroPresenter;
