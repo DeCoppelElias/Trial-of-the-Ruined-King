@@ -66,6 +66,14 @@ what the branch changed, and a finding it did not cause goes into
 implementation plan goes in `plans/`, whatever a planning skill's default is,
 and is never committed.
 
+Once the plan is written and before it runs, two subagents review it in
+parallel: `plan-architecture-reviewer` for boundaries, ownership, naming and
+testability, and, in a Unity project, `unity-expert` for steps that Unity or a
+package already does and for Unity pitfalls. Each gets the plan's path and
+lists its findings with a severity and a proposed change. EliasDeCoppel
+approves the changes, the plan is updated, and a second round runs only when
+a change reshaped the plan's design.
+
 When a plan runs inline with `superpowers:executing-plans`, each task ends
 with a self-check: reread its diff against the plan and run the tests. Fix
 small things at once, and stop to ask EliasDeCoppel only about large ones.
