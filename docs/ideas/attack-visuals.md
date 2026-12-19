@@ -42,6 +42,7 @@ systems, and camera effects. The spear already has a trail renderer.
 - Does each effect follow game time, so it slows and pauses with the run? See the [game clock](../adr/game-clock.md).
 - Should screen flash and shake respect an [accessibility](accessibility.md) setting?
 - When one attack strikes again with no Recovery between, its tile warning stays on and swaps tiles without the flash and commit sound. Should each strike get its own?
+- On a wide screen the dimmed sides are in view, so a weapon is seen appearing there with a white flash. Should a weapon fade in, or arrive from out of view, so its spawn never shows?
 - Does the hammer keep its Animator clips, or move to code driven curves like the prototype?
 - Which Unity [MCP tools](mcp-tool-groups.md) help, such as
   the `vfx` group, or `blender_bridge` and Sketchfab import from
