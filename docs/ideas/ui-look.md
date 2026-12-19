@@ -5,7 +5,7 @@ Status: planned, see the [roadmap entry](../roadmap/ui-look.md).
 ## What it does
 
 Redraws every screen and label in the
-[visual direction](visual-direction.md): the score and gold during a run, the
+[visual direction](../adr/visual-direction.md): the score and gold during a run, the
 Intro countdown, the game over tablet and the main menu. It places them for
 portrait, so nothing covers the arena or the King, and settles the font.
 

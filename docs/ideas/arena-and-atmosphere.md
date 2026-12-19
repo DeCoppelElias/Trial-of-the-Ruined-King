@@ -5,7 +5,7 @@ Status: planned, see the [roadmap entry](../roadmap/arena-and-atmosphere.md).
 ## What it does
 
 Redraws the arena and the world around it in the
-[visual direction](visual-direction.md). The tiles get a material that fits
+[visual direction](../adr/visual-direction.md). The tiles get a material that fits
 it, with edges and cracks, and missing tiles get a look of their own. The
 arena sits on a plinth or broken slab, so it has weight instead of floating as
 a flat plane. Behind it, layers of sky, distant ruins and fog give depth.

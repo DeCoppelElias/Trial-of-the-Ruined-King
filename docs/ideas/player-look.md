@@ -5,7 +5,7 @@ Status: planned, see the [roadmap entry](../roadmap/player-look.md).
 ## What it does
 
 Replaces the placeholder cat knight with a player character that fits the
-[visual direction](visual-direction.md). The player is the brightest neutral
+[visual direction](../adr/visual-direction.md). The player is the brightest neutral
 on the board, with a rim light and a contact shadow, so the eye finds them
 first in any wave. The player faces the way they last moved.
 

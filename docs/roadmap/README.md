@@ -36,7 +36,7 @@ The [demo scope](../ideas/demo-scope.md) idea holds what the demo must prove.
 1. [Difficulty curve](difficulty-curve.md) done.
 1. [New sequences](new-sequences.md) done.
 1. [Unity MCP](unity-mcp.md) done.
-1. [Visual direction](visual-direction.md) in progress.
+1. [Visual direction](visual-direction.md) done.
 1. [Arena and atmosphere](arena-and-atmosphere.md) not started.
 1. [Ruined King look](ruined-king-look.md) not started.
 1. [Player look](player-look.md) not started.

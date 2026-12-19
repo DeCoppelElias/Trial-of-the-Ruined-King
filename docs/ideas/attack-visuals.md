@@ -12,7 +12,7 @@ flash on impact, on top of the arena shake and hit stop the game has already.
 
 Attacks are the part of the game that has to feel epic, so their look gets an
 entry of its own. It follows the direction the
-[visual direction](visual-direction.md) sets.
+[visual direction](../adr/visual-direction.md) sets.
 
 Weapons stay low-poly models, from the asset packs first and built only when no
 pack model fits. The effects are code, shaders, particles and decals, not

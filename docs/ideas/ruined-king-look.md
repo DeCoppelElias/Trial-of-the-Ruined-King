@@ -4,7 +4,7 @@ Status: planned, see the [roadmap entry](../roadmap/ruined-king-look.md).
 
 ## What it does
 
-Redraws the Ruined King in the [visual direction](visual-direction.md). He
+Redraws the Ruined King in the [visual direction](../adr/visual-direction.md). He
 is a painted image today, a stone king on a throne with a galaxy in his chest.
 The leading idea keeps him 2D but splits him into layers, so he breathes and
 shifts slightly, with a shader that moves the galaxy and eyes that light up.

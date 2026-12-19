@@ -33,9 +33,9 @@ strengths and timings are tunable settings. A change of technique then stays
 inside it. Camera shake moves the camera and stays apart from it.
 
 A death darkens the hall through lighting, keeping light on the player and
-the killing attack. Greying the screen with post-processing was rejected
-because it also drains the meaning colours, and masking them out is too
-heavy for mobile. A floor shader that greys tiles one by one is the fallback
+the killing attack. The sky and the King darken with it. Greying the screen
+with post-processing was rejected because it also drains the meaning colours,
+and masking them out is too heavy for mobile. A floor shader that greys tiles one by one is the fallback
 if the darkened floor still reads as too colourful.
 
 ## Post-processing
