@@ -7,7 +7,8 @@ using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 // Owns every light in the scene, the ambient light, the fog, the grading volume and the
-// side dims. The game asks it for a mood by meaning, and it applies the realm palette.
+// side dims, and dims the sky and the King with the hall. The game asks it for a mood by
+// meaning, and it applies the realm palette.
 public class SceneLightingPresenter : InitializableBehaviour
 {
     private static readonly int SkyExposureId = Shader.PropertyToID("_Exposure");

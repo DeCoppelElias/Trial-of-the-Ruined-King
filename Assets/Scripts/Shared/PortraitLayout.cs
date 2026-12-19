@@ -13,9 +13,4 @@ public static class PortraitLayout
         if (screenWidth <= 0f || screenHeight <= 0f) return 1f;
         return Mathf.Min(1f, screenHeight * ReferenceAspect / screenWidth);
     }
-
-    // The canvas scaler's match: by width while the column is the whole screen, else by
-    // height, so the column keeps the reference width in canvas units.
-    public static float CanvasMatch(float screenWidth, float screenHeight) =>
-        ColumnWidthShare(screenWidth, screenHeight) < 1f ? 1f : 0f;
 }

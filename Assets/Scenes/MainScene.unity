@@ -1126,7 +1126,7 @@ MonoBehaviour:
   _cameraManager: {fileID: 330585548}
   _debugAttackPresenter: {fileID: 908257766}
   _runIntroPresenter: {fileID: 1185778015}
-  _portraitCanvas: {fileID: 583820517}
+  _portraitCanvas: {fileID: 0}
   _uiManager: {fileID: 583820516}
   _mainMenuUI: {fileID: 1601747617}
   _gamePlayUI: {fileID: 881415329}
@@ -2338,7 +2338,6 @@ GameObject:
   - component: {fileID: 583820514}
   - component: {fileID: 583820513}
   - component: {fileID: 583820512}
-  - component: {fileID: 583820517}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -2379,7 +2378,7 @@ MonoBehaviour:
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1080, y: 2160}
-  m_ScreenMatchMode: 0
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -2444,19 +2443,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93d2b1f6243c8a5419f0ca61a5db3db0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UI::UIManager
---- !u!114 &583820517
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 583820511}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a604bf8bf3b01354d9a99e02b9b513ba, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UI::PortraitCanvas
-  _scaler: {fileID: 583820513}
 --- !u!1 &594006527
 GameObject:
   m_ObjectHideFlags: 0
@@ -5076,7 +5062,7 @@ MonoBehaviour:
   _kingRenderer: {fileID: 1301972677}
   _darkShare: 0.12
   _restoreDuration: 0.5
-  _maxKeptLights: 8
+  _startingKeptLights: 8
   _keptLightHeight: 3
   _keptSpotAngle: 40
   _keptLightRange: 6

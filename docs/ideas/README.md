@@ -63,11 +63,11 @@ code in line. The [roadmap](../roadmap/README.md) holds the order.
 
 - [Application layer](application-layer.md): use cases split from the domain model, once services orchestrate.
 - [Player port setters](player-port-setters.md): adapters read the player's stats but cannot set them.
-- [Small fixes](small-fixes.md): fixes too small for an entry, done together.
 
 Tooling:
 
 - [MCP tool groups](mcp-tool-groups.md): the Unity MCP tools left off, what each needs and costs.
+- [Small fixes](small-fixes.md): fixes too small for an entry, done together.
 - [Dynamic font churn](dynamic-font-churn.md): the font asset changes on disk after every play.
 - [Documentation and comment rules](documentation-rules.md): what documents and code comments may say, never what the code does.
 - [Naming rules](naming-rules.md): a method's name says what it does, not when it is called.

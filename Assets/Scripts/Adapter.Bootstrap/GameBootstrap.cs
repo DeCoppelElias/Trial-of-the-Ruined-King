@@ -26,7 +26,6 @@ public class GameBootstrap : MonoBehaviour
     [SerializeField] private RunIntroPresenter _runIntroPresenter;
 
     [Header("UI")]
-    [SerializeField] private PortraitCanvas _portraitCanvas;
     [SerializeField] private UIManager _uiManager;
     [SerializeField] private MainMenuUI _mainMenuUI;
     [SerializeField] private GamePlayUI _gamePlayUI;
@@ -149,7 +148,6 @@ public class GameBootstrap : MonoBehaviour
 
     private void WireUI()
     {
-        _portraitCanvas.Initialize();
         _mainMenuUI.Initialize(_gameStateService);
         _gamePlayUI.Initialize();
         _gameOverUI.Initialize(_gameStateService, _playerService);

@@ -45,16 +45,15 @@ everything.
   including `ArenaSpace`, which maps tiles to world positions,
   `RunIntroPresenter`, which plays the start of a run, `DeathPresenter`, which
   plays its death, `ArenaPresenter`, which builds the arena and crumbles it
-  when a run is left, and the attack assets,
-  each of which builds its attack's domain definition and draws its attacks.
-  `SceneLightingPresenter` owns the scene's lights, ambient, fog, grading
-  volume and side dims, applies a `RealmPalette` asset, and darkens the hall,
-  its sky and the King on a death. `CameraManager` owns the camera: it fits the arena into the
-  portrait frame through `PortraitFraming` and plays shake and zoom on top.
+  when a run is left, and the attack assets, each of which builds its
+  attack's domain definition and draws its attacks. `SceneLightingPresenter`
+  owns the scene's lights, ambient, fog, grading volume and side dims, applies
+  a `RealmPalette` asset, and darkens the hall, its sky and the King on a
+  death. `CameraManager` owns the camera: it fits the arena into the portrait
+  frame through `PortraitFraming` and plays shake and zoom on top.
 - `Adapter.Player`: player input, one move per newly pressed direction. On the
   game over screen a direction retries and Back returns to the menu.
-- `Adapter.UI`: menus, stats, the game over tablet, and `PortraitCanvas`,
-  which keeps the canvas scaled to the portrait column.
+- `Adapter.UI`: menus, stats and the game over tablet.
 - `Adapter.PlayerPrefsStorage`: implements `IStorage` with PlayerPrefs.
 - `Adapter.UnityLogging`: implements `ILogger` with the Unity console.
 - `Shared`: a library, not an adapter. It holds the base class of the attack

@@ -36,17 +36,5 @@ namespace Shared.Tests
         {
             Assert.AreEqual(1f, PortraitLayout.ColumnWidthShare(0, 0), Tolerance);
         }
-
-        [Test]
-        public void CanvasMatch_PhoneScreen_MatchesWidth()
-        {
-            Assert.AreEqual(0f, PortraitLayout.CanvasMatch(1080, 2340), Tolerance);
-        }
-
-        [Test]
-        public void CanvasMatch_ScreenWiderThanTheColumn_MatchesHeight()
-        {
-            Assert.AreEqual(1f, PortraitLayout.CanvasMatch(1920, 1080), Tolerance);
-        }
     }
 }
