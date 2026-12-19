@@ -56,6 +56,8 @@ public class CameraManager : InitializableBehaviour
             floor.Min(p => p.x) - half, floor.Min(p => p.z) - half,
             floor.Max(p => p.x) + half, floor.Max(p => p.z) + half);
         _groundHeight = arenaSpace.Origin.y;
+        if (_thumbZoneShare + _topShare >= 1f)
+            Debug.LogError($"{name}: the thumb zone and top shares leave no room for the arena.", this);
         MarkInitialized();
     }
 
@@ -82,7 +84,9 @@ public class CameraManager : InitializableBehaviour
     private void LateUpdate()
     {
         if (!IsInitialized) return;
-        if (Screen.width != _fittedWidth || Screen.height != _fittedHeight) Refit();
+        // A minimized window can report a zero size, which has no frame to fit.
+        bool hasScreen = Screen.width > 0 && Screen.height > 0;
+        if (hasScreen && (Screen.width != _fittedWidth || Screen.height != _fittedHeight)) Refit();
 
         Vector3 shake = Vector3.zero;
         if (_shakeElapsed < _shakeDuration)

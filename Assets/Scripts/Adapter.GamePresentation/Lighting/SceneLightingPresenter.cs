@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 // Owns every light in the scene, the ambient light, the fog, the grading volume and the
@@ -27,8 +28,9 @@ public class SceneLightingPresenter : InitializableBehaviour
     [SerializeField] private float _restoreDuration = 0.5f;
 
     [Header("Kept lights")]
-    [Tooltip("The most tiles a darkened hall keeps lit.")]
-    [SerializeField] private int _maxKeptLights = 8;
+    [Tooltip("Kept lights made at the start. More are made when a death keeps more tiles lit.")]
+    [FormerlySerializedAs("_maxKeptLights")]
+    [SerializeField] private int _startingKeptLights = 8;
     [SerializeField] private float _keptLightHeight = 3f;
     [SerializeField] private float _keptSpotAngle = 40f;
     [SerializeField] private float _keptLightRange = 6f;
@@ -53,7 +55,7 @@ public class SceneLightingPresenter : InitializableBehaviour
         _skyExposure = _skybox.GetFloat(SkyExposureId);
         _kingMaterial = _kingRenderer.material;
         _kingColor = _kingMaterial.color;
-        for (int i = 0; i < _maxKeptLights; i++) _keptLights.Add(CreateKeptLight(i));
+        for (int i = 0; i < _startingKeptLights; i++) _keptLights.Add(CreateKeptLight(i));
         ApplyPalette();
         MarkInitialized();
     }
@@ -128,7 +130,7 @@ public class SceneLightingPresenter : InitializableBehaviour
         int i = 0;
         foreach (GridPosition position in keep)
         {
-            if (i >= _keptLights.Count) break;
+            if (i == _keptLights.Count) _keptLights.Add(CreateKeptLight(i));
             Light kept = _keptLights[i++];
             kept.transform.position = _arenaSpace.GridToWorld(position) + Vector3.up * _keptLightHeight;
             kept.enabled = true;
@@ -146,6 +148,7 @@ public class SceneLightingPresenter : InitializableBehaviour
         kept.spotAngle = _keptSpotAngle;
         kept.range = _keptLightRange;
         kept.shadows = LightShadows.None;
+        kept.color = _palette.KeptLightColor;
         kept.enabled = false;
         return kept;
     }

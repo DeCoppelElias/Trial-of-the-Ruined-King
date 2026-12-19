@@ -2,7 +2,8 @@ using UnityEngine;
 
 // Where a perspective camera of fixed rotation and field of view stands so a rectangle on
 // the ground is as large as fits in a band of the screen, its near edge on the band's bottom.
-// The rotation must have no roll and no yaw, so the ground stays centred left to right.
+// The rotation must have no roll and no yaw, and the band must be centred left to right, so
+// the ground stays centred left to right.
 public static class PortraitFraming
 {
     private const int Steps = 60;

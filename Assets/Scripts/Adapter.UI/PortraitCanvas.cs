@@ -9,10 +9,16 @@ public class PortraitCanvas : InitializableBehaviour
 
     public void Initialize()
     {
+        Match();
         MarkInitialized();
     }
 
     private void LateUpdate()
+    {
+        Match();
+    }
+
+    private void Match()
     {
         _scaler.matchWidthOrHeight = PortraitLayout.CanvasMatch(Screen.width, Screen.height);
     }

@@ -48,8 +48,8 @@ everything.
   when a run is left, and the attack assets,
   each of which builds its attack's domain definition and draws its attacks.
   `SceneLightingPresenter` owns the scene's lights, ambient, fog, grading
-  volume and side dims, applies a `RealmPalette` asset, and darkens the hall
-  on a death. `CameraManager` owns the camera: it fits the arena into the
+  volume and side dims, applies a `RealmPalette` asset, and darkens the hall,
+  its sky and the King on a death. `CameraManager` owns the camera: it fits the arena into the
   portrait frame through `PortraitFraming` and plays shake and zoom on top.
 - `Adapter.Player`: player input, one move per newly pressed direction. On the
   game over screen a direction retries and Back returns to the menu.
