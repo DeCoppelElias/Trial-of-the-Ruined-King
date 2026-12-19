@@ -3,7 +3,7 @@ using Domain.Ports.Driving;
 using System.Linq;
 using UnityEngine;
 
-// Owns the main camera. Its rest pose frames the arena and its telegraph border in the
+// Owns the main camera. Its rest position frames the arena and its telegraph border in the
 // portrait column, above the thumb zone, leaving room above for the King and the UI, and is
 // fitted again whenever the screen changes size. Shake is an offset laid on the rest position
 // each frame, so a refit during one holds.
