@@ -33,8 +33,6 @@ public class ArenaPresenter : InitializableBehaviour
     private int _farthestFromStart;
     private Dictionary<GridPosition, GameObject> _tileInstances;
     private readonly List<Material> _tileMaterials = new();
-    // Each renderer's colour before the first grey-out, so any amount can be set from it.
-    private readonly Dictionary<Renderer, Color> _ungreyed = new();
 
     public void Initialize(IArena arena, ArenaSpace arenaSpace, IGameState gameState, PlayerPresenter playerPresenter)
     {
@@ -73,34 +71,6 @@ public class ArenaPresenter : InitializableBehaviour
         }
 
         _tileMaterials.Clear();
-        _ungreyed.Clear();
-    }
-
-    [Header("Death Grey-out")]
-    [Range(0f, 1f), Tooltip("How bright a fully greyed tile is, compared with its own grey value.")]
-    [SerializeField] private float _greyBrightness = 0.35f;
-
-    // 0 leaves every tile as it is, 1 makes it a dark grey. Tiles in keep are left alone.
-    public void SetGrey(float amount, ICollection<GridPosition> keep)
-    {
-        foreach (KeyValuePair<GridPosition, GameObject> pair in _tileInstances)
-        {
-            if (pair.Value == null || keep.Contains(pair.Key)) continue;
-
-            foreach (Renderer renderer in pair.Value.GetComponentsInChildren<Renderer>())
-            {
-                Material material = renderer.material;
-                if (!_ungreyed.TryGetValue(renderer, out Color color))
-                {
-                    color = material.color;
-                    _ungreyed[renderer] = color;
-                    if (!_tileMaterials.Contains(material)) _tileMaterials.Add(material);
-                }
-
-                float grey = color.grayscale * _greyBrightness;
-                material.color = Color.Lerp(color, new Color(grey, grey, grey, color.a), amount);
-            }
-        }
     }
 
     private void OnStateChange(GameState oldState, GameState newState)
@@ -128,7 +98,6 @@ public class ArenaPresenter : InitializableBehaviour
         // build starts meanwhile.
         StartCoroutine(DestroyAfter(new List<Material>(_tileMaterials), falling));
         _tileMaterials.Clear();
-        _ungreyed.Clear();
         _tileInstances.Clear();
 
         yield return new WaitForSecondsRealtime(falling + _darkBeat);

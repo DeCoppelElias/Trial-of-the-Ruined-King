@@ -12,6 +12,7 @@ public class GameBootstrap : MonoBehaviour
     [SerializeField] private PlayerMovement _playerMovement;
 
     [Header("Visualizers and Presenters")]
+    [SerializeField] private SceneLightingPresenter _sceneLightingPresenter;
     [SerializeField] private ArenaPresenter _arenaPresenter;
     [SerializeField] private TileVisualizer _tileVisualizer;
     [SerializeField] private AttackPresenter _attackPresenter;
@@ -19,7 +20,7 @@ public class GameBootstrap : MonoBehaviour
     [SerializeField] private PlayerPresenter _playerPresenter;
     [SerializeField] private CoinsPresenter _coinsPresenter;
     [SerializeField] private DeathPresenter _deathPresenter;
-    [SerializeField] private CameraEffectsPresenter _cameraEffectsPresenter;
+    [SerializeField] private CameraManager _cameraManager;
     [SerializeField] private DebugAttackPresenter _debugAttackPresenter;
     [SerializeField] private RunIntroPresenter _runIntroPresenter;
 
@@ -126,9 +127,10 @@ public class GameBootstrap : MonoBehaviour
         _arenaSpace = new ArenaSpace(_arenaPosition);
 
         _audioPlayer.Initialize(_cosmeticRandom);
-        _cameraEffectsPresenter.Initialize(_cosmeticRandom);
+        _cameraManager.Initialize(_cosmeticRandom, _arena, _arenaSpace);
         foreach (var floating in FindObjectsByType<FloatingMovement>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             floating.Initialize(_cosmeticRandom);
+        _sceneLightingPresenter.Initialize(_arenaSpace);
 
         _tileVisualizer.Initialize(_arena, _arenaSpace);
         _attackPresenter.Initialize(_attackService, _arenaSpace, _arenaPresenter, _attackDefinitions);
@@ -138,7 +140,7 @@ public class GameBootstrap : MonoBehaviour
         _playerPresenter.Initialize(_player, _arenaSpace, _timeService, _playerService);
         _runIntroPresenter.Initialize(_gameStateService, _gameStateService, _playerService, _arenaPresenter, _tileVisualizer, _playerPresenter);
         _deathPresenter.Initialize(_gameStateService, _gameStateService, _timeService, _playerService,
-            _attackService, _playerPresenter, _arenaPresenter, _tileVisualizer);
+            _attackService, _playerPresenter, _sceneLightingPresenter, _tileVisualizer);
         _coinsPresenter.Initialize(_coinService, _arenaSpace, _arenaPresenter, _audioPlayer, _cosmeticRandom);
         _debugAttackPresenter.Initialize(_attackService, _arenaSpace);
     }

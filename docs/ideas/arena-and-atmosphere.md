@@ -5,7 +5,7 @@ Status: planned, see the [roadmap entry](../roadmap/arena-and-atmosphere.md).
 ## What it does
 
 Redraws the arena and the world around it in the
-[visual direction](visual-direction.md). The tiles get a material that fits
+[visual direction](../adr/visual-direction.md). The tiles get a material that fits
 it, with edges and cracks, and missing tiles get a look of their own. The
 arena sits on a plinth or broken slab, so it has weight instead of floating as
 a flat plane. Behind it, layers of sky, distant ruins and fog give depth.
@@ -36,4 +36,10 @@ skybox, coin models and materials, and the tile warning's material.
   camera?
 - Which Unity [MCP tools](mcp-tool-groups.md) help, such as the `vfx`
   group, or `blender_bridge` and Sketchfab import from `asset_gen` for the
-  slab and ruins?
+  slab and ruins? The visual direction left `generate_image` for the
+  backdrop art to be weighed here.
+- On a landscape screen the camera sees past the portrait column, so the
+  hall and its ruins need dressing wider than the column. How far?
+- A death darkens the hall through light. If the floor still reads as too
+  colourful, the [visual direction](../adr/visual-direction.md) names a
+  floor shader that greys tiles one by one as the fallback. Is it needed?

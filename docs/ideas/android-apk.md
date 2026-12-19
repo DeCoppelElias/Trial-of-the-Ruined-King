@@ -32,6 +32,9 @@ camera and UI layout on phones, and the release process.
   its larger axis? It is read only once it passes its distance threshold,
   which delays the move. How short can the threshold be before swipes are
   misread?
+- Swipes land in the thumb zone the
+  [visual direction](../adr/visual-direction.md) keeps below the arena.
+  Does its size suit real thumbs on a phone?
 - On the game over screen a newly pressed direction retries. Does a swipe
   retry the same way, and how does a phone player reach the menu without
   Escape?

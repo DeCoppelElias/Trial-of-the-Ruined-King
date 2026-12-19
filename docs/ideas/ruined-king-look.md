@@ -4,13 +4,18 @@ Status: planned, see the [roadmap entry](../roadmap/ruined-king-look.md).
 
 ## What it does
 
-Redraws the Ruined King in the [visual direction](visual-direction.md). He
+Redraws the Ruined King in the [visual direction](../adr/visual-direction.md). He
 is a painted image today, a stone king on a throne with a galaxy in his chest.
 The leading idea keeps him 2D but splits him into layers, so he breathes and
 shifts slightly, with a shader that moves the galaxy and eyes that light up.
 
 His eyes are the light that changes with his mood: brighter during a death,
 when he speaks, and as he warms up across runs.
+
+Today the scene lighting presenter dims his whole image when a death darkens
+the hall. Once he is split into layers, a King presenter of his own takes that
+dimming over, and his eyes and the galaxy in his chest stay out of it, so he
+watches the player fall.
 
 ## Why it is interesting
 

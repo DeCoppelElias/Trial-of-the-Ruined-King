@@ -22,6 +22,11 @@ The arena's look, which attacks can spawn, and what the player has unlocked.
 - Do realms bring mechanical twists such as slippery floors, destructible
   tiles, hazards or obstacles?
 - Is a realm chosen at the start of a run, or reached during it?
+- The [palette explorer](https://claude.ai/artifact/EzgME3EPsaeciBkcA12k9G)
+  of the [visual direction](../adr/visual-direction.md) keeps five palettes
+  beyond the default for realms: Ink and starlight, Aurora drift, Eclipse,
+  Snowy and Crimson moon. Snowy is where gold reads weakest. Does a realm
+  change its realm palette during a run, and does it blend into the next?
 - In the [King story](king-story.md), each realm could be a place from the
   King's life with his wife, one of the memories he is losing.
 - `GameBootstrap` puts the player on the middle tile without checking it is

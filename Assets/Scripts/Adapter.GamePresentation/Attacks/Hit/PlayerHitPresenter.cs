@@ -10,7 +10,7 @@ public class PlayerHitPresenter : InitializableBehaviour
     [SerializeField] private AudioEvent _hitAudio;
 
     [Header("Hit Camera Shake Settings")]
-    [SerializeField] private CameraEffectsPresenter _cameraShaker;
+    [SerializeField] private CameraManager _cameraShaker;
     [SerializeField] private float _cameraShakeDuration;
     [SerializeField] private float _cameraShakeMagnitude;
 

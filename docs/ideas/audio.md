@@ -6,7 +6,7 @@ Status: planned, see the [roadmap entry](../roadmap/audio.md).
 
 Gives the game music, ambience and a full set of sound effects in one sound
 direction, next to the visual one the
-[visual direction](visual-direction.md) sets. Today there are a
+[visual direction](../adr/visual-direction.md) sets. Today there are a
 handful of sound effects, such as the coin pickup, the hammer and the player
 hit, and no music or ambience.
 
